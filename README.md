@@ -7,15 +7,21 @@ suggests or "predicts" numbers. The whole point is that you can't.
 
 - **Python** (`lottery/`) computes every number: odds, expected value, statistics, simulations.
 - **The website** (`docs/`) is plain HTML/CSS/JS + D3. It only reads JSON files that Python
-  precomputed, so it needs no backend and deploys to GitHub Pages straight from `docs/`.
+  precomputed, so it needs no backend and deploys to Cloudflare Pages straight from `docs/`.
+- **Live site:** https://lottery.jonathansewe.com (Cloudflare Pages, redeploys on every push to `main`).
 
-> **Status of this build (2026-10-30).** The container that built v1 could not reach
-> `data.ny.gov` or the official lottery sites, because its network policy blocked them. As a result:
-> 1. Game rules and tax rates were checked through search-engine snippets of the official
+> **Status (2026-11-27).**
+> 1. **Draw data comes from a GitHub Action.** `.github/workflows/ingest.yml` runs every Monday
+>    (and on demand from the Actions tab): it runs the tests, then
+>    `python -m lottery.build --ingest --qd-since 2024`, and commits `data/`, `docs/data/` and the
+>    findings section of this README back to `main`. Cloudflare Pages redeploys from that commit.
+>    Until the first successful run, the draw-frequency and fairness-test panels show a
+>    "data not ingested" notice. Nothing in this repo is made-up draw data.
+> 2. The machine that wrote this code could not reach `data.ny.gov` or the official lottery
+>    sites, so the parsers have only been run on fixtures. If a dataset's columns differ from
+>    what the parsers expect, the Action fails loudly with the columns it found.
+> 3. Game rules and tax rates were checked through search-engine snippets of the official
 >    pages. Every value records how it was checked (see `lottery/rules.py`, `lottery/config.py`).
-> 2. **No real draw data is included yet.** The draw-frequency and fairness-test panels show a
->    "data not ingested" notice until you run `python -m lottery.build --ingest` on a normal
->    connection (see [How to run it](#how-to-run-it)). Nothing in this repo is made-up draw data.
 
 ---
 
@@ -98,7 +104,7 @@ cd lottery-economics
 python -m venv .venv && source .venv/bin/activate   # isolated environment (Windows: .venv\Scripts\activate)
 pip install -r requirements.txt                     # pandas, numpy, scipy, requests, pytest (+ notebook tools)
 
-python -m pytest                                    # 127 tests: odds vs official, EV, ingest, export, stats, sales, JS parity
+python -m pytest                                    # 134 tests: odds vs official, EV, ingest, export, stats, sales, JS parity
 python -m lottery.build --ingest                    # download draws from data.ny.gov -> data/*.csv,
                                                     # then write docs/data/*.json and refresh the README findings
 python -m http.server 8000 -d docs                  # serve the site; open http://localhost:8000
@@ -114,6 +120,7 @@ What each command does:
 | `python -m lottery.ingest --from-dir ~/Downloads` | Use files you exported by hand from data.ny.gov ("Export" → CSV) named `powerball.csv`, `mega_millions.csv`, `ny_numbers.csv`. Useful behind a restrictive network. |
 | `python -m lottery.build` | Recompute everything into `docs/data/*.json` from whatever is in `data/`, and rewrite the findings section above. |
 | `python -m lottery.build --ingest` | Ingest, then build. **This is the one command for updating the site.** |
+| `python -m lottery.build --ingest --qd-since 2024` | Same, Quick Draw from 2024 on only. This is what the weekly GitHub Action runs. |
 | `python scripts/make_notebook.py` then `jupyter nbconvert --to notebook --execute --inplace notebooks/analysis.ipynb` | Regenerate and execute the notebook (run from `lottery-economics/`). |
 | `python scripts/check_links.py` | Request every state-lottery URL and rule source. Run before publishing (these links were not verified at build time). |
 | `python -m http.server 8000 -d docs` | The site uses `fetch()` for its JSON, which browsers block on `file://`, so serve it over HTTP. |
@@ -203,8 +210,11 @@ scripts/      notebook generator, link checker
 - **"For life" prizes** are valued at the lump-sum cash option: about $18M and $2.2M for
   Millionaire for Life (these move with interest rates), and an assumed $7M / $1M for Cash4Life.
 - **Quick Draw** history on the site lists every draw for the two most recent years only. Older
-  years appear as per-number counts. Its chi-square test uses the full history.
-- **No file over 50 MB** is ever written (ingest and export both enforce it).
+  years appear as per-number counts. Its chi-square test uses every downloaded year; the weekly
+  Action downloads 2024 onward only.
+- **File size limits.** Nothing over 50 MB is written to `data/`. Nothing over 20 MiB is written
+  to the site (`docs/`): Cloudflare Pages rejects files over 25 MiB, and the build exits non-zero
+  if any file under `docs/` is over 20 MiB. The busiest possible Quick Draw month is ~1.1 MiB.
 - **Coverage, never filled.** If a dataset starts after a game began, the site says so. Missing
   midday draws and gaps are left as they are and reported.
 - **Sales estimates** need jackpot and winner-count inputs that were not reachable when this was
@@ -462,11 +472,18 @@ error and the mean absolute % error (MAPE).
 
 ---
 
-## Deploying to GitHub Pages
+## Deploying
 
-The site is the `docs/` folder at the repository root. Settings → Pages → *Deploy from a
-branch* → `main` / `/docs`. Re-run `python -m lottery.build --ingest`, commit `data/` and
-`docs/data/`, and push to update it.
+The site is the `docs/` folder at the repository root, served by **Cloudflare Pages** at
+https://lottery.jonathansewe.com.
+
+- Cloudflare Pages project: connected to this repo, production branch `main`, **no build
+  command**, build output directory `docs`. Every push to `main` redeploys.
+- Data updates: the **Ingest NY draw data** GitHub Action (weekly, or *Run workflow* from the
+  Actions tab) rebuilds `docs/data/` and pushes it to `main`, which triggers the redeploy.
+- Manual update on your own machine: `python -m lottery.build --ingest --qd-since 2024`, commit
+  `data/`, `docs/data/` and `README.md`, push.
+- Any static host works: `docs/` is self-contained apart from D3/topojson/us-atlas from jsDelivr.
 
 ---
 
