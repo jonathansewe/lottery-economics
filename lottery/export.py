@@ -7,7 +7,9 @@ docs/data/draws/quick_draw/summary.json     Quick Draw: per-year counts per numb
 
 Quick Draw runs every few minutes (100k+ draws a year), so shipping every draw
 would make the site heavy; recent years are kept in full and older years only as
-counts. No file may exceed ingest.MAX_FILE_BYTES. Missing periods are reported
+counts (worst case, a draw every 4 minutes all day: ~1.1 MiB per month file).
+No site file may exceed MAX_SITE_FILE_BYTES (Cloudflare Pages rejects files over
+25 MiB; 20 MiB leaves headroom). Missing periods are reported
 (largest gap, coverage start vs. launch date) and never filled in.
 """
 
@@ -26,6 +28,11 @@ from . import ingest, rules
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "data" / "draws"
 QD_RECENT_YEARS = 2
+MAX_SITE_FILE_BYTES = 20 * 1024 * 1024   # Cloudflare Pages hard limit is 25 MiB per file
+
+
+class OutputTooLarge(ingest.IngestError):
+    pass
 
 
 def load_tidy(game: str, data_dir: Path, years: set[int] | None = None) -> pd.DataFrame | None:
@@ -70,11 +77,20 @@ def _rows(df: pd.DataFrame) -> tuple[list[str], list[list]]:
 
 def _write_json(path: Path, obj) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(obj, separators=(",", ":"), allow_nan=False)
-    if len(text.encode()) > ingest.MAX_FILE_BYTES:
-        raise ingest.IngestError(f"{path} would exceed {ingest.MAX_FILE_BYTES / 1e6:.0f} MB; split it further")
-    path.write_text(text)
-    return len(text.encode())
+    data = json.dumps(obj, separators=(",", ":"), allow_nan=False).encode()
+    if len(data) > MAX_SITE_FILE_BYTES:
+        raise OutputTooLarge(f"{path} would be {len(data) / 2**20:.1f} MiB, over the "
+                             f"{MAX_SITE_FILE_BYTES / 2**20:.0f} MiB site limit; split it further")
+    path.write_bytes(data)
+    return len(data)
+
+
+def check_output_sizes(root: Path, limit: int = MAX_SITE_FILE_BYTES) -> None:
+    """Fail if any file under `root` (the deployed site) is over `limit` bytes."""
+    too_big = [(p, p.stat().st_size) for p in sorted(root.rglob("*")) if p.is_file() and p.stat().st_size > limit]
+    if too_big:
+        listing = ", ".join(f"{p} ({n / 2**20:.1f} MiB)" for p, n in too_big)
+        raise OutputTooLarge(f"files over the {limit / 2**20:.0f} MiB site limit: {listing}")
 
 
 def coverage_note(game: str, first_draw: str | None) -> str:

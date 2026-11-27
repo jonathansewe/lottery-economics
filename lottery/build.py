@@ -194,6 +194,7 @@ def build(out_dir: Path = OUT, data_dir: Path = stats.DATA_DIR, histories: int =
         print(f"wrote {out_dir / name}")
     draws_index = export.export_draws(data_dir, out_dir / "draws")
     print(f"wrote {out_dir / 'draws'} ({sum(len(g['files']) for g in draws_index.values())} draw files)")
+    export.check_output_sizes(out_dir.parent)  # the whole deployed site (docs/)
     if readme is not None:
         write_findings(readme, findings_markdown(payloads["stats.json"], payloads["simulation.json"]["simulations"]))
 
@@ -210,7 +211,11 @@ def main(argv=None):
         except ingest.IngestError as exc:
             print(f"ingest failed: {exc}", file=sys.stderr)
             return 1
-    build()
+    try:
+        build()
+    except export.OutputTooLarge as exc:
+        print(f"build failed: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 
