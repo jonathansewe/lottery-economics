@@ -31,7 +31,7 @@
   }
   function matchText(g, r, e) {
     if (e.kind === "keno") return r.white + " of your numbers";
-    var s = r.white + (e.white_drawn > 1 ? " numbers" : "");
+    var s = r.white + (e.white_drawn > 1 ? (r.white === 1 ? " number" : " numbers") : "");
     if (r.special === 1) return s + " + " + (SPECIAL_NAME[g] || "special");
     if (r.special === 0 && e.special_pool && !e.bonus) return r.white === 0 ? "none" : s + " (no " + (SPECIAL_NAME[g] || "special") + ")";
     if (r.special === 0 && e.bonus) return s + " (no bonus)";
@@ -107,7 +107,7 @@
       if (!G.ev) return;
       G.ev.owed.forEach(function (r, i) {
         var w = G.ev.withholding[i];
-        rows.push([esc(G.label) + (G.retired ? " (retired)" : ""), esc(r.label || r.play) + unv(r.verified),
+        rows.push([esc(G.label) + (G.retired && !/retired/i.test(G.label) ? " (retired)" : ""), esc(r.label || r.play) + unv(r.verified),
                    money(r.pre_tax), money(r.after_tax), money(w.after_tax)]);
       });
     });
@@ -300,7 +300,7 @@
           var total = Math.pow(10, e.white_drawn);
           html += "<h3>Odds</h3><p><strong>1 in " + (total / ways).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "</strong> for a " + play + " play" +
             (play === "box" ? " (" + ways + "-way: covers " + ways + " of the " + total.toLocaleString("en-US") + " results)" : "") +
-            ". Every " + e.white_drawn + "-digit result is equally likely, so 0000 is as likely as 4831.</p>";
+            ". Every " + e.white_drawn + "-digit result is equally likely, so " + "0000".slice(0, e.white_drawn) + " is as likely as " + "4831".slice(0, e.white_drawn) + ".</p>";
           warn = digitWarnings(str);
           html += historyDigits(D, g, str, play);
         }
@@ -410,7 +410,7 @@
                 Math.round(c.estimated_tickets).toLocaleString("en-US"), (c.error_pct >= 0 ? "+" : "") + c.error_pct.toFixed(1) + "%"];
       }), [false, false, false, true, true, true]) : '<p class="fineprint">No official sales figures loaded, so the error can\'t be reported yet.</p>') + shares;
     Charts.lines(el.querySelector("#sales-chart"), Object.keys(series).slice(0, 3).map(function (k) { return { name: k, points: series[k] }; }),
-      { ariaLabel: "Estimated tickets sold per draw", yFormat: d3.format(".2s") });
+      { ariaLabel: "Estimated tickets sold per draw", yFormat: window.d3 && d3.format(".2s") });
   }
 
   root.NYGames = { gamesTab: gamesTab, evTable: evTable, historyTab: historyTab, checkerTab: checkerTab, salesTab: salesTab };

@@ -118,7 +118,7 @@
   function openPanel(abbr) {
     var j = byAbbr[abbr];
     if (!j) return;
-    d3.selectAll(".map path.state").classed("selected", function () { return this.getAttribute("data-abbr") === abbr; });
+    if (window.d3) d3.selectAll(".map path.state").classed("selected", function () { return this.getAttribute("data-abbr") === abbr; });
     var panel = document.getElementById("panel");
     panel.innerHTML = j.deep_dive ? nyPanel() : statePanel(j);
     panel.querySelector(".close").addEventListener("click", closePanel);
@@ -128,7 +128,7 @@
   }
   function closePanel() {
     history.replaceState(null, "", location.pathname);
-    d3.selectAll(".map path.state").classed("selected", false);
+    if (window.d3) d3.selectAll(".map path.state").classed("selected", false);
     document.getElementById("panel").innerHTML =
       '<div class="panel-placeholder muted">Select a state on the map, or <button class="linkish" data-open="NY">open the New York deep dive</button>.</div>';
   }
@@ -384,7 +384,7 @@
           xLabel: "hot-to-cold gap (draws)"
         }, { ariaLabel: "Distribution of hot-to-cold gap in fair data" });
         Charts.histogram(el.querySelector("#sim-persist-" + i), {
-          counts: E.persistence.hist, x0: -1, binWidth: 0.1, xmin: -1, xmax: 1, fmt: d3.format(".1f"),
+          counts: E.persistence.hist, x0: -1, binWidth: 0.1, xmin: -1, xmax: 1, fmt: window.d3 && d3.format(".1f"),
           marker: real ? real.persistence : null, markerLabel: "real draws",
           xLabel: "first-half vs second-half correlation"
         }, { ariaLabel: "Distribution of half-to-half correlation in fair data" });
@@ -464,6 +464,10 @@
           '<a href="https://data.ny.gov">NY Open Data</a>. Every figure lists how it was checked in the Games &amp; odds tab.';
         var m = /state=([A-Z]{2})/.exec(location.hash);
         if (m) openPanel(m[1]);
+        if (!window.d3 || !window.topojson) {
+          document.getElementById("map").innerHTML = '<p class="fineprint">The map library did not load. Use the list of jurisdictions below.</p>';
+          return;
+        }
         return getJSON(ATLAS_URL).then(renderMap);
       })
       .catch(function (err) {
