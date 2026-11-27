@@ -2,6 +2,7 @@
 
   python -m lottery.build                 # use whatever is in data/ (may be empty)
   python -m lottery.build --ingest        # download fresh data first, then build
+  python -m lottery.build --ingest --qd-since 2024   # same, Quick Draw from 2024 on only
   python -m lottery.build --from-dir DIR  # ingest hand-exported files, then build
 
 The site is static: it only ever reads these JSON files.
@@ -201,10 +202,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ingest", action="store_true", help="download data from data.ny.gov first")
     ap.add_argument("--from-dir", type=Path, help="ingest hand-exported files from this folder first")
+    ap.add_argument("--qd-since", type=int, help="with --ingest: only download Quick Draw draws from this year on")
     args = ap.parse_args(argv)
     if args.ingest or args.from_dir:
         try:
-            ingest.run(from_dir=args.from_dir)
+            ingest.run(from_dir=args.from_dir, qd_since=args.qd_since)
         except ingest.IngestError as exc:
             print(f"ingest failed: {exc}", file=sys.stderr)
             return 1
