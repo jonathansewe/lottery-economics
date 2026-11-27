@@ -30,6 +30,10 @@
   // drawn by redrawWithin() when its tab is shown.
   function visible(el) { return el.offsetParent !== null && el.clientWidth > 0; }
   function responsive(el, draw) {
+    if (!window.d3) {  // CDN blocked or offline: say so instead of throwing
+      el.innerHTML = '<p class="fineprint">Chart unavailable: the charting library did not load.</p>';
+      return;
+    }
     var entry = { el: el, width: null };
     entry.draw = function () { entry.width = el.clientWidth; draw(); };
     registry = registry.filter(function (r) { return r.el !== el; });
