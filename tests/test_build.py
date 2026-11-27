@@ -51,3 +51,11 @@ def test_findings_markdown_with_and_without_data():
     tests = [{"p_value": 0.3, "significant": False, "era_label": "E", "ball_set": "white"}] * 4
     text = build.findings_markdown({"data_available": True, "tests": tests}, [])
     assert "**None** fall below it" in text and "0.05/4" in text
+
+
+def test_main_passes_qd_since_to_ingest(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(build.ingest, "run", lambda **kw: seen.update(kw))
+    monkeypatch.setattr(build, "build", lambda: None)
+    assert build.main(["--ingest", "--qd-since", "2024"]) == 0
+    assert seen == {"from_dir": None, "qd_since": 2024}
