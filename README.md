@@ -84,7 +84,10 @@ Quick Draw, despite looking like the most "gambling-like" game, has the best pay
 ### From the draw data
 
 <!-- findings:start -->
-*Real-data results are pending: the draw history has not been ingested in this build. Run `python -m lottery.build --ingest` and this section rewrites itself.*
+- **Fairness tests:** 32 chi-square tests (every game, rule era and ball set, never pooled). Bonferroni threshold: p < 0.05/32 = 0.0016. **None** fall below it: the draws are consistent with every ball being equally likely.
+- Smallest raw p-value: 0.108 (Mega Millions 5/52 + 1/52 ($1), special). With 32 tests, the smallest p is expected to be around 1/33 ≈ 0.03 by chance alone.
+- **Powerball 5/69 + 1/26 ($2), 1439 draws:** the gap between the most and least drawn white ball is 48, at the 63th percentile of fair simulated histories. Half-to-half rank correlation of ball counts is 0.195 (fair 90% range -0.19 to 0.20): the hottest balls of the first half were not hotter in the second (54.4 draws vs 52.2 expected).
+- **Mega Millions 5/70 + 1/24 ($5), 172 draws:** the gap between the most and least drawn white ball is 14, at the 24th percentile of fair simulated histories. Half-to-half rank correlation of ball counts is 0.115 (fair 90% range -0.20 to 0.18): the hottest balls of the first half were not hotter in the second (6.4 draws vs 6.1 expected).
 <!-- findings:end -->
 
 The simulation already shows the main point without any real data. In 1,000 perfectly fair
