@@ -25930,3 +25930,17 @@ draw_date,draw_time,era_id,number,d1,d2,d3
 2026-11-28,midday,numbers_1980,157,1,5,7
 2026-11-29,evening,numbers_1980,852,8,5,2
 2026-11-29,midday,numbers_1980,444,4,4,4
+2026-11-30,evening,numbers_1980,271,2,7,1
+2026-11-30,midday,numbers_1980,913,9,1,3
+2026-12-01,evening,numbers_1980,069,0,6,9
+2026-12-01,midday,numbers_1980,411,4,1,1
+2026-12-02,evening,numbers_1980,088,0,8,8
+2026-12-02,midday,numbers_1980,726,7,2,6
+2026-12-03,evening,numbers_1980,616,6,1,6
+2026-12-03,midday,numbers_1980,812,8,1,2
+2026-12-04,evening,numbers_1980,555,5,5,5
+2026-12-04,midday,numbers_1980,472,4,7,2
+2026-12-05,evening,numbers_1980,869,8,6,9
+2026-12-05,midday,numbers_1980,225,2,2,5
+2026-12-06,evening,numbers_1980,555,5,5,5
+2026-12-06,midday,numbers_1980,337,3,3,7
