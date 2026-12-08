@@ -1,0 +1,1576 @@
+county,school_district,beds_code,aid_match,geoid,geo_match,district_name
+Albany,Albany,010100,exact,3602460,exact,Albany
+Albany,Berne-Knox-Westerlo,010201,exact,3604650,exact,Berne-Knox-Westerlo
+Albany,Bethlehem,010306,exact,3604710,exact,Bethlehem
+Albany,Cohoes,010500,exact,3607980,exact,Cohoes
+Albany,Green Island,010701,exact,3612660,exact,Green Island
+Albany,Guilderland,010802,exact,3613080,exact,Guilderland
+Albany,Maplewood,,unmatched,,unmatched,
+Albany,Menands Csd,010615,exact,3618990,exact,Menands
+Albany,North Colonie,010623,exact,3621000,exact,North Colonie
+Albany,Ravena-Coeymans,010402,prefix,3624150,exact,Ravena-Coeymans-Selkirk
+Albany,South Colonie,010601,exact,3627210,exact,South Colonie
+Albany,Voorheesville,011003,exact,3629670,exact,Voorheesville
+Albany,Watervliet,011200,exact,3630210,exact,Watervliet
+Albany,Menands CSD,010615,exact,3618990,exact,Menands
+Albany,Menands,010615,exact,3618990,exact,Menands
+Albany,ALBANY,010100,exact,3602460,exact,Albany
+Albany,BERNE KNOX,010201,prefix,3604650,exact,Berne-Knox-Westerlo
+Albany,BETHLEHEM,010306,exact,3604710,exact,Bethlehem
+Albany,COHOES,010500,exact,3607980,exact,Cohoes
+Albany,GREEN ISLAND,010701,exact,3612660,exact,Green Island
+Albany,GUILDERLAND,010802,exact,3613080,exact,Guilderland
+Albany,MENANDS,010615,exact,3618990,exact,Menands
+Albany,NORTH COLONIE,010623,exact,3621000,exact,North Colonie
+Albany,RAVENA COEYMAN,010402,prefix,3624150,exact,Ravena-Coeymans-Selkirk
+Albany,SOUTH COLONIE,010601,exact,3627210,exact,South Colonie
+Albany,VOORHEESVILLE,011003,exact,3629670,exact,Voorheesville
+Albany,WATERVLIET,011200,exact,3630210,exact,Watervliet
+Albany,Berne Knox,010201,prefix,3604650,exact,Berne-Knox-Westerlo
+Albany,Ravena Coeymans-Selkirk,010402,exact,3624150,exact,Ravena-Coeymans-Selkirk
+Allegany,Alfred Almond,020101,exact,3602700,exact,Alfred-Almond
+Allegany,Andover,020601,exact,3603030,exact,Andover
+Allegany,Angelica-Belmont,,unmatched,,unmatched,
+Allegany,Belfast,020801,exact,3604350,exact,Belfast
+Allegany,Bolivar-Richburg,022902,exact,3600012,exact,Bolivar-Richburg
+Allegany,Canaseraga,021102,exact,3606360,exact,Canaseraga
+Allegany,Cuba-Rushford,022302,exact,3632010,exact,Cuba-Rushford
+Allegany,Fillmore,022001,exact,3611070,exact,Fillmore
+Allegany,Friendship,021601,exact,3611640,exact,Friendship
+Allegany,Scio,022401,exact,3626190,exact,Scio
+Allegany,Wellsville,022601,exact,3630480,exact,Wellsville
+Allegany,Whitesville,022101,exact,3631350,exact,Whitesville
+Allegany,Genesee Valley,020702,exact,3600017,exact,Genesee Valley
+Allegany,Bolivar-Richbg,022902,fuzzy,3600012,exact,Bolivar-Richburg
+Allegany,ALFRED ALMOND,020101,exact,3602700,exact,Alfred-Almond
+Allegany,ANDOVER,020601,exact,3603030,exact,Andover
+Allegany,BELFAST,020801,exact,3604350,exact,Belfast
+Allegany,BOLIVAR-RICHBG,022902,fuzzy,3600012,exact,Bolivar-Richburg
+Allegany,CANASERAGA,021102,exact,3606360,exact,Canaseraga
+Allegany,CUBA-RUSHFORD,022302,exact,3632010,exact,Cuba-Rushford
+Allegany,FILLMORE,022001,exact,3611070,exact,Fillmore
+Allegany,FRIENDSHIP,021601,exact,3611640,exact,Friendship
+Allegany,GENESEE VALLEY,020702,exact,3600017,exact,Genesee Valley
+Allegany,SCIO,022401,exact,3626190,exact,Scio
+Allegany,WELLSVILLE,022601,exact,3630480,exact,Wellsville
+Allegany,WHITESVILLE,022101,exact,3631350,exact,Whitesville
+Broome,Binghamton,030200,exact,3604870,exact,Binghamton
+Broome,Chenango Forks,030101,exact,3607260,exact,Chenango Forks
+Broome,Chenango Valley,030701,exact,3607290,exact,Chenango Valley
+Broome,Deposit,031301,exact,3609060,exact,Deposit
+Broome,Harpursville,030501,exact,3613710,exact,Harpursville
+Broome,Johnson City,031502,fuzzy,3615900,prefix,Johnson
+Broome,Maine-Endwell,031101,exact,3618150,exact,Maine-Endwell
+Broome,Susquehanna Valley,030601,exact,3628380,exact,Susquehanna Valley
+Broome,Union-Endicott,031501,exact,3610710,exact,Union-Endicott
+Broome,Vestal,031601,exact,3629610,exact,Vestal
+Broome,Whitney Point,031401,exact,3631380,exact,Whitney Point
+Broome,Windsor,031701,exact,3602730,exact,Windsor
+Broome,BINGHAMTON,030200,exact,3604870,exact,Binghamton
+Broome,CHENANGO FORKS,030101,exact,3607260,exact,Chenango Forks
+Broome,CHENANGO VALLE,030701,prefix,3607290,exact,Chenango Valley
+Broome,DEPOSIT,031301,exact,3609060,exact,Deposit
+Broome,HARPURSVILLE,030501,exact,3613710,exact,Harpursville
+Broome,JOHNSON CITY,031502,fuzzy,3615900,prefix,Johnson
+Broome,MAINE ENDWELL,031101,exact,3618150,exact,Maine-Endwell
+Broome,SUSQUEHANNA VA,030601,prefix,3628380,exact,Susquehanna Valley
+Broome,UNION-ENDICOTT,031501,exact,3610710,exact,Union-Endicott
+Broome,VESTAL,031601,exact,3629610,exact,Vestal
+Broome,WHITNEY POINT,031401,exact,3631380,exact,Whitney Point
+Broome,WINDSOR,031701,exact,3602730,exact,Windsor
+Broome,Maine Endwell,031101,exact,3618150,exact,Maine-Endwell
+Cattaraugus,Allegany-Limestone,040302,exact,3600015,exact,Allegany - Limestone
+Cattaraugus,Cattaraugus,042302,prefix,3600024,exact,Cattaraugus-Little Valley
+Cattaraugus,Ellicottville,040901,exact,3610530,exact,Ellicottville
+Cattaraugus,Franklinville,041101,exact,3611490,exact,Franklinville
+Cattaraugus,Gowanda,042801,exact,3612390,exact,Gowanda
+Cattaraugus,Hinsdale,041401,exact,3614490,exact,Hinsdale
+Cattaraugus,Olean,042400,exact,3621720,exact,Olean
+Cattaraugus,Portville,042901,exact,3623640,exact,Portville
+Cattaraugus,Randolph,043001,exact,3624090,exact,Randolph
+Cattaraugus,Salamanca,043200,exact,3625440,exact,Salamanca
+Cattaraugus,West Valley,040204,exact,3630900,exact,West Valley
+Cattaraugus,Yorkshire-Pioneer,043501,exact,3608970,exact,Yorkshire-Pioneer
+Cattaraugus,Cattaraugus-Little Valley,042302,exact,3600024,exact,Cattaraugus-Little Valley
+Cattaraugus,ALLEGANY-LIMES,040302,prefix,3600015,exact,Allegany - Limestone
+Cattaraugus,CATTARAUGUS-LI,042302,prefix,3600024,exact,Cattaraugus-Little Valley
+Cattaraugus,ELLICOTTVILLE,040901,exact,3610530,exact,Ellicottville
+Cattaraugus,FRANKLINVILLE,041101,exact,3611490,exact,Franklinville
+Cattaraugus,GOWANDA,042801,exact,3612390,exact,Gowanda
+Cattaraugus,HINSDALE,041401,exact,3614490,exact,Hinsdale
+Cattaraugus,OLEAN,042400,exact,3621720,exact,Olean
+Cattaraugus,PORTVILLE,042901,exact,3623640,exact,Portville
+Cattaraugus,RANDOLPH,043001,exact,3624090,exact,Randolph
+Cattaraugus,SALAMANCA,043200,exact,3625440,exact,Salamanca
+Cattaraugus,WEST VALLEY,040204,exact,3630900,exact,West Valley
+Cattaraugus,YORKSHRE-PIONE,043501,fuzzy,3608970,exact,Yorkshire-Pioneer
+Cattaraugus,Cattaraugus-Little  Valley,042302,exact,3600024,exact,Cattaraugus-Little Valley
+Cayuga,Auburn,050100,exact,3603480,exact,Auburn
+Cayuga,Cato-Meridian,050401,exact,3606690,exact,Cato-Meridian
+Cayuga,Moravia,051301,exact,3619800,exact,Moravia
+Cayuga,Port Byron,051101,exact,3623430,exact,Port Byron
+Cayuga,Southern Cayuga,050701,exact,3627570,exact,Southern Cayuga
+Cayuga,Union Springs,051901,exact,3629250,exact,Union Springs
+Cayuga,Weedsport,050301,exact,3630420,exact,Weedsport
+Cayuga,Cato Meridian,050401,exact,3606690,exact,Cato-Meridian
+Cayuga,AUBURN,050100,exact,3603480,exact,Auburn
+Cayuga,CATO MERIDIAN,050401,exact,3606690,exact,Cato-Meridian
+Cayuga,MORAVIA,051301,exact,3619800,exact,Moravia
+Cayuga,PORT BYRON,051101,exact,3623430,exact,Port Byron
+Cayuga,SOUTHERN CAYUG,050701,prefix,3627570,exact,Southern Cayuga
+Cayuga,UNION SPRINGS,051901,exact,3629250,exact,Union Springs
+Cayuga,WEEDSPORT,050301,exact,3630420,exact,Weedsport
+Chautauqua,Bemus Point,061001,exact,3604530,exact,Bemus Point
+Chautauqua,Brocton,062301,exact,3605610,exact,Brocton
+Chautauqua,Cassadaga Valley,060401,exact,3606660,exact,Cassadaga Valley
+Chautauqua,Chautauqua,060503,prefix,3600018,exact,Chautauqua Lake
+Chautauqua,Clymer,060701,exact,3607890,exact,Clymer
+Chautauqua,Dunkirk,060800,exact,3609420,exact,Dunkirk
+Chautauqua,Falconer,061101,exact,3610920,exact,Falconer
+Chautauqua,Forestville,061503,exact,3611250,exact,Forestville
+Chautauqua,Fredonia,062201,exact,3611520,exact,Fredonia
+Chautauqua,Frewsburg,060301,exact,3611610,exact,Frewsburg
+Chautauqua,Jamestown,061700,exact,3615630,exact,Jamestown
+Chautauqua,Panama,061601,exact,3622410,exact,Panama
+Chautauqua,Pine Valley,060601,exact,3623070,exact,Pine Valley (South Dayton)
+Chautauqua,Ripley,062401,exact,3624660,exact,Ripley
+Chautauqua,Sherman,062601,exact,3626730,exact,Sherman
+Chautauqua,Silver Creek,061501,exact,3626880,exact,Silver Creek
+Chautauqua,Southwestern,060201,prefix,3627660,override,Southwestern At Jamestown
+Chautauqua,Westfield,062901,exact,3630990,exact,Westfield
+Chautauqua,BEMUS POINT,061001,exact,3604530,exact,Bemus Point
+Chautauqua,BROCTON,062301,exact,3605610,exact,Brocton
+Chautauqua,CASSADAGA VALL,060401,prefix,3606660,exact,Cassadaga Valley
+Chautauqua,CHAUTAUQUA,060503,prefix,3600018,exact,Chautauqua Lake
+Chautauqua,CLYMER,060701,exact,3607890,exact,Clymer
+Chautauqua,DUNKIRK,060800,exact,3609420,exact,Dunkirk
+Chautauqua,FALCONER,061101,exact,3610920,exact,Falconer
+Chautauqua,FORESTVILLE,061503,exact,3611250,exact,Forestville
+Chautauqua,FREDONIA,062201,exact,3611520,exact,Fredonia
+Chautauqua,FREWSBURG,060301,exact,3611610,exact,Frewsburg
+Chautauqua,JAMESTOWN,061700,exact,3615630,exact,Jamestown
+Chautauqua,PANAMA,061601,exact,3622410,exact,Panama
+Chautauqua,PINE VALLEY,060601,exact,3623070,exact,Pine Valley (South Dayton)
+Chautauqua,RIPLEY,062401,exact,3624660,exact,Ripley
+Chautauqua,SHERMAN,062601,exact,3626730,exact,Sherman
+Chautauqua,SILVER CREEK,061501,exact,3626880,exact,Silver Creek
+Chautauqua,SOUTHWESTERN,060201,prefix,3627660,override,Southwestern At Jamestown
+Chautauqua,WESTFIELD,062901,exact,3630990,exact,Westfield
+Chemung,Elmira,070600,exact,3610560,exact,Elmira
+Chemung,Elmira Heights,070902,fuzzy,3610590,override,Elmira Hts
+Chemung,Horseheads,070901,exact,3614850,exact,Horseheads
+Chemung,ELMIRA,070600,exact,3610560,exact,Elmira
+Chemung,ELMIRA HEIGHTS,070902,fuzzy,3610590,override,Elmira Hts
+Chemung,HORSEHEADS,070901,exact,3614850,exact,Horseheads
+Chenango,Afton,080101,exact,3602400,exact,Afton
+Chenango,Bainbridge,080201,prefix,3603810,exact,Bainbridge-Guilford
+Chenango,Georgetown,081401,prefix,3622100,exact,Georgetown-South Otselic
+Chenango,Greene,080601,exact,3612750,exact,Greene
+Chenango,Norwich,081200,exact,3621330,exact,Norwich
+Chenango,Oxford,081501,prefix,3622260,prefix,Oxford Acad &
+Chenango,Sherburne-Earlville,082001,exact,3626700,exact,Sherburne-Earlville
+Chenango,Unadilla Valley,081003,exact,3600019,exact,Unadilla Valley
+Chenango,Bainbridge Guilford,080201,exact,3603810,exact,Bainbridge-Guilford
+Chenango,Georgetown South Otselic,081401,exact,3622100,exact,Georgetown-South Otselic
+Chenango,Sherburne Earlville,082001,exact,3626700,exact,Sherburne-Earlville
+Chenango,AFTON,080101,exact,3602400,exact,Afton
+Chenango,BAINBRIDGE GUI,080201,prefix,3603810,exact,Bainbridge-Guilford
+Chenango,GREENE,080601,exact,3612750,exact,Greene
+Chenango,GRGETWN-SO OTS,081401,override,3622100,exact,Georgetown-South Otselic
+Chenango,NORWICH,081200,exact,3621330,exact,Norwich
+Chenango,OXFORD,081501,prefix,3622260,prefix,Oxford Acad &
+Chenango,SHERBURNE EARL,082001,prefix,3626700,exact,Sherburne-Earlville
+Chenango,UNADILLA,081003,prefix,3600019,exact,Unadilla Valley
+Chenango,Georgetown-South Otselic,081401,exact,3622100,exact,Georgetown-South Otselic
+Chenango,Unadilla,081003,prefix,3600019,exact,Unadilla Valley
+Clinton,Ausable Valley,090201,exact,3616170,exact,Ausable Valley
+Clinton,Beekmantown,090301,exact,3604290,exact,Beekmantown
+Clinton,Chazy,090601,exact,3607170,exact,Chazy
+Clinton,Northeastern,090501,prefix,3621250,exact,Northeastern Clinton
+Clinton,Northern Adirondack,090901,exact,3621260,exact,Northern Adirondack
+Clinton,Peru,091101,exact,3622830,exact,Peru
+Clinton,Plattsburgh,091200,exact,3623280,exact,Plattsburgh
+Clinton,Saranac,091402,exact,3600009,exact,Saranac
+Clinton,AUSABLE VALLEY,090201,exact,3616170,exact,Ausable Valley
+Clinton,BEEKMANTOWN,090301,exact,3604290,exact,Beekmantown
+Clinton,CHAZY,090601,exact,3607170,exact,Chazy
+Clinton,NORTHEASTERN,090501,prefix,3621250,exact,Northeastern Clinton
+Clinton,NORTHRN ADIRON,090901,fuzzy,3621260,exact,Northern Adirondack
+Clinton,PERU,091101,exact,3622830,exact,Peru
+Clinton,PLATTSBURGH,091200,exact,3623280,exact,Plattsburgh
+Clinton,SARANAC,091402,exact,3600009,exact,Saranac
+Columbia,Chatham,101001,exact,3607110,exact,Chatham
+Columbia,Copake-Taconic Hills,100501,fuzzy,3628620,exact,Taconic Hills
+Columbia,Germantown,100902,exact,3612030,exact,Germantown
+Columbia,Hudson,101300,exact,3614940,exact,Hudson
+Columbia,Kinderhook,101401,exact,3615210,exact,Kinderhook
+Columbia,New Lebanon,101601,exact,3620430,exact,New Lebanon
+Columbia,Berkshire Ufsd,,unmatched,,unmatched,
+Columbia,BERKSHIRE UFSD,,unmatched,,unmatched,
+Columbia,CHATHAM,101001,exact,3607110,exact,Chatham
+Columbia,COPAKE-TACONIC,100501,override,3628620,exact,Taconic Hills
+Columbia,GERMANTOWN,100902,exact,3612030,exact,Germantown
+Columbia,HUDSON,101300,exact,3614940,exact,Hudson
+Columbia,KINDERHOOK,101401,exact,3615210,exact,Kinderhook
+Columbia,NEW LEBANON,101601,exact,3620430,exact,New Lebanon
+Columbia,Copake-Taconic,100501,override,3628620,exact,Taconic Hills
+Cortland,Cincinnatus,110101,exact,3607560,exact,Cincinnatus
+Cortland,Cortland,110200,exact,3608460,exact,Cortland
+Cortland,Homer,110701,exact,3614640,exact,Homer
+Cortland,Marathon,110901,exact,3618450,exact,Marathon
+Cortland,Mcgraw,110304,exact,3618840,exact,Mcgraw
+Cortland,McGraw,110304,exact,3618840,exact,Mcgraw
+Cortland,CINCINNATUS,110101,exact,3607560,exact,Cincinnatus
+Cortland,CORTLAND,110200,exact,3608460,exact,Cortland
+Cortland,HOMER,110701,exact,3614640,exact,Homer
+Cortland,MARATHON,110901,exact,3618450,exact,Marathon
+Cortland,MCGRAW,110304,exact,3618840,exact,Mcgraw
+Delaware,Andes,120102,exact,3603000,exact,Andes
+Delaware,Charlotte Valley,120401,exact,3607050,exact,Charlotte Valley
+Delaware,Delhi,120501,exact,3608910,override,Delhi
+Delaware,Downsville,120301,exact,3609240,exact,Downsville
+Delaware,Franklin,120701,exact,3611430,exact,Franklin
+Delaware,Hancock,120906,exact,3613560,exact,Hancock
+Delaware,Margaretville,121401,exact,3618510,exact,Margaretville
+Delaware,Roxbury,121502,exact,3625110,exact,Roxbury
+Delaware,Sidney,121601,exact,3626850,exact,Sidney
+Delaware,South Kortright,121702,exact,3627330,exact,South Kortright
+Delaware,Stamford,121701,exact,3628020,exact,Stamford
+Delaware,Walton,121901,exact,3629820,exact,Walton
+Delaware,ANDES,120102,exact,3603000,exact,Andes
+Delaware,CHARLOTTE VALL,120401,prefix,3607050,exact,Charlotte Valley
+Delaware,DELHI,120501,exact,3608910,override,Delhi
+Delaware,DOWNSVILLE,120301,exact,3609240,exact,Downsville
+Delaware,FRANKLIN,120701,exact,3611430,exact,Franklin
+Delaware,HANCOCK,120906,exact,3613560,exact,Hancock
+Delaware,MARGARETVILLE,121401,exact,3618510,exact,Margaretville
+Delaware,ROXBURY,121502,exact,3625110,exact,Roxbury
+Delaware,SIDNEY,121601,exact,3626850,exact,Sidney
+Delaware,S. KORTRIGHT,121702,exact,3627330,exact,South Kortright
+Delaware,STAMFORD,121701,exact,3628020,exact,Stamford
+Delaware,WALTON,121901,exact,3629820,exact,Walton
+Dutchess,Arlington,131601,exact,3603270,exact,Arlington
+Dutchess,Beacon,130200,exact,3604140,exact,Beacon
+Dutchess,Dover,130502,exact,3609210,exact,Dover
+Dutchess,Hyde Park,130801,exact,3615180,exact,Hyde Park
+Dutchess,Millbrook,132201,exact,3619380,exact,Millbrook
+Dutchess,Northeast,131101,exact,3630390,exact,Northeast
+Dutchess,Pawling,131201,exact,3622530,exact,Pawling
+Dutchess,Pine Plains,131301,exact,3623040,exact,Pine Plains
+Dutchess,Poughkeepsie,131500,exact,3623760,exact,Poughkeepsie
+Dutchess,Red Hook,131701,exact,3624240,exact,Red Hook
+Dutchess,Rhinebeck,131801,exact,3624480,exact,Rhinebeck
+Dutchess,Spackenkill,131602,exact,3606500,exact,Spackenkill
+Dutchess,Wappingers Falls,132101,fuzzy,3629880,exact,Wappingers
+Dutchess,ARLINGTON,131601,exact,3603270,exact,Arlington
+Dutchess,BEACON,130200,exact,3604140,exact,Beacon
+Dutchess,DOVER,130502,exact,3609210,exact,Dover
+Dutchess,HYDE PARK,130801,exact,3615180,exact,Hyde Park
+Dutchess,MILLBROOK,132201,exact,3619380,exact,Millbrook
+Dutchess,NORTHEAST,131101,exact,3630390,exact,Northeast
+Dutchess,PAWLING,131201,exact,3622530,exact,Pawling
+Dutchess,PINE PLAINS,131301,exact,3623040,exact,Pine Plains
+Dutchess,POUGHKEEPSIE,131500,exact,3623760,exact,Poughkeepsie
+Dutchess,RED HOOK,131701,exact,3624240,exact,Red Hook
+Dutchess,RHINEBECK,131801,exact,3624480,exact,Rhinebeck
+Dutchess,SPACKENKILL,131602,exact,3606500,exact,Spackenkill
+Dutchess,WAPPINGERS,132101,exact,3629880,exact,Wappingers
+Dutchess,Wappingers,132101,exact,3629880,exact,Wappingers
+Erie,Akron,142101,exact,3602430,exact,Akron
+Erie,Alden,140101,exact,3602550,exact,Alden
+Erie,Amherst Central,,unmatched,,unmatched,
+Erie,Buffalo,140600,exact,3605850,exact,Buffalo
+Erie,Cheektowaga,140701,exact,3607230,exact,Cheektowaga
+Erie,Cheektowaga-Maryvale,140702,exact,3618600,exact,Cheektowaga-Maryvale
+Erie,Cheektowaga-Sloan,140709,exact,3627000,exact,Cheektowaga-Sloan
+Erie,Clarence,140801,exact,3607590,exact,Clarence
+Erie,Cleveland Hill,140703,exact,3607680,exact,Cleveland Hill
+Erie,Depew,140707,exact,3609030,exact,Depew
+Erie,East Aurora,140301,exact,3609540,exact,East Aurora
+Erie,Eden,141201,exact,3610170,exact,Eden
+Erie,Evans-Brant,141401,exact,3616560,exact,Evans-Brant (Lake Shore)
+Erie,Frontier,141604,exact,3611670,exact,Frontier
+Erie,Grand Island,141501,exact,3607020,exact,Grand Island
+Erie,Hamburg,141601,exact,3613350,exact,Hamburg
+Erie,Holland,141701,exact,3614550,exact,Holland
+Erie,Iroquois,141301,exact,3615360,exact,Iroquois
+Erie,Kenmore-Tonawanda,142601,exact,3616230,exact,Kenmore-Tonawanda
+Erie,Lackawanna,141800,exact,3616440,exact,Lackawanna
+Erie,Lancaster,141901,exact,3616680,exact,Lancaster
+Erie,North Collins,142201,exact,3620970,exact,North Collins
+Erie,Orchard Park,142301,exact,3621900,exact,Orchard Park
+Erie,Springville,141101,prefix,3612990,prefix,Springville-Griffith Inst
+Erie,Sweet Home,140207,exact,3628500,exact,Sweet Home
+Erie,Tonawanda,142500,exact,3628740,exact,Tonawanda
+Erie,West Seneca,142801,exact,3630780,exact,West Seneca
+Erie,Williamsville,140203,exact,3631470,exact,Williamsville
+Erie,Kenmore,142601,prefix,3616230,exact,Kenmore-Tonawanda
+Erie,Maryvale,140702,override,3618600,exact,Cheektowaga-Maryvale
+Erie,Sloan,140709,override,3627000,exact,Cheektowaga-Sloan
+Erie,AKRON,142101,exact,3602430,exact,Akron
+Erie,ALDEN,140101,exact,3602550,exact,Alden
+Erie,AMHERST,140201,exact,3602920,exact,Amherst
+Erie,BUFFALO,140600,exact,3605850,exact,Buffalo
+Erie,CHEEKTOWAGA,140701,exact,3607230,exact,Cheektowaga
+Erie,CLARENCE,140801,exact,3607590,exact,Clarence
+Erie,CLEVELAND HILL,140703,exact,3607680,exact,Cleveland Hill
+Erie,DEPEW,140707,exact,3609030,exact,Depew
+Erie,EAST AURORA,140301,exact,3609540,exact,East Aurora
+Erie,EDEN,141201,exact,3610170,exact,Eden
+Erie,EVANS-BRANT,141401,exact,3616560,exact,Evans-Brant (Lake Shore)
+Erie,FRONTIER,141604,exact,3611670,exact,Frontier
+Erie,GRAND ISLAND,141501,exact,3607020,exact,Grand Island
+Erie,HAMBURG,141601,exact,3613350,exact,Hamburg
+Erie,HOLLAND,141701,exact,3614550,exact,Holland
+Erie,IROQUOIS,141301,exact,3615360,exact,Iroquois
+Erie,KENMORE,142601,prefix,3616230,exact,Kenmore-Tonawanda
+Erie,LACKAWANNA,141800,exact,3616440,exact,Lackawanna
+Erie,LANCASTER,141901,exact,3616680,exact,Lancaster
+Erie,MARYVALE,140702,override,3618600,exact,Cheektowaga-Maryvale
+Erie,NORTH COLLINS,142201,exact,3620970,exact,North Collins
+Erie,ORCHARD PARK,142301,exact,3621900,exact,Orchard Park
+Erie,SLOAN,140709,override,3627000,exact,Cheektowaga-Sloan
+Erie,SPRINGVILLE-GR,141101,prefix,3612990,prefix,Springville-Griffith Inst
+Erie,SWEET HOME,140207,exact,3628500,exact,Sweet Home
+Erie,TONAWANDA,142500,exact,3628740,exact,Tonawanda
+Erie,WEST SENECA,142801,exact,3630780,exact,West Seneca
+Erie,WILLIAMSVILLE,140203,exact,3631470,exact,Williamsville
+Erie,Amherst,140201,exact,3602920,exact,Amherst
+Erie,Springville-Griffith,141101,prefix,3612990,prefix,Springville-Griffith Inst
+Essex,Crown Point,150203,exact,3608610,exact,Crown Point
+Essex,Elizabethtown,,unmatched,,unmatched,
+Essex,Keene,150601,exact,3616140,exact,Keene
+Essex,Lake Placid,151102,exact,3616500,exact,Lake Placid
+Essex,Minerva,150801,exact,3619530,exact,Minerva
+Essex,Moriah,150901,exact,3619830,exact,Moriah
+Essex,Newcomb,151001,exact,3620730,exact,Newcomb
+Essex,Schroon Lake,151401,exact,3626130,exact,Schroon Lake
+Essex,Ticonderoga,151501,exact,3628680,exact,Ticonderoga
+Essex,Westport,,unmatched,,unmatched,
+Essex,Willsboro,151701,exact,3631500,exact,Willsboro
+Essex,Boquet Valley,151801,exact,3601189,exact,Boquet Valley
+Essex,BOQUET VALLEY,151801,exact,3601189,exact,Boquet Valley
+Essex,CROWN POINT,150203,exact,3608610,exact,Crown Point
+Essex,KEENE,150601,exact,3616140,exact,Keene
+Essex,LAKE PLACID,151102,exact,3616500,exact,Lake Placid
+Essex,MINERVA,150801,exact,3619530,exact,Minerva
+Essex,MORIAH,150901,exact,3619830,exact,Moriah
+Essex,NEWCOMB,151001,exact,3620730,exact,Newcomb
+Essex,SCHROON LAKE,151401,exact,3626130,exact,Schroon Lake
+Essex,TICONDEROGA,151501,exact,3628680,exact,Ticonderoga
+Essex,WILLSBORO,151701,exact,3631500,exact,Willsboro
+Essex,BOQUET VALLEY CSD,151801,exact,3601189,exact,Boquet Valley
+Essex,Boquet Valley CSD,151801,exact,3601189,exact,Boquet Valley
+Franklin,Brushton-Moira,161601,exact,3605820,exact,Brushton-Moira
+Franklin,Chateaugay,160801,exact,3607080,exact,Chateaugay
+Franklin,Malone,161501,exact,3618180,exact,Malone
+Franklin,Salmon River,161201,exact,3625500,exact,Salmon River
+Franklin,Saranac Lake,161401,exact,3625740,exact,Saranac Lake
+Franklin,St. Regis Falls,161801,exact,3627990,exact,St Regis Falls
+Franklin,Tupper Lake,160101,exact,3629160,exact,Tupper Lake
+Franklin,Brushton Moira,161601,exact,3605820,exact,Brushton-Moira
+Franklin,Saint Regis Falls,161801,exact,3627990,exact,St Regis Falls
+Franklin,BRUSHTON MOIRA,161601,exact,3605820,exact,Brushton-Moira
+Franklin,CHATEAUGAY,160801,exact,3607080,exact,Chateaugay
+Franklin,MALONE,161501,exact,3618180,exact,Malone
+Franklin,SALMON RIVER,161201,exact,3625500,exact,Salmon River
+Franklin,SARANAC LAKE,161401,exact,3625740,exact,Saranac Lake
+Franklin,TUPPER LAKE,160101,exact,3629160,exact,Tupper Lake
+Franklin,ST REGIS FALLS,161801,exact,3627990,exact,St Regis Falls
+Franklin,St Regis Falls,161801,exact,3627990,exact,St Regis Falls
+Fulton,Broadalbin,171102,prefix,3600005,exact,Broadalbin-Perth
+Fulton,Gloversville,170500,exact,3612270,exact,Gloversville
+Fulton,Johnstown,170600,exact,3615980,exact,Johnstown
+Fulton,Mayfield,170801,exact,3618750,exact,Mayfield
+Fulton,Northville,170901,exact,3621300,exact,Northville
+Fulton,Oppenheim-Ephratah,,unmatched,,unmatched,
+Fulton,Wheelerville,170301,exact,3631200,exact,Wheelerville
+Fulton,Broadalbin Perth,171102,exact,3600005,exact,Broadalbin-Perth
+Fulton,GLOVERSVILLE,170500,exact,3612270,exact,Gloversville
+Fulton,JOHNSTOWN,170600,exact,3615980,exact,Johnstown
+Fulton,MAYFIELD,170801,exact,3618750,exact,Mayfield
+Fulton,NORTHVILLE,170901,exact,3621300,exact,Northville
+Fulton,WHEELERVILLE,170301,exact,3631200,exact,Wheelerville
+Fulton,BROADALBIN-PER,171102,prefix,3600005,exact,Broadalbin-Perth
+Fulton,Broadalbin-Perth,171102,exact,3600005,exact,Broadalbin-Perth
+Genesee,Alexander,180202,exact,3602580,exact,Alexander
+Genesee,Batavia,180300,exact,3603990,exact,Batavia
+Genesee,Byron-Bergen,180701,exact,3606090,exact,Byron-Bergen
+Genesee,Elba,180901,exact,3610380,exact,Elba
+Genesee,Le Roy,181001,exact,3616950,exact,Le Roy
+Genesee,Oakfield-Alabama,181101,exact,3621510,exact,Oakfield-Alabama
+Genesee,Pavilion,181201,exact,3622500,exact,Pavilion
+Genesee,Pembroke,181302,exact,3608340,exact,Pembroke
+Genesee,Byron Bergen,180701,exact,3606090,exact,Byron-Bergen
+Genesee,Oakfield Alabama,181101,exact,3621510,exact,Oakfield-Alabama
+Genesee,ALEXANDER,180202,exact,3602580,exact,Alexander
+Genesee,BATAVIA,180300,exact,3603990,exact,Batavia
+Genesee,BYRON BERGEN,180701,exact,3606090,exact,Byron-Bergen
+Genesee,ELBA,180901,exact,3610380,exact,Elba
+Genesee,LE ROY,181001,exact,3616950,exact,Le Roy
+Genesee,PAVILION,181201,exact,3622500,exact,Pavilion
+Genesee,PEMBROKE,181302,exact,3608340,exact,Pembroke
+Genesee,OAKFIELD ALABA,181101,prefix,3621510,exact,Oakfield-Alabama
+Greene,Cairo-Durham,190301,exact,3606160,exact,Cairo-Durham
+Greene,Catskill,190401,exact,3606720,exact,Catskill
+Greene,Coxsackie-Athens,190501,exact,3608490,exact,Coxsackie-Athens
+Greene,Greenville,190701,exact,3612870,exact,Greenville
+Greene,Hunter-Tannersville,190901,exact,3615060,exact,Hunter-Tannersville
+Greene,Windham-Ashland,191401,prefix,3631590,exact,Windham-Ashland-Jewett
+Greene,Coxsackie Athens,190501,exact,3608490,exact,Coxsackie-Athens
+Greene,Hunter Tannersville,190901,exact,3615060,exact,Hunter-Tannersville
+Greene,Windham Ashland,191401,prefix,3631590,exact,Windham-Ashland-Jewett
+Greene,CAIRO-DURHAM,190301,exact,3606160,exact,Cairo-Durham
+Greene,CATSKILL,190401,exact,3606720,exact,Catskill
+Greene,GREENVILLE,190701,exact,3612870,exact,Greenville
+Greene,COXSACKIE ATHE,190501,prefix,3608490,exact,Coxsackie-Athens
+Greene,HUNTER TANNERS,190901,prefix,3615060,exact,Hunter-Tannersville
+Greene,WINDHAM ASHLAN,191401,prefix,3631590,exact,Windham-Ashland-Jewett
+Greene,Hunter Tanners,190901,prefix,3615060,exact,Hunter-Tannersville
+Greene,Windham-Ashland-Jewett,191401,exact,3631590,exact,Windham-Ashland-Jewett
+Hamilton,Indian Lake-Inlet,200401,fuzzy,3615270,exact,Indian Lake
+Hamilton,Inlet Commons,,unmatched,,unmatched,
+Hamilton,Lake Pleasant,200601,exact,3616530,exact,Lake Pleasant
+Hamilton,Long Lake,200701,exact,3617760,exact,Long Lake
+Hamilton,Piseco Common,,unmatched,,unmatched,
+Hamilton,Raquette Lake,,unmatched,,unmatched,
+Hamilton,Wells,200901,exact,3630450,exact,Wells
+Hamilton,Indian Lake,200401,exact,3615270,exact,Indian Lake
+Hamilton,Inlet,,unmatched,,unmatched,
+Hamilton,Piseco,,unmatched,,unmatched,
+Hamilton,INDIAN LAKE,200401,exact,3615270,exact,Indian Lake
+Hamilton,INLET,,unmatched,,unmatched,
+Hamilton,LAKE PLEASANT,200601,exact,3616530,exact,Lake Pleasant
+Hamilton,LONG LAKE,200701,exact,3617760,exact,Long Lake
+Hamilton,PISECO,,unmatched,,unmatched,
+Hamilton,WELLS,200901,exact,3630450,exact,Wells
+Herkimer,Bridgewater,212001,prefix,3630930,override,Bridgewater-West Winfield (Mt. M
+Herkimer,Dolgeville,211003,exact,3600001,exact,Dolgeville
+Herkimer,Frankfort-Schuyler,210402,exact,3611400,exact,Frankfort-Schuyler
+Herkimer,Herkimer,210601,exact,3614220,exact,Herkimer
+Herkimer,Ilion,,unmatched,,unmatched,
+Herkimer,Little Falls,210800,exact,3617460,exact,Little Falls
+Herkimer,Mohawk,,unmatched,,unmatched,
+Herkimer,Poland,211103,exact,3623370,exact,Poland
+Herkimer,Town Of Webb,211901,exact,3628800,exact,Town Of Webb
+Herkimer,Van Hornesville,211701,prefix,3622200,exact,Van Hornesville-Owen D. Young
+Herkimer,West Canada Valley,210302,exact,3630600,exact,West Canada Valley
+Herkimer,Central Valley,212101,exact,3601087,exact,Central Valley
+Herkimer,Town of Webb,211901,exact,3628800,exact,Town Of Webb
+Herkimer,CENTRAL VALLEY,212101,exact,3601087,exact,Central Valley
+Herkimer,DOLGEVILLE,211003,exact,3600001,exact,Dolgeville
+Herkimer,HERKIMER,210601,exact,3614220,exact,Herkimer
+Herkimer,LITTLE FALLS,210800,exact,3617460,exact,Little Falls
+Herkimer,POLAND,211103,exact,3623370,exact,Poland
+Herkimer,TOWN OF WEBB,211901,exact,3628800,exact,Town Of Webb
+Herkimer,BRIDGEWATER-WE,212001,prefix,3630930,override,Bridgewater-West Winfield (Mt. M
+Herkimer,FRANKFORT-SCHU,210402,prefix,3611400,exact,Frankfort-Schuyler
+Herkimer,VAN HORNSVILLE,211701,override,3622200,exact,Van Hornesville-Owen D. Young
+Herkimer,WEST CANADA VA,210302,prefix,3630600,exact,West Canada Valley
+Herkimer,Bridgewater-West Winfield,212001,prefix,3630930,override,Bridgewater-West Winfield (Mt. M
+Herkimer,Van Hornsville,211701,override,3622200,exact,Van Hornesville-Owen D. Young
+Jefferson,Alexandria,220202,exact,3602670,exact,Alexandria
+Jefferson,Belleville-Henderson,220909,exact,3604370,exact,Belleville Henderson
+Jefferson,Carthage,222201,exact,3606630,exact,Carthage
+Jefferson,General Brown,220401,exact,3611910,exact,General Brown
+Jefferson,Indian River,220301,exact,3615300,exact,Indian River
+Jefferson,Lafargeville,221401,exact,3616380,exact,La Fargeville
+Jefferson,Lyme,221301,exact,3617880,exact,Lyme
+Jefferson,Sackets Harbor,221001,exact,3614880,exact,Sackets Harbor
+Jefferson,South Jefferson,220101,exact,3602340,exact,South Jefferson
+Jefferson,Thousand Islands,220701,exact,3607650,exact,Thousand Islands
+Jefferson,Watertown,222000,exact,3630120,exact,Watertown
+Jefferson,LaFargeville,221401,exact,3616380,exact,La Fargeville
+Jefferson,Belleville Henderson,220909,exact,3604370,exact,Belleville Henderson
+Jefferson,La Fargeville,221401,exact,3616380,exact,La Fargeville
+Jefferson,ALEXANDRIA,220202,exact,3602670,exact,Alexandria
+Jefferson,CARTHAGE,222201,exact,3606630,exact,Carthage
+Jefferson,GENERAL BROWN,220401,exact,3611910,exact,General Brown
+Jefferson,INDIAN RIVER,220301,exact,3615300,exact,Indian River
+Jefferson,LA FARGEVILLE,221401,exact,3616380,exact,La Fargeville
+Jefferson,LYME,221301,exact,3617880,exact,Lyme
+Jefferson,SACKETS HARBOR,221001,exact,3614880,exact,Sackets Harbor
+Jefferson,WATERTOWN,222000,exact,3630120,exact,Watertown
+Jefferson,BELLEVILLE-HEN,220909,prefix,3604370,exact,Belleville Henderson
+Jefferson,S. JEFFERSON,220101,exact,3602340,exact,South Jefferson
+Jefferson,THOUSAND ISLAN,220701,prefix,3607650,exact,Thousand Islands
+Lewis,Beaver River,231301,exact,3604200,exact,Beaver River
+Lewis,Copenhagen,230201,exact,3608280,exact,Copenhagen
+Lewis,Harrisville,230301,exact,3613770,exact,Harrisville
+Lewis,Lowville,230901,exact,3617820,prefix,Lowville
+Lewis,South Lewis,231101,exact,3627360,exact,South Lewis
+Lewis,BEAVER RIVER,231301,exact,3604200,exact,Beaver River
+Lewis,COPENHAGEN,230201,exact,3608280,exact,Copenhagen
+Lewis,HARRISVILLE,230301,exact,3613770,exact,Harrisville
+Lewis,LOWVILLE,230901,exact,3617820,prefix,Lowville
+Lewis,SOUTH LEWIS,231101,exact,3627360,exact,South Lewis
+Livingston,Avon,240101,exact,3603660,exact,Avon
+Livingston,Caledonia-Mumford,240201,exact,3606180,exact,Caledonia-Mumford
+Livingston,Dalton-Nunda,241101,exact,3621450,exact,Dalton-Nunda (Keshequa)
+Livingston,Dansville,241001,exact,3608790,exact,Dansville
+Livingston,Geneseo,240401,exact,3611940,exact,Geneseo
+Livingston,Livonia,240801,exact,3617640,exact,Livonia
+Livingston,Mount Morris,240901,exact,3620010,exact,Mt Morris
+Livingston,York,241701,exact,3631950,exact,York
+Livingston,Caledonia Mumford,240201,exact,3606180,exact,Caledonia-Mumford
+Livingston,AVON,240101,exact,3603660,exact,Avon
+Livingston,DALTON-NUNDA,241101,exact,3621450,exact,Dalton-Nunda (Keshequa)
+Livingston,DANSVILLE,241001,exact,3608790,exact,Dansville
+Livingston,GENESEO,240401,exact,3611940,exact,Geneseo
+Livingston,LIVONIA,240801,exact,3617640,exact,Livonia
+Livingston,MOUNT MORRIS,240901,exact,3620010,exact,Mt Morris
+Livingston,YORK,241701,exact,3631950,exact,York
+Livingston,CALEDONIA MUMF,240201,prefix,3606180,exact,Caledonia-Mumford
+Madison,Brookfield,250109,exact,3605670,exact,Brookfield
+Madison,Canastota,250901,exact,3606390,exact,Canastota
+Madison,Cazenovia,250201,exact,3606780,exact,Cazenovia
+Madison,Chittenango,251601,exact,3607470,exact,Chittenango
+Madison,De Ruyter,250301,exact,3608850,exact,De Ruyter
+Madison,Hamilton,250701,exact,3613380,exact,Hamilton
+Madison,Madison,251101,exact,3618080,exact,Madison
+Madison,Morrisville,250401,prefix,3619920,exact,Morrisville-Eaton
+Madison,Oneida,251400,exact,3600013,exact,Oneida
+Madison,Stockbridge,251501,prefix,3628140,exact,Stockbridge Valley
+Madison,BROOKFIELD,250109,exact,3605670,exact,Brookfield
+Madison,CANASTOTA,250901,exact,3606390,exact,Canastota
+Madison,CAZENOVIA,250201,exact,3606780,exact,Cazenovia
+Madison,CHITTENANGO,251601,exact,3607470,exact,Chittenango
+Madison,DE RUYTER,250301,exact,3608850,exact,De Ruyter
+Madison,HAMILTON,250701,exact,3613380,exact,Hamilton
+Madison,MADISON,251101,exact,3618080,exact,Madison
+Madison,MORRISVILLE EA,250401,prefix,3619920,exact,Morrisville-Eaton
+Madison,ONEIDA CITY,251400,fuzzy,3600013,exact,Oneida
+Madison,STOCKBRIDGE VA,251501,prefix,3628140,exact,Stockbridge Valley
+Madison,Morrisville-Eaton,250401,exact,3619920,exact,Morrisville-Eaton
+Madison,Oneida City,251400,fuzzy,3600013,exact,Oneida
+Madison,Stockbridge Valley,251501,exact,3628140,exact,Stockbridge Valley
+Monroe,Brighton,260101,exact,3605460,exact,Brighton
+Monroe,Brockport,261801,exact,3605580,exact,Brockport
+Monroe,Churchville-Chili,261501,exact,3607530,exact,Churchville-Chili
+Monroe,East Irondequoit,260801,exact,3609690,exact,East Irondequoit
+Monroe,East Rochester,261313,exact,3609930,exact,East Rochester
+Monroe,Fairport,261301,exact,3610890,exact,Fairport
+Monroe,Gates-Chili,260401,exact,3611880,exact,Gates-Chili
+Monroe,Greece,260501,exact,3612630,exact,Greece
+Monroe,Hilton,261101,exact,3614460,exact,Hilton
+Monroe,Honeoye Falls,260901,prefix,3614700,exact,Honeoye Falls-Lima
+Monroe,Penfield,261201,exact,3622710,exact,Penfield
+Monroe,Pittsford,261401,exact,3623160,exact,Pittsford
+Monroe,Rochester,261600,exact,3624750,exact,Rochester
+Monroe,Rush-Henrietta,261701,exact,3625170,exact,Rush-Henrietta
+Monroe,Spencerport,261001,exact,3627780,exact,Spencerport
+Monroe,Webster,261901,exact,3630360,exact,Webster
+Monroe,West Irondequoit,260803,exact,3615390,exact,West Irondequoit
+Monroe,Wheatland-Chili,262001,exact,3631170,exact,Wheatland-Chili
+Monroe,Churchville Chili,261501,exact,3607530,exact,Churchville-Chili
+Monroe,Gates Chili,260401,exact,3611880,exact,Gates-Chili
+Monroe,Rush Henrietta,261701,exact,3625170,exact,Rush-Henrietta
+Monroe,Wheatland Chili,262001,exact,3631170,exact,Wheatland-Chili
+Monroe,BRIGHTON,260101,exact,3605460,exact,Brighton
+Monroe,BROCKPORT,261801,exact,3605580,exact,Brockport
+Monroe,EAST ROCHESTER,261313,exact,3609930,exact,East Rochester
+Monroe,FAIRPORT,261301,exact,3610890,exact,Fairport
+Monroe,GATES CHILI,260401,exact,3611880,exact,Gates-Chili
+Monroe,GREECE,260501,exact,3612630,exact,Greece
+Monroe,HILTON,261101,exact,3614460,exact,Hilton
+Monroe,HONEOYE FALLS,260901,prefix,3614700,exact,Honeoye Falls-Lima
+Monroe,PENFIELD,261201,exact,3622710,exact,Penfield
+Monroe,PITTSFORD,261401,exact,3623160,exact,Pittsford
+Monroe,ROCHESTER,261600,exact,3624750,exact,Rochester
+Monroe,RUSH HENRIETTA,261701,exact,3625170,exact,Rush-Henrietta
+Monroe,SPENCERPORT,261001,exact,3627780,exact,Spencerport
+Monroe,WEBSTER,261901,exact,3630360,exact,Webster
+Monroe,CHURCHVILLE CH,261501,prefix,3607530,exact,Churchville-Chili
+Monroe,E. IRONDEQUOIT,260801,override,3609690,exact,East Irondequoit
+Monroe,WHEATLAND CHIL,262001,prefix,3631170,exact,Wheatland-Chili
+Monroe,W. IRONDEQUOIT,260803,exact,3615390,exact,West Irondequoit
+Montgomery,Amsterdam,270100,exact,3602970,exact,Amsterdam
+Montgomery,Canajoharie,270301,exact,3606300,exact,Canajoharie
+Montgomery,Fonda-Fultonville,270601,exact,3611190,exact,Fonda-Fultonville
+Montgomery,Fort Plain,270701,exact,3611370,exact,Fort Plain
+Montgomery,St. Johnsville,,unmatched,,unmatched,
+Montgomery,Oppenheim - St Johnsville,271201,fuzzy,3601107,exact,Oppenheim-Ephratah-St. Johnsville
+Montgomery,Fonda Fultonville,270601,exact,3611190,exact,Fonda-Fultonville
+Montgomery,Oppenheim Saint Johnsville,271201,fuzzy,3601107,exact,Oppenheim-Ephratah-St. Johnsville
+Montgomery,AMSTERDAM,270100,exact,3602970,exact,Amsterdam
+Montgomery,CANAJOHARIE,270301,exact,3606300,exact,Canajoharie
+Montgomery,FORT PLAIN,270701,exact,3611370,exact,Fort Plain
+Montgomery,FONDA FULTONVI,270601,prefix,3611190,exact,Fonda-Fultonville
+Montgomery,OPPENHEIM - ST JOHNSVILLE,271201,fuzzy,3601107,exact,Oppenheim-Ephratah-St. Johnsville
+Montgomery,Oppenheim - St. Johnsville,271201,fuzzy,3601107,exact,Oppenheim-Ephratah-St. Johnsville
+Nassau,Baldwin,280210,exact,3603840,exact,Baldwin
+Nassau,Bellmore,280207,exact,3604410,exact,Bellmore
+Nassau,Bellmore-Merrick,280253,exact,,unmatched,Bellmore-Merrick
+Nassau,Bethpage,280521,exact,3604740,exact,Bethpage
+Nassau,Carle Place,280411,exact,3606540,exact,Carle Place
+Nassau,East Meadow,280203,exact,3609840,exact,East Meadow
+Nassau,East Rockaway,280219,exact,3609960,exact,East Rockaway
+Nassau,East Williston,280402,exact,3610050,exact,East Williston
+Nassau,Elmont,280216,exact,3610620,exact,Elmont
+Nassau,Farmingdale,280522,exact,3610980,exact,Farmingdale
+Nassau,Floral Park,280222,prefix,3611160,exact,Floral Park-Bellerose
+Nassau,Franklin Square,280217,exact,3611460,exact,Franklin Square
+Nassau,Freeport,280209,exact,3611550,exact,Freeport
+Nassau,Garden City,280218,exact,3611760,exact,Garden City
+Nassau,Glen Cove,280100,exact,3612180,exact,Glen Cove
+Nassau,Great Neck,280407,exact,3612510,exact,Great Neck
+Nassau,Hempstead,280201,exact,3614130,exact,Hempstead
+Nassau,Herricks,280409,exact,3614280,exact,Herricks
+Nassau,Hewlett-Woodmere,280214,exact,3631710,exact,Hewlett-Woodmere
+Nassau,Hicksville,280517,exact,3614340,exact,Hicksville
+Nassau,Island Park,280231,exact,3615480,exact,Island Park
+Nassau,Island Trees,280226,exact,3615510,exact,Island Trees
+Nassau,Jericho,280515,exact,3615810,exact,Jericho
+Nassau,Lawrence,280215,exact,3616830,exact,Lawrence
+Nassau,Levittown,280205,exact,3617160,exact,Levittown
+Nassau,Locust Valley,280503,exact,3617700,exact,Locust Valley
+Nassau,Long Beach,280300,exact,3617730,exact,Long Beach
+Nassau,Lynbrook,280220,exact,3617910,exact,Lynbrook
+Nassau,Malverne,280212,exact,3618210,exact,Malverne
+Nassau,Manhasset,280406,exact,3618270,exact,Manhasset
+Nassau,Massapequa,280523,exact,3618630,exact,Massapequa
+Nassau,Merrick,280225,exact,3619110,exact,Merrick
+Nassau,Mineola,280410,exact,3619500,exact,Mineola
+Nassau,New Hyde Park,280405,prefix,3620400,exact,New Hyde Park-Garden City Park
+Nassau,North Bellmore,280204,exact,3620940,exact,North Bellmore
+Nassau,North Merrick,280229,exact,3621120,exact,North Merrick
+Nassau,North Shore,280501,exact,3626370,exact,North Shore
+Nassau,Oceanside,280211,exact,3621570,exact,Oceanside
+Nassau,Oyster Bay,280506,prefix,3622290,exact,Oyster Bay-East Norwich
+Nassau,Plainedge,280518,exact,3623190,exact,Plainedge
+Nassau,Plainview-Old Bethpage,280504,exact,3623220,exact,Plainview-Old Bethpage
+Nassau,Port Washington,280404,exact,3623580,exact,Port Washington
+Nassau,Rockville,280221,prefix,3624780,exact,Rockville Centre
+Nassau,Roosevelt,280208,exact,3624990,exact,Roosevelt
+Nassau,Roslyn,280403,exact,3625050,exact,Roslyn
+Nassau,Seaford,280206,exact,3626400,exact,Seaford
+Nassau,Sewanhaka Central,,unmatched,,unmatched,
+Nassau,Syosset,280502,exact,3628560,exact,Syosset
+Nassau,Uniondale,280202,exact,3629280,exact,Uniondale
+Nassau,Valley Stream 213,,unmatched,,unmatched,
+Nassau,Valley Stream 224,,unmatched,,unmatched,
+Nassau,Valley Stream Central 230,280251,exact,,unmatched,Valley Stream Central
+Nassau,Valley Stream Union Free 251,,unmatched,,unmatched,
+Nassau,Wantagh,280223,exact,3629850,exact,Wantagh
+Nassau,Westbury,280401,exact,3630960,exact,Westbury
+Nassau,West Hempstead,280227,exact,3630660,exact,West Hempstead
+Nassau,Bellmore Merrick,280253,exact,,unmatched,Bellmore-Merrick
+Nassau,Hewlett Woodmere,280214,exact,3631710,exact,Hewlett-Woodmere
+Nassau,Plainview,280504,prefix,3623220,exact,Plainview-Old Bethpage
+Nassau,Rockville Centre,280221,exact,3624780,exact,Rockville Centre
+Nassau,Sewanhaka,280252,exact,,unmatched,Sewanhaka
+Nassau,Valley Str Chs,280251,override,,unmatched,Valley Stream Central
+Nassau,Valley Str Uf,,unmatched,,unmatched,
+Nassau,V Str Thirteen,280213,override,3629430,override,Valley Stream 13
+Nassau,V Str Twenty-F,280224,override,3629460,override,Valley Stream 24
+Nassau,BALDWIN,280210,exact,3603840,exact,Baldwin
+Nassau,BELLMORE,280207,exact,3604410,exact,Bellmore
+Nassau,BETHPAGE,280521,exact,3604740,exact,Bethpage
+Nassau,CARLE PLACE,280411,exact,3606540,exact,Carle Place
+Nassau,EAST MEADOW,280203,exact,3609840,exact,East Meadow
+Nassau,EAST ROCKAWAY,280219,exact,3609960,exact,East Rockaway
+Nassau,EAST WILLISTON,280402,exact,3610050,exact,East Williston
+Nassau,ELMONT,280216,exact,3610620,exact,Elmont
+Nassau,FARMINGDALE,280522,exact,3610980,exact,Farmingdale
+Nassau,FLORAL PARK,280222,prefix,3611160,exact,Floral Park-Bellerose
+Nassau,FRANKLIN SQUAR,280217,prefix,3611460,exact,Franklin Square
+Nassau,FREEPORT,280209,exact,3611550,exact,Freeport
+Nassau,GARDEN CITY,280218,exact,3611760,exact,Garden City
+Nassau,GLEN COVE,280100,exact,3612180,exact,Glen Cove
+Nassau,GREAT NECK,280407,exact,3612510,exact,Great Neck
+Nassau,HEMPSTEAD,280201,exact,3614130,exact,Hempstead
+Nassau,HERRICKS,280409,exact,3614280,exact,Herricks
+Nassau,HEWLETT WOODME,280214,prefix,3631710,exact,Hewlett-Woodmere
+Nassau,HICKSVILLE,280517,exact,3614340,exact,Hicksville
+Nassau,ISLAND PARK,280231,exact,3615480,exact,Island Park
+Nassau,ISLAND TREES,280226,exact,3615510,exact,Island Trees
+Nassau,JERICHO,280515,exact,3615810,exact,Jericho
+Nassau,LAWRENCE,280215,exact,3616830,exact,Lawrence
+Nassau,LEVITTOWN,280205,exact,3617160,exact,Levittown
+Nassau,LOCUST VALLEY,280503,exact,3617700,exact,Locust Valley
+Nassau,LONG BEACH,280300,exact,3617730,exact,Long Beach
+Nassau,LYNBROOK,280220,exact,3617910,exact,Lynbrook
+Nassau,MALVERNE,280212,exact,3618210,exact,Malverne
+Nassau,MANHASSET,280406,exact,3618270,exact,Manhasset
+Nassau,MASSAPEQUA,280523,exact,3618630,exact,Massapequa
+Nassau,MERRICK,280225,exact,3619110,exact,Merrick
+Nassau,MINEOLA,280410,exact,3619500,exact,Mineola
+Nassau,NEW HYDE PARK,280405,prefix,3620400,exact,New Hyde Park-Garden City Park
+Nassau,NORTH BELLMORE,280204,exact,3620940,exact,North Bellmore
+Nassau,NORTH MERRICK,280229,exact,3621120,exact,North Merrick
+Nassau,NORTH SHORE,280501,exact,3626370,exact,North Shore
+Nassau,OCEANSIDE,280211,exact,3621570,exact,Oceanside
+Nassau,OYSTER BAY,280506,prefix,3622290,exact,Oyster Bay-East Norwich
+Nassau,PLAINEDGE,280518,exact,3623190,exact,Plainedge
+Nassau,PLAINVIEW,280504,prefix,3623220,exact,Plainview-Old Bethpage
+Nassau,PORT WASHINGTO,280404,prefix,3623580,exact,Port Washington
+Nassau,ROCKVILLE CENT,280221,prefix,3624780,exact,Rockville Centre
+Nassau,ROOSEVELT,280208,exact,3624990,exact,Roosevelt
+Nassau,ROSLYN,280403,exact,3625050,exact,Roslyn
+Nassau,SEAFORD,280206,exact,3626400,exact,Seaford
+Nassau,SEWANHAKA,280252,exact,,unmatched,Sewanhaka
+Nassau,SYOSSET,280502,exact,3628560,exact,Syosset
+Nassau,UNIONDALE,280202,exact,3629280,exact,Uniondale
+Nassau,VALLEY STR CHS,280251,override,,unmatched,Valley Stream Central
+Nassau,VALLEY STR UF,,unmatched,,unmatched,
+Nassau,V STR THIRTEEN,280213,override,3629430,override,Valley Stream 13
+Nassau,V STR TWENTY-F,280224,override,3629460,override,Valley Stream 24
+Nassau,WANTAGH,280223,exact,3629850,exact,Wantagh
+Nassau,WESTBURY,280401,exact,3630960,exact,Westbury
+Nassau,WEST HEMPSTEAD,280227,exact,3630660,exact,West Hempstead
+Nassau,BELLMORE-MERRI,280253,prefix,,unmatched,Bellmore-Merrick
+Nassau,Valley Stream 13,,unmatched,,unmatched,
+Nassau,Valley Stream 25,,unmatched,,unmatched,
+Nassau,Valley Stream CHS,280251,override,,unmatched,Valley Stream Central
+Nassau,Valley Stream UFSD 30,,unmatched,,unmatched,
+New York,New York City,300000,exact-statewide,3620580,prefix,New York City
+New York City,New York City,300000,exact,3620580,prefix,New York City
+New York City,NEW YORK CITY,300000,exact,3620580,prefix,New York City
+Niagara,Barker,401301,exact,3603960,exact,Barker
+Niagara,Lewistown-Porter,400301,fuzzy,3617190,exact,Lewiston-Porter
+Niagara,Lockport,400400,exact,3617670,exact,Lockport
+Niagara,Newfane,400601,exact,3620760,exact,Newfane
+Niagara,Niagara Falls,400800,exact,3620820,exact,Niagara Falls
+Niagara,Niagara-Wheatfield,400701,exact,3620850,exact,Niagara-Wheatfield
+Niagara,North Tonawanda,400900,exact,3621240,exact,North Tonawanda
+Niagara,Royalton-Hartland,401201,exact,3625140,exact,Royalton-Hartland
+Niagara,Star Point,401001,exact,3628050,exact,Starpoint
+Niagara,Wilson,401501,exact,3631560,exact,Wilson
+Niagara,Lewiston Porte,400301,prefix,3617190,exact,Lewiston-Porter
+Niagara,Niagara Wheatf,400701,prefix,3620850,exact,Niagara-Wheatfield
+Niagara,N. Tonawanda,400900,exact,3621240,exact,North Tonawanda
+Niagara,Royalton Hartl,401201,prefix,3625140,exact,Royalton-Hartland
+Niagara,Starpoint,401001,exact,3628050,exact,Starpoint
+Niagara,BARKER,401301,exact,3603960,exact,Barker
+Niagara,LEWISTON PORTE,400301,prefix,3617190,exact,Lewiston-Porter
+Niagara,LOCKPORT,400400,exact,3617670,exact,Lockport
+Niagara,NEWFANE,400601,exact,3620760,exact,Newfane
+Niagara,NIAGARA FALLS,400800,exact,3620820,exact,Niagara Falls
+Niagara,NIAGARA WHEATF,400701,prefix,3620850,exact,Niagara-Wheatfield
+Niagara,N. TONAWANDA,400900,exact,3621240,exact,North Tonawanda
+Niagara,ROYALTON HARTL,401201,prefix,3625140,exact,Royalton-Hartland
+Niagara,STARPOINT,401001,exact,3628050,exact,Starpoint
+Niagara,WILSON,401501,exact,3631560,exact,Wilson
+Niagara,Lewiston Porter,400301,exact,3617190,exact,Lewiston-Porter
+Niagara,Royalton Hartland,401201,exact,3625140,exact,Royalton-Hartland
+Niagara,Starpoint CSD,401001,exact,3628050,exact,Starpoint
+Oneida,Adirondack,410401,exact,3605040,exact,Adirondack
+Oneida,Camden,410601,exact,3606240,exact,Camden
+Oneida,Clinton,411101,exact,3607770,exact,Clinton
+Oneida,Holland Patent,412201,exact,3614580,exact,Holland Patent
+Oneida,New Hartford,411501,exact,3620370,exact,New Hartford
+Oneida,New York Mills,411504,exact,3620610,exact,New York Mills
+Oneida,Oriskany,412901,exact,3621960,exact,Oriskany
+Oneida,Remsen,411701,exact,3624360,exact,Remsen
+Oneida,Rome,411800,exact,3624900,exact,Rome
+Oneida,Sauquoit Valley,411603,exact,3600002,exact,Sauquoit Valley
+Oneida,Sherrill,412000,exact,3626760,exact,Sherrill
+Oneida,Utica,412300,exact,3629370,exact,Utica
+Oneida,Waterville,411902,exact,3630160,exact,Waterville
+Oneida,Westmoreland,412801,exact,3631050,exact,Westmoreland
+Oneida,Whitesboro,412902,exact,3631320,exact,Whitesboro
+Oneida,Sauquoit Valle,411603,prefix,3600002,exact,Sauquoit Valley
+Oneida,ADIRONDACK,410401,exact,3605040,exact,Adirondack
+Oneida,CAMDEN,410601,exact,3606240,exact,Camden
+Oneida,CLINTON,411101,exact,3607770,exact,Clinton
+Oneida,HOLLAND PATENT,412201,exact,3614580,exact,Holland Patent
+Oneida,NEW HARTFORD,411501,exact,3620370,exact,New Hartford
+Oneida,NEW YORK MILLS,411504,exact,3620610,exact,New York Mills
+Oneida,ORISKANY,412901,exact,3621960,exact,Oriskany
+Oneida,REMSEN,411701,exact,3624360,exact,Remsen
+Oneida,ROME,411800,exact,3624900,exact,Rome
+Oneida,SAUQUOIT VALLE,411603,prefix,3600002,exact,Sauquoit Valley
+Oneida,SHERRILL,412000,exact,3626760,exact,Sherrill
+Oneida,UTICA,412300,exact,3629370,exact,Utica
+Oneida,WATERVILLE,411902,exact,3630160,exact,Waterville
+Oneida,WESTMORELAND,412801,exact,3631050,exact,Westmoreland
+Oneida,WHITESBORO,412902,exact,3631320,exact,Whitesboro
+Onondaga,Baldwinsville,420901,exact,3603870,exact,Baldwinsville
+Onondaga,East Syracuse,420401,prefix,3609990,exact,East Syracuse-Minoa
+Onondaga,Fabius-Pompey,420601,exact,3610860,exact,Fabius-Pompey
+Onondaga,Fayetteville,421001,prefix,3618330,exact,Fayetteville-Manlius
+Onondaga,Jamesville-Dewitt,420411,exact,3609090,exact,Jamesville-Dewitt
+Onondaga,Jordan-Elbridge,420501,exact,3615990,exact,Jordan-Elbridge
+Onondaga,Lafayette,420807,exact,3616410,exact,La Fayette
+Onondaga,Liverpool,421501,exact,3617520,exact,Liverpool
+Onondaga,Lyncourt,421504,exact,3617940,exact,Lyncourt
+Onondaga,Marcellus,421101,exact,3618480,exact,Marcellus
+Onondaga,North Syracuse,420303,exact,3621210,exact,North Syracuse
+Onondaga,Onondaga,421201,exact,3621810,exact,Onondaga
+Onondaga,Skaneateles,421601,exact,3626940,exact,Skaneateles
+Onondaga,Solvay,420702,exact,3627150,exact,Solvay
+Onondaga,Syracuse,421800,exact,3628590,exact,Syracuse
+Onondaga,Tully,421902,exact,3629130,exact,Tully
+Onondaga,West Genesee,420101,exact,3630630,exact,West Genesee
+Onondaga,Westhill,420701,exact,3607320,exact,Westhill
+Onondaga,LaFayette,420807,exact,3616410,exact,La Fayette
+Onondaga,E Syracuse-Min,420401,override,3609990,exact,East Syracuse-Minoa
+Onondaga,Jamesville-Dew,420411,prefix,3609090,exact,Jamesville-Dewitt
+Onondaga,Jordan Elbridg,420501,prefix,3615990,exact,Jordan-Elbridge
+Onondaga,La Fayette,420807,exact,3616410,exact,La Fayette
+Onondaga,BALDWINSVILLE,420901,exact,3603870,exact,Baldwinsville
+Onondaga,E SYRACUSE-MIN,420401,override,3609990,exact,East Syracuse-Minoa
+Onondaga,FABIUS-POMPEY,420601,exact,3610860,exact,Fabius-Pompey
+Onondaga,FAYETTEVILLE,421001,prefix,3618330,exact,Fayetteville-Manlius
+Onondaga,JAMESVILLE-DEW,420411,prefix,3609090,exact,Jamesville-Dewitt
+Onondaga,JORDAN ELBRIDG,420501,prefix,3615990,exact,Jordan-Elbridge
+Onondaga,LA FAYETTE,420807,exact,3616410,exact,La Fayette
+Onondaga,LIVERPOOL,421501,exact,3617520,exact,Liverpool
+Onondaga,LYNCOURT,421504,exact,3617940,exact,Lyncourt
+Onondaga,MARCELLUS,421101,exact,3618480,exact,Marcellus
+Onondaga,NORTH SYRACUSE,420303,exact,3621210,exact,North Syracuse
+Onondaga,ONONDAGA,421201,exact,3621810,exact,Onondaga
+Onondaga,SKANEATELES,421601,exact,3626940,exact,Skaneateles
+Onondaga,SOLVAY,420702,exact,3627150,exact,Solvay
+Onondaga,SYRACUSE,421800,exact,3628590,exact,Syracuse
+Onondaga,TULLY,421902,exact,3629130,exact,Tully
+Onondaga,WEST GENESEE,420101,exact,3630630,exact,West Genesee
+Onondaga,WESTHILL,420701,exact,3607320,exact,Westhill
+Onondaga,East Syracuse-Minminoa CSD,420401,fuzzy,3609990,exact,East Syracuse-Minoa
+Onondaga,Jordan Elbridge,420501,exact,3615990,exact,Jordan-Elbridge
+Ontario,Canandaigua,430300,exact,3606330,exact,Canandaigua
+Ontario,East Bloomfield,430501,exact,3604920,exact,East Bloomfield
+Ontario,Geneva,430700,exact,3611970,exact,Geneva
+Ontario,Gorham-Middlesex,430901,exact,3612300,exact,Gorham-Middlesex (Marcus Whitman)
+Ontario,Honeoye,431401,exact,3614670,exact,Honeoye
+Ontario,Manchester-Shortsville,431101,exact,3624270,exact,Manchester-Shortsville (Red Jack)
+Ontario,Naples,431201,exact,3620220,exact,Naples
+Ontario,Phelps-Clifton,431301,prefix,3622890,exact,Phelps-Clifton Springs
+Ontario,Victor,431701,exact,3629640,exact,Victor
+Ontario,East Bloomfiel,430501,prefix,3604920,exact,East Bloomfield
+Ontario,Gorham-Middles,430901,prefix,3612300,exact,Gorham-Middlesex (Marcus Whitman)
+Ontario,Manchstr-Shrts,431101,fuzzy,3624270,exact,Manchester-Shortsville (Red Jack)
+Ontario,CANANDAIGUA,430300,exact,3606330,exact,Canandaigua
+Ontario,EAST BLOOMFIEL,430501,prefix,3604920,exact,East Bloomfield
+Ontario,GENEVA,430700,exact,3611970,exact,Geneva
+Ontario,GORHAM-MIDDLES,430901,prefix,3612300,exact,Gorham-Middlesex (Marcus Whitman)
+Ontario,HONEOYE,431401,exact,3614670,exact,Honeoye
+Ontario,MANCHSTR-SHRTS,431101,fuzzy,3624270,exact,Manchester-Shortsville (Red Jack)
+Ontario,NAPLES,431201,exact,3620220,exact,Naples
+Ontario,PHELPS-CLIFTON,431301,prefix,3622890,exact,Phelps-Clifton Springs
+Ontario,VICTOR,431701,exact,3629640,exact,Victor
+Orange,Chester,440201,exact,3607380,exact,Chester
+Orange,Cornwall,440301,exact,3608430,exact,Cornwall
+Orange,Florida,442115,exact,3625320,exact,Florida
+Orange,Goshen,440601,exact,3612330,exact,Goshen
+Orange,Greenwood Lake,442111,exact,3612960,exact,Greenwood Lake
+Orange,Highland Falls,440901,exact,3614430,exact,Highland Falls
+Orange,Kiryas Jv Ufsd,441202,fuzzy,3604758,prefix,Kiryas Joel
+Orange,Middletown,441000,exact,3619320,exact,Middletown
+Orange,Minisink Valley,441101,exact,3619560,exact,Minisink Valley
+Orange,Monroe-Woodbury,441201,exact,3619650,exact,Monroe-Woodbury
+Orange,Newburgh,441600,exact,3620700,exact,Newburgh
+Orange,Pinebush,440401,exact,3623010,exact,Pine Bush
+Orange,Port Jervis,441800,exact,3623520,exact,Port Jervis
+Orange,Tuxedo,441903,exact,3629190,exact,Tuxedo
+Orange,Valley,441301,exact,3619680,exact,Valley (Montgomery)
+Orange,Warwick Valley,442101,exact,3629970,exact,Warwick Valley
+Orange,Washingtonville,440102,exact,3630030,exact,Washingtonville
+Orange,Kiryas JV UFSD,441202,fuzzy,3604758,prefix,Kiryas Joel
+Orange,Kiryas Joel,441202,exact,3604758,prefix,Kiryas Joel
+Orange,Minisink Valle,441101,prefix,3619560,exact,Minisink Valley
+Orange,Monroe Woodbur,441201,prefix,3619650,exact,Monroe-Woodbury
+Orange,Pine Bush,440401,exact,3623010,exact,Pine Bush
+Orange,Valley-Montgmr,441301,override,3619680,exact,Valley (Montgomery)
+Orange,Washingtonvill,440102,prefix,3630030,exact,Washingtonville
+Orange,CHESTER,440201,exact,3607380,exact,Chester
+Orange,CORNWALL,440301,exact,3608430,exact,Cornwall
+Orange,FLORIDA,442115,exact,3625320,exact,Florida
+Orange,GOSHEN,440601,exact,3612330,exact,Goshen
+Orange,GREENWOOD LAKE,442111,exact,3612960,exact,Greenwood Lake
+Orange,HIGHLAND FALLS,440901,exact,3614430,exact,Highland Falls
+Orange,KIRYAS JOEL,441202,exact,3604758,prefix,Kiryas Joel
+Orange,MIDDLETOWN,441000,exact,3619320,exact,Middletown
+Orange,MINISINK VALLE,441101,prefix,3619560,exact,Minisink Valley
+Orange,MONROE WOODBUR,441201,prefix,3619650,exact,Monroe-Woodbury
+Orange,NEWBURGH,441600,exact,3620700,exact,Newburgh
+Orange,PINE BUSH,440401,exact,3623010,exact,Pine Bush
+Orange,PORT JERVIS,441800,exact,3623520,exact,Port Jervis
+Orange,TUXEDO,441903,exact,3629190,exact,Tuxedo
+Orange,VALLEY-MONTGMR,441301,override,3619680,exact,Valley (Montgomery)
+Orange,WARWICK VALLEY,442101,exact,3629970,exact,Warwick Valley
+Orange,WASHINGTONVILL,440102,prefix,3630030,exact,Washingtonville
+Orange,Monroe Woodbury,441201,exact,3619650,exact,Monroe-Woodbury
+Orange,Valley-Montgomery,441301,override,3619680,exact,Valley (Montgomery)
+Orleans,Albion,450101,exact,3602520,exact,Albion
+Orleans,Holley,450704,exact,3614610,exact,Holley
+Orleans,Kendall,450607,exact,3616200,exact,Kendall
+Orleans,Lyndonville,451001,exact,3617970,exact,Lyndonville
+Orleans,Medina,450801,exact,3618960,exact,Medina
+Orleans,ALBION,450101,exact,3602520,exact,Albion
+Orleans,HOLLEY,450704,exact,3614610,exact,Holley
+Orleans,KENDALL,450607,exact,3616200,exact,Kendall
+Orleans,LYNDONVILLE,451001,exact,3617970,exact,Lyndonville
+Orleans,MEDINA,450801,exact,3618960,exact,Medina
+Oswego,Altmar Parish,460102,prefix,3602820,exact,Altmar-Parish-Williamstown
+Oswego,Central Square,460801,exact,3606900,exact,Central Square
+Oswego,Fulton,460500,exact,3611700,exact,Fulton
+Oswego,Hannibal,460701,exact,3613590,exact,Hannibal
+Oswego,Mexico,460901,exact,3619170,exact,Mexico
+Oswego,Oswego,461300,exact,3622050,exact,Oswego
+Oswego,Phoenix,462001,exact,3622920,exact,Phoenix
+Oswego,Pulaski,461801,exact,3623880,exact,Pulaski
+Oswego,Sandy Creek,461901,exact,3625650,exact,Sandy Creek
+Oswego,ALTMAR PARISH,460102,prefix,3602820,exact,Altmar-Parish-Williamstown
+Oswego,CENTRAL SQUARE,460801,exact,3606900,exact,Central Square
+Oswego,FULTON,460500,exact,3611700,exact,Fulton
+Oswego,HANNIBAL,460701,exact,3613590,exact,Hannibal
+Oswego,MEXICO,460901,exact,3619170,exact,Mexico
+Oswego,OSWEGO,461300,exact,3622050,exact,Oswego
+Oswego,PHOENIX,462001,exact,3622920,exact,Phoenix
+Oswego,PULASKI,461801,exact,3623880,exact,Pulaski
+Oswego,SANDY CREEK,461901,exact,3625650,exact,Sandy Creek
+Otsego,Cherry Valley Springfield,472202,exact,3600006,exact,Cherry Valley-Springfield
+Otsego,Cooperstown,471701,exact,3608250,exact,Cooperstown
+Otsego,Edmeston,470501,exact,3610260,exact,Edmeston
+Otsego,Gilbertsville,470202,prefix,3604757,exact,Gilbertsville-Mount Upton
+Otsego,Laurens,470801,exact,3616800,exact,Laurens
+Otsego,Milford,471101,exact,3619350,exact,Milford
+Otsego,Morris,471201,exact,3619860,exact,Morris
+Otsego,Oneonta,471400,exact,3621780,exact,Oneonta
+Otsego,Otego-Unadilla,471601,exact,3629240,exact,Otego-Unadilla
+Otsego,Richfield Springs,472001,exact,3624570,exact,Richfield Springs
+Otsego,Schenevus,470901,exact,3603060,exact,Schenevus
+Otsego,Worcester,472506,exact,3631740,exact,Worcester
+Otsego,Cherry Vly-Spr,472202,override,3600006,exact,Cherry Valley-Springfield
+Otsego,Glbtsvlle-Mt U,470202,fuzzy,3604757,exact,Gilbertsville-Mount Upton
+Otsego,Richfield Spri,472001,prefix,3624570,exact,Richfield Springs
+Otsego,CHERRY VLY-SPR,472202,override,3600006,exact,Cherry Valley-Springfield
+Otsego,COOPERSTOWN,471701,exact,3608250,exact,Cooperstown
+Otsego,EDMESTON,470501,exact,3610260,exact,Edmeston
+Otsego,GLBTSVLLE-MT U,470202,fuzzy,3604757,exact,Gilbertsville-Mount Upton
+Otsego,LAURENS,470801,exact,3616800,exact,Laurens
+Otsego,MILFORD,471101,exact,3619350,exact,Milford
+Otsego,MORRIS,471201,exact,3619860,exact,Morris
+Otsego,ONEONTA,471400,exact,3621780,exact,Oneonta
+Otsego,OTEGO-UNADILLA,471601,exact,3629240,exact,Otego-Unadilla
+Otsego,RICHFIELD SPRI,472001,prefix,3624570,exact,Richfield Springs
+Otsego,SCHENEVUS,470901,exact,3603060,exact,Schenevus
+Otsego,WORCESTER,472506,exact,3631740,exact,Worcester
+Otsego,Cherry Valley-Springfield,472202,exact,3600006,exact,Cherry Valley-Springfield
+Otsego,Gilbertsville-Mt. Upton CSD,470202,exact,3604757,exact,Gilbertsville-Mount Upton
+Putnam,Brewster,480601,exact,3605310,exact,Brewster
+Putnam,Carmel,480102,exact,3606570,exact,Carmel
+Putnam,Garrison,480404,exact,3611860,exact,Garrison
+Putnam,Haldane,480401,exact,3613230,exact,Haldane
+Putnam,Mahopac,480101,exact,3618120,exact,Mahopac
+Putnam,Putnam Valley,480503,exact,3624000,exact,Putnam Valley
+Putnam,BREWSTER,480601,exact,3605310,exact,Brewster
+Putnam,CARMEL,480102,exact,3606570,exact,Carmel
+Putnam,GARRISON,480404,exact,3611860,exact,Garrison
+Putnam,HALDANE,480401,exact,3613230,exact,Haldane
+Putnam,MAHOPAC,480101,exact,3618120,exact,Mahopac
+Putnam,PUTNAM VALLEY,480503,exact,3624000,exact,Putnam Valley
+Rensselaer,Averill Park,491302,exact,3600016,exact,Averill Park
+Rensselaer,Berlin,490101,exact,3604620,exact,Berlin
+Rensselaer,Brunswick Central,,unmatched,,unmatched,
+Rensselaer,East Greenbush,490301,exact,3609630,exact,East Greenbush
+Rensselaer,Hoosick Falls,490501,exact,3614760,exact,Hoosick Falls
+Rensselaer,Hoosic Valley,491401,exact,3614730,exact,Hoosic Valley
+Rensselaer,Lansingburgh,490601,exact,3616740,exact,Lansingburgh
+Rensselaer,North Greenbush Central,,unmatched,,unmatched,
+Rensselaer,Rensselaer,491200,exact,3624450,exact,Rensselaer
+Rensselaer,Schodack,491501,exact,3626070,exact,Schodack
+Rensselaer,Troy,491700,exact,3628950,exact,Troy
+Rensselaer,Wynantskill,490804,exact,3631830,exact,Wynantskill
+Rensselaer,Brunswick Cent,490202,exact,3605520,exact,Brunswick (Brittonkill)
+Rensselaer,No Greenbush C,,unmatched,,unmatched,
+Rensselaer,AVERILL PARK,491302,exact,3600016,exact,Averill Park
+Rensselaer,BERLIN,490101,exact,3604620,exact,Berlin
+Rensselaer,BRUNSWICK CENT,490202,exact,3605520,exact,Brunswick (Brittonkill)
+Rensselaer,EAST GREENBUSH,490301,exact,3609630,exact,East Greenbush
+Rensselaer,HOOSICK FALLS,490501,exact,3614760,exact,Hoosick Falls
+Rensselaer,HOOSIC VALLEY,491401,exact,3614730,exact,Hoosic Valley
+Rensselaer,LANSINGBURGH,490601,exact,3616740,exact,Lansingburgh
+Rensselaer,NO GREENBUSH C,,unmatched,,unmatched,
+Rensselaer,RENSSELAER,491200,exact,3624450,exact,Rensselaer
+Rensselaer,SCHODACK,491501,exact,3626070,exact,Schodack
+Rensselaer,TROY,491700,exact,3628950,exact,Troy
+Rensselaer,WYNANTSKILL,490804,exact,3631830,exact,Wynantskill
+Rockland,Clarkstown,500101,exact,3620340,exact,Clarkstown
+Rockland,East Ramapo,500402,exact,3627810,exact,East Ramapo (Spring Valley)
+Rockland,Haverstraw-Stony Point,500201,exact,3614010,exact,Haverstraw-Stony Point
+Rockland,Nanuet,500108,exact,3620190,exact,Nanuet
+Rockland,Nyack,500304,exact,3621480,exact,Nyack
+Rockland,Pearl River,500308,exact,3622560,exact,Pearl River
+Rockland,Ramapo,500401,exact,3628320,override,Ramapo (Suffern)
+Rockland,South Orangetown,500301,exact,3627450,exact,South Orangetown
+Rockland,Haverstraw-St,500201,prefix,3614010,exact,Haverstraw-Stony Point
+Rockland,S. Orangetown,500301,exact,3627450,exact,South Orangetown
+Rockland,CLARKSTOWN,500101,exact,3620340,exact,Clarkstown
+Rockland,EAST RAMAPO,500402,exact,3627810,exact,East Ramapo (Spring Valley)
+Rockland,HAVERSTRAW-ST,500201,prefix,3614010,exact,Haverstraw-Stony Point
+Rockland,NANUET,500108,exact,3620190,exact,Nanuet
+Rockland,NYACK,500304,exact,3621480,exact,Nyack
+Rockland,PEARL RIVER,500308,exact,3622560,exact,Pearl River
+Rockland,RAMAPO,500401,exact,3628320,override,Ramapo (Suffern)
+Rockland,S. ORANGETOWN,500301,exact,3627450,exact,South Orangetown
+Saint Lawrence,Brasher Falls,510101,exact-statewide,3627960,exact,Brasher Falls
+Saint Lawrence,Canton,510201,exact-statewide,3606470,exact,Canton
+Saint Lawrence,Clifton Fine,510401,exact-statewide,3607710,exact,Clifton-Fine
+Saint Lawrence,Colton Pierrep,,unmatched,,unmatched,
+Saint Lawrence,Edwards-Knox,513102,exact-statewide,3600003,exact,Edwards-Knox
+Saint Lawrence,Gouverneur,511101,exact-statewide,3612360,exact,Gouverneur
+Saint Lawrence,Hammond,511201,exact-statewide,3613440,exact,Hammond
+Saint Lawrence,Hermon Dekalb,511301,exact-statewide,3614250,exact,Hermon-Dekalb
+Saint Lawrence,Heuvelton,512404,exact-statewide,3614310,exact,Heuvelton
+Saint Lawrence,Lisbon,511602,exact-statewide,3617430,exact,Lisbon
+Saint Lawrence,Madrid Wadding,,unmatched,,unmatched,
+Saint Lawrence,Massena,512001,exact-statewide,3618660,exact,Massena
+Saint Lawrence,Morristown,512101,exact-statewide,3619890,exact,Morristown
+Saint Lawrence,Norwood Norfol,,unmatched,,unmatched,
+Saint Lawrence,Ogdensburg,512300,exact-statewide,3621660,exact,Ogdensburg
+Saint Lawrence,Parishville,,unmatched,,unmatched,
+Saint Lawrence,Potsdam,512902,exact-statewide,3623670,exact,Potsdam
+Saratoga,Ballston Spa,521301,exact,3603930,exact,Ballston Spa
+Saratoga,Burnt Hills,520101,prefix,3605940,exact,Burnt Hills-Ballston Lake
+Saratoga,Corinth,520401,exact,3608370,exact,Corinth
+Saratoga,Edinburg Common,520601,fuzzy,3610230,override,Edinburg Comn
+Saratoga,Galway,520701,exact,3611730,exact,Galway
+Saratoga,Mechanicville,521200,exact,3618900,exact,Mechanicville
+Saratoga,Saratoga Springs,521800,exact,3625770,exact,Saratoga Springs
+Saratoga,Schuylerville,521701,exact,3626160,exact,Schuylerville
+Saratoga,Shenendehowa,520302,exact,3626670,exact,Shenendehowa
+Saratoga,South Glens Falls,521401,exact,3627240,exact,South Glens Falls
+Saratoga,Stillwater,522001,exact,3628110,exact,Stillwater
+Saratoga,Waterford-Halfmoon,522101,exact,3630060,exact,Waterford-Halfmoon
+Saratoga,Edinburg,520601,prefix,3610230,override,Edinburg Comn
+Saratoga,Saratoga Sprin,521800,prefix,3625770,exact,Saratoga Springs
+Saratoga,S. Glens Falls,521401,exact,3627240,exact,South Glens Falls
+Saratoga,Waterford,522101,prefix,3630060,exact,Waterford-Halfmoon
+Saratoga,BALLSTON SPA,521301,exact,3603930,exact,Ballston Spa
+Saratoga,BURNT HILLS,520101,prefix,3605940,exact,Burnt Hills-Ballston Lake
+Saratoga,CORINTH,520401,exact,3608370,exact,Corinth
+Saratoga,EDINBURG,520601,prefix,3610230,override,Edinburg Comn
+Saratoga,GALWAY,520701,exact,3611730,exact,Galway
+Saratoga,MECHANICVILLE,521200,exact,3618900,exact,Mechanicville
+Saratoga,SARATOGA SPRIN,521800,prefix,3625770,exact,Saratoga Springs
+Saratoga,SCHUYLERVILLE,521701,exact,3626160,exact,Schuylerville
+Saratoga,S. GLENS FALLS,521401,exact,3627240,exact,South Glens Falls
+Saratoga,SHENENDEHOWA,520302,exact,3626670,exact,Shenendehowa
+Saratoga,STILLWATER,522001,exact,3628110,exact,Stillwater
+Saratoga,WATERFORD,522101,prefix,3630060,exact,Waterford-Halfmoon
+Schenectady,Duanesburg,530101,exact,3609360,exact,Duanesburg
+Schenectady,Niskayuna,530301,exact,3620880,exact,Niskayuna
+Schenectady,Rotterdam-Mohonasen,530515,exact,3600004,exact,Rotterdam-Mohonasen
+Schenectady,Schalmont,530501,exact,3625980,exact,Schalmont
+Schenectady,Schenectady,530600,exact,3626010,exact,Schenectady
+Schenectady,Scotia-Glenville,530202,exact,3626310,exact,Scotia-Glenville
+Schenectady,Mohonasen,530515,override,3600004,exact,Rotterdam-Mohonasen
+Schenectady,Scotia Glenvil,530202,prefix,3626310,exact,Scotia-Glenville
+Schenectady,DUANESBURG,530101,exact,3609360,exact,Duanesburg
+Schenectady,MOHONASEN,530515,override,3600004,exact,Rotterdam-Mohonasen
+Schenectady,NISKAYUNA,530301,exact,3620880,exact,Niskayuna
+Schenectady,SCHALMONT,530501,exact,3625980,exact,Schalmont
+Schenectady,SCHENECTADY,530600,exact,3626010,exact,Schenectady
+Schenectady,SCOTIA GLENVIL,530202,prefix,3626310,exact,Scotia-Glenville
+Schenectady,Scotia Glenville,530202,exact,3626310,exact,Scotia-Glenville
+Schoharie,Cobleskill-Richmondville,541102,exact,3600010,exact,Cobleskill-Richmondville
+Schoharie,Gilboa-Conesville,540801,exact,3612120,exact,Gilboa-Conesville
+Schoharie,Jefferson,540901,exact,3615720,exact,Jefferson
+Schoharie,Middleburgh,541001,exact,3619260,exact,Middleburgh
+Schoharie,Schoharie,541201,exact,3626100,exact,Schoharie
+Schoharie,Sharon Springs,541401,exact,3626580,exact,Sharon Springs
+Schoharie,Cobleskl-Richm,541102,override,3600010,exact,Cobleskill-Richmondville
+Schoharie,Gilboa Conesvi,540801,prefix,3612120,exact,Gilboa-Conesville
+Schoharie,COBLESKL-RICHM,541102,override,3600010,exact,Cobleskill-Richmondville
+Schoharie,GILBOA CONESVI,540801,prefix,3612120,exact,Gilboa-Conesville
+Schoharie,JEFFERSON,540901,exact,3615720,exact,Jefferson
+Schoharie,MIDDLEBURGH,541001,exact,3619260,exact,Middleburgh
+Schoharie,SCHOHARIE,541201,exact,3626100,exact,Schoharie
+Schoharie,SHARON SPRINGS,541401,exact,3626580,exact,Sharon Springs
+Schoharie,Cobleskill-Richmondville CSD,541102,exact,3600010,exact,Cobleskill-Richmondville
+Schoharie,Gilboa Conesville,540801,exact,3612120,exact,Gilboa-Conesville
+Schuyler,Odessa-Montour Falls,550101,fuzzy,3621630,exact,Odessa-Montour
+Schuyler,Watkins Glen,550301,exact,3630240,exact,Watkins Glen
+Schuyler,Odessa Montour,550101,exact,3621630,exact,Odessa-Montour
+Schuyler,ODESSA MONTOUR,550101,exact,3621630,exact,Odessa-Montour
+Schuyler,WATKINS GLEN,550301,exact,3630240,exact,Watkins Glen
+Seneca,Romulus,560603,exact,3624930,exact,Romulus
+Seneca,Seneca Falls,560701,exact,3626430,exact,Seneca Falls
+Seneca,South Seneca,560501,exact,3622140,exact,South Seneca
+Seneca,Waterloo,561006,exact,3600014,exact,Waterloo
+Seneca,Waterloo Cent,561006,exact,3600014,exact,Waterloo
+Seneca,ROMULUS,560603,exact,3624930,exact,Romulus
+Seneca,SENECA FALLS,560701,exact,3626430,exact,Seneca Falls
+Seneca,SOUTH SENECA,560501,exact,3622140,exact,South Seneca
+Seneca,WATERLOO CENT,561006,exact,3600014,exact,Waterloo
+Seneca,Waterloo Central,,unmatched,,unmatched,
+St Lawrence,Brasher Falls,510101,exact-statewide,3627960,exact,Brasher Falls
+St Lawrence,Canton,510201,exact-statewide,3606470,exact,Canton
+St Lawrence,Clifton-Fine,510401,exact-statewide,3607710,exact,Clifton-Fine
+St Lawrence,Colton-Pierrepont,510501,exact-statewide,3608100,exact,Colton-Pierrepont
+St Lawrence,Edwards Knox,513102,exact-statewide,3600003,exact,Edwards-Knox
+St Lawrence,Gouverneur,511101,exact-statewide,3612360,exact,Gouverneur
+St Lawrence,Hammond,511201,exact-statewide,3613440,exact,Hammond
+St Lawrence,Hermon-Dekalb,511301,exact-statewide,3614250,exact,Hermon-Dekalb
+St Lawrence,Heuvelton,512404,exact-statewide,3614310,exact,Heuvelton
+St Lawrence,Lisbon,511602,exact-statewide,3617430,exact,Lisbon
+St Lawrence,Madrid-Waddington,511901,exact-statewide,3618090,exact,Madrid-Waddington
+St Lawrence,Massena,512001,exact-statewide,3618660,exact,Massena
+St Lawrence,Morristown,512101,exact-statewide,3619890,exact,Morristown
+St Lawrence,Norwood-Norfolk,512201,exact-statewide,3621360,exact,Norwood-Norfolk
+St Lawrence,Ogdensburg,512300,exact-statewide,3621660,exact,Ogdensburg
+St Lawrence,Parishville,,unmatched,,unmatched,
+St Lawrence,Potsdam,512902,exact-statewide,3623670,exact,Potsdam
+St Lawrence,Hermon-DeKalb,511301,exact-statewide,3614250,exact,Hermon-Dekalb
+St. Lawrence,BRASHER FALLS,510101,exact,3627960,exact,Brasher Falls
+St. Lawrence,CANTON,510201,exact,3606470,exact,Canton
+St. Lawrence,CLIFTON FINE,510401,exact,3607710,exact,Clifton-Fine
+St. Lawrence,COLTON PIERREP,510501,prefix,3608100,exact,Colton-Pierrepont
+St. Lawrence,EDWARDS-KNOX,513102,exact,3600003,exact,Edwards-Knox
+St. Lawrence,GOUVERNEUR,511101,exact,3612360,exact,Gouverneur
+St. Lawrence,HAMMOND,511201,exact,3613440,exact,Hammond
+St. Lawrence,HERMON DEKALB,511301,exact,3614250,exact,Hermon-Dekalb
+St. Lawrence,HEUVELTON,512404,exact,3614310,exact,Heuvelton
+St. Lawrence,LISBON,511602,exact,3617430,exact,Lisbon
+St. Lawrence,MADRID WADDING,511901,prefix,3618090,exact,Madrid-Waddington
+St. Lawrence,MASSENA,512001,exact,3618660,exact,Massena
+St. Lawrence,MORRISTOWN,512101,exact,3619890,exact,Morristown
+St. Lawrence,NORWOOD NORFOL,512201,prefix,3621360,exact,Norwood-Norfolk
+St. Lawrence,OGDENSBURG,512300,exact,3621660,exact,Ogdensburg
+St. Lawrence,PARISHVILLE,512501,prefix,3622440,exact,Parishville-Hopkinton
+St. Lawrence,POTSDAM,512902,exact,3623670,exact,Potsdam
+St. Lawrence,Brasher Falls,510101,exact,3627960,exact,Brasher Falls
+St. Lawrence,Canton,510201,exact,3606470,exact,Canton
+St. Lawrence,Clifton Fine,510401,exact,3607710,exact,Clifton-Fine
+St. Lawrence,Colton Pierrepont CSD,510501,exact,3608100,exact,Colton-Pierrepont
+St. Lawrence,Edwards-Knox,513102,exact,3600003,exact,Edwards-Knox
+St. Lawrence,Gouverneur,511101,exact,3612360,exact,Gouverneur
+St. Lawrence,Hammond,511201,exact,3613440,exact,Hammond
+St. Lawrence,Hermon Dekalb,511301,exact,3614250,exact,Hermon-Dekalb
+St. Lawrence,Heuvelton,512404,exact,3614310,exact,Heuvelton
+St. Lawrence,Lisbon,511602,exact,3617430,exact,Lisbon
+St. Lawrence,Madrid Wadding,511901,prefix,3618090,exact,Madrid-Waddington
+St. Lawrence,Massena,512001,exact,3618660,exact,Massena
+St. Lawrence,Morristown,512101,exact,3619890,exact,Morristown
+St. Lawrence,Norwood Norfolk,512201,exact,3621360,exact,Norwood-Norfolk
+St. Lawrence,Ogdensburg,512300,exact,3621660,exact,Ogdensburg
+St. Lawrence,Parishville,512501,prefix,3622440,exact,Parishville-Hopkinton
+St. Lawrence,Potsdam,512902,exact,3623670,exact,Potsdam
+Steuben,Addison,570101,exact,3602370,exact,Addison
+Steuben,Arkport,571901,exact,3603240,exact,Arkport
+Steuben,Avoca,570201,exact,3603630,exact,Avoca
+Steuben,Bath,570302,exact,3604050,exact,Bath
+Steuben,Bradford,570401,exact,3605220,exact,Bradford
+Steuben,Campbell-Savona,570603,exact,3600020,exact,Campbell-Savona
+Steuben,Canisteo,571502,prefix,3600124,exact,Canisteo-Greenwood
+Steuben,Corning,571000,exact,3608400,exact,Corning
+Steuben,Greenwood,,unmatched,,unmatched,
+Steuben,Hammondsport,572901,exact,3613470,exact,Hammondsport
+Steuben,Hornell,571800,exact,3614820,exact,Hornell
+Steuben,Jasper-Troupburg,572702,fuzzy,3600007,exact,Jasper-Troupsburg
+Steuben,Prattsburg,572301,prefix,3623790,exact,Prattsburgh
+Steuben,Wayland-Cohocton,573002,exact,3600011,exact,Wayland-Cohocton
+Steuben,Canisteo-Greenwood,571502,exact,3600124,exact,Canisteo-Greenwood
+Steuben,Campbell-Savon,570603,prefix,3600020,exact,Campbell-Savona
+Steuben,Canisteo-Green,571502,prefix,3600124,exact,Canisteo-Greenwood
+Steuben,Jasper-Trpsbrg,572702,fuzzy,3600007,exact,Jasper-Troupsburg
+Steuben,Wayland-Cohoct,573002,prefix,3600011,exact,Wayland-Cohocton
+Steuben,ADDISON,570101,exact,3602370,exact,Addison
+Steuben,ARKPORT,571901,exact,3603240,exact,Arkport
+Steuben,AVOCA,570201,exact,3603630,exact,Avoca
+Steuben,BATH,570302,exact,3604050,exact,Bath
+Steuben,BRADFORD,570401,exact,3605220,exact,Bradford
+Steuben,CAMPBELL-SAVON,570603,prefix,3600020,exact,Campbell-Savona
+Steuben,CANISTEO-GREEN,571502,prefix,3600124,exact,Canisteo-Greenwood
+Steuben,CORNING,571000,exact,3608400,exact,Corning
+Steuben,HAMMONDSPORT,572901,exact,3613470,exact,Hammondsport
+Steuben,HORNELL,571800,exact,3614820,exact,Hornell
+Steuben,JASPER-TRPSBRG,572702,fuzzy,3600007,exact,Jasper-Troupsburg
+Steuben,PRATTSBURG,572301,prefix,3623790,exact,Prattsburgh
+Steuben,WAYLAND-COHOCT,573002,prefix,3600011,exact,Wayland-Cohocton
+Steuben,Jasper-Troupsburg CSD,572702,exact,3600007,exact,Jasper-Troupsburg
+Suffolk,Amagansett,580303,exact,3602880,exact,Amagansett
+Suffolk,Amityville,580106,exact,3602940,exact,Amityville
+Suffolk,Babylon,580101,exact,3603720,exact,Babylon
+Suffolk,Bayport-Blue Point,580505,exact,3604110,exact,Bayport-Blue Point
+Suffolk,Bay Shore,580501,exact,3604080,exact,Bay Shore
+Suffolk,Brentwood,580512,exact,3605280,exact,Brentwood
+Suffolk,Bridgehampton,580909,exact,3605370,exact,Bridgehampton
+Suffolk,Brookhaven-Comsewogue,580203,exact,3615780,exact,Brookhaven-Comsewogue
+Suffolk,Center Moriches,580233,exact,3606840,exact,Center Moriches
+Suffolk,Central Islip,580513,exact,3606870,exact,Central Islip
+Suffolk,Cold Spring Harbor,580402,exact,3608010,exact,Cold Spring Harbor
+Suffolk,Commack,580410,exact,3608130,exact,Commack
+Suffolk,Connetquot,580507,exact,3608160,exact,Connetquot
+Suffolk,Copiague,580105,exact,3608310,exact,Copiague
+Suffolk,Deer Park,580107,exact,3608880,exact,Deer Park
+Suffolk,East Hampton,580301,exact,3609660,exact,East Hampton
+Suffolk,East Islip,580503,exact,3609720,exact,East Islip
+Suffolk,East Moriches,580234,exact,3609870,exact,East Moriches
+Suffolk,Eastport,580912,prefix,3600125,exact,Eastport-South Manor
+Suffolk,Eastport-South Manor,580912,exact,3600125,exact,Eastport-South Manor
+Suffolk,East Quogue,580917,exact,3609900,exact,East Quogue
+Suffolk,Elwood,580401,exact,3610680,exact,Elwood
+Suffolk,Fire Island Union,580514,fuzzy,3621540,exact,Fire Island
+Suffolk,Fishers Island,581004,exact,3611100,exact,Fishers Island
+Suffolk,Greenport,581010,exact,3612840,exact,Greenport
+Suffolk,Half Hollow Hills,580405,exact,3613290,exact,Half Hollow Hills
+Suffolk,Hampton Bays,580905,exact,3613530,exact,Hampton Bays
+Suffolk,Harborsfield,580406,fuzzy,3613620,exact,Harborfields
+Suffolk,Hauppauge,580506,exact,3613980,exact,Hauppauge
+Suffolk,Huntington,580403,exact,3615090,exact,Huntington
+Suffolk,Islip,580502,exact,3615540,exact,Islip
+Suffolk,Kings Park,580805,exact,3616260,exact,Kings Park
+Suffolk,Lindenhurst,580104,exact,3617380,exact,Lindenhurst
+Suffolk,Longwood Csd,580212,exact,3619230,exact,Longwood
+Suffolk,Mattituck-Cutchogue,581012,exact,3600021,exact,Mattituck-Cutchogue
+Suffolk,Middle Country,580211,exact,3619200,exact,Middle Country
+Suffolk,Miller Place,580208,exact,3619410,exact,Miller Place
+Suffolk,Montauk,580306,exact,3619710,exact,Montauk
+Suffolk,Mount Sinai,580207,exact,3620040,exact,Mt Sinai
+Suffolk,New Suffolk,,unmatched,,unmatched,
+Suffolk,North Babylon,580103,exact,3620910,exact,North Babylon
+Suffolk,Northport,580404,prefix,3621270,exact,Northport-East Northport
+Suffolk,Oysterponds,581002,exact,3621930,exact,Oysterponds
+Suffolk,Patchoque-Medford,580224,fuzzy,3622470,exact,Patchogue-Medford
+Suffolk,Port Jefferson,580206,exact,3623490,exact,Port Jefferson
+Suffolk,Quogue,580903,exact,3624060,exact,Quogue
+Suffolk,Remsenburg,580901,prefix,3624420,exact,Remsenburg-Speonk
+Suffolk,Riverhead,580602,exact,3624690,exact,Riverhead
+Suffolk,Rocky Point,580209,exact,3624840,exact,Rocky Point
+Suffolk,Sachem,580205,exact,3625350,exact,Sachem
+Suffolk,Sagaponack,,unmatched,,unmatched,
+Suffolk,Sag Harbor,580305,exact,3625380,exact,Sag Harbor
+Suffolk,Sayville,580504,exact,3625920,exact,Sayville
+Suffolk,Shelter Island,580701,exact,3626640,exact,Shelter Island
+Suffolk,Shoreham-Wading River,580601,exact,3626840,exact,Shoreham-Wading River
+Suffolk,Smithtown,580801,exact,3627060,exact,Smithtown
+Suffolk,Southampton,580906,exact,3627540,exact,Southampton
+Suffolk,South Country,580235,exact,3600008,exact,South Country
+Suffolk,South Huntington,580413,exact,3627300,exact,South Huntington
+Suffolk,South Manor,,unmatched,,unmatched,
+Suffolk,Southold,581005,exact,3627620,exact,Southold
+Suffolk,Springs,580304,exact,3627900,exact,Springs
+Suffolk,Three Village,580201,exact,3628200,exact,Three Village
+Suffolk,Wainscott Common,,unmatched,,unmatched,
+Suffolk,West Babylon,580102,exact,3630540,exact,West Babylon
+Suffolk,Westhampton Beach,580902,exact,3631020,exact,Westhampton Beach
+Suffolk,West Islip,580509,exact,3630690,exact,West Islip
+Suffolk,William Floyd,580232,exact,3618690,exact,William Floyd
+Suffolk,Wyandanch,580109,exact,3631800,exact,Wyandanch
+Suffolk,Longwood CSD,580212,exact,3619230,exact,Longwood
+Suffolk,Bayport Blue P,580505,prefix,3604110,exact,Bayport-Blue Point
+Suffolk,Center Moriche,580233,prefix,3606840,exact,Center Moriches
+Suffolk,Cold Spring Ha,580402,prefix,3608010,exact,Cold Spring Harbor
+Suffolk,Comsewogue,580203,override,3615780,exact,Brookhaven-Comsewogue
+Suffolk,Eastport-South,580912,prefix,3600125,exact,Eastport-South Manor
+Suffolk,Fire Island,580514,exact,3621540,exact,Fire Island
+Suffolk,Half Hollow Hi,580405,prefix,3613290,exact,Half Hollow Hills
+Suffolk,Harborfields,580406,exact,3613620,exact,Harborfields
+Suffolk,Longwood,580212,exact,3619230,exact,Longwood
+Suffolk,Mattituck-Cutc,581012,prefix,3600021,exact,Mattituck-Cutchogue
+Suffolk,Patchogue-Medford,580224,exact,3622470,exact,Patchogue-Medford
+Suffolk,Shoreham-Wadin,580601,prefix,3626840,exact,Shoreham-Wading River
+Suffolk,S. Huntington,580413,exact,3627300,exact,South Huntington
+Suffolk,Tuckahoe Commo,580913,fuzzy,3629070,override,Tuckahoe Comn
+Suffolk,Wainscott,,unmatched,,unmatched,
+Suffolk,Westhampton Be,580902,prefix,3631020,exact,Westhampton Beach
+Suffolk,AMAGANSETT,580303,exact,3602880,exact,Amagansett
+Suffolk,AMITYVILLE,580106,exact,3602940,exact,Amityville
+Suffolk,BABYLON,580101,exact,3603720,exact,Babylon
+Suffolk,BAYPORT BLUE P,580505,prefix,3604110,exact,Bayport-Blue Point
+Suffolk,BAY SHORE,580501,exact,3604080,exact,Bay Shore
+Suffolk,BRENTWOOD,580512,exact,3605280,exact,Brentwood
+Suffolk,BRIDGEHAMPTON,580909,exact,3605370,exact,Bridgehampton
+Suffolk,CENTER MORICHE,580233,prefix,3606840,exact,Center Moriches
+Suffolk,CENTRAL ISLIP,580513,exact,3606870,exact,Central Islip
+Suffolk,COLD SPRING HA,580402,prefix,3608010,exact,Cold Spring Harbor
+Suffolk,COMMACK,580410,exact,3608130,exact,Commack
+Suffolk,COMSEWOGUE,580203,override,3615780,exact,Brookhaven-Comsewogue
+Suffolk,CONNETQUOT,580507,exact,3608160,exact,Connetquot
+Suffolk,COPIAGUE,580105,exact,3608310,exact,Copiague
+Suffolk,DEER PARK,580107,exact,3608880,exact,Deer Park
+Suffolk,EAST HAMPTON,580301,exact,3609660,exact,East Hampton
+Suffolk,EAST ISLIP,580503,exact,3609720,exact,East Islip
+Suffolk,EAST MORICHES,580234,exact,3609870,exact,East Moriches
+Suffolk,EASTPORT-SOUTH,580912,prefix,3600125,exact,Eastport-South Manor
+Suffolk,EAST QUOGUE,580917,exact,3609900,exact,East Quogue
+Suffolk,ELWOOD,580401,exact,3610680,exact,Elwood
+Suffolk,FIRE ISLAND,580514,exact,3621540,exact,Fire Island
+Suffolk,FISHERS ISLAND,581004,exact,3611100,exact,Fishers Island
+Suffolk,GREENPORT,581010,exact,3612840,exact,Greenport
+Suffolk,HALF HOLLOW HI,580405,prefix,3613290,exact,Half Hollow Hills
+Suffolk,HAMPTON BAYS,580905,exact,3613530,exact,Hampton Bays
+Suffolk,HARBORFIELDS,580406,exact,3613620,exact,Harborfields
+Suffolk,HAUPPAUGE,580506,exact,3613980,exact,Hauppauge
+Suffolk,HUNTINGTON,580403,exact,3615090,exact,Huntington
+Suffolk,ISLIP,580502,exact,3615540,exact,Islip
+Suffolk,KINGS PARK,580805,exact,3616260,exact,Kings Park
+Suffolk,LINDENHURST,580104,exact,3617380,exact,Lindenhurst
+Suffolk,LONGWOOD,580212,exact,3619230,exact,Longwood
+Suffolk,MATTITUCK-CUTC,581012,prefix,3600021,exact,Mattituck-Cutchogue
+Suffolk,MIDDLE COUNTRY,580211,exact,3619200,exact,Middle Country
+Suffolk,MILLER PLACE,580208,exact,3619410,exact,Miller Place
+Suffolk,MONTAUK,580306,exact,3619710,exact,Montauk
+Suffolk,MOUNT SINAI,580207,exact,3620040,exact,Mt Sinai
+Suffolk,NEW SUFFOLK,,unmatched,,unmatched,
+Suffolk,NORTH BABYLON,580103,exact,3620910,exact,North Babylon
+Suffolk,NORTHPORT,580404,prefix,3621270,exact,Northport-East Northport
+Suffolk,OYSTERPONDS,581002,exact,3621930,exact,Oysterponds
+Suffolk,PATCHOGUE-MEDF,580224,prefix,3622470,exact,Patchogue-Medford
+Suffolk,PORT JEFFERSON,580206,exact,3623490,exact,Port Jefferson
+Suffolk,QUOGUE,580903,exact,3624060,exact,Quogue
+Suffolk,REMSENBURG,580901,prefix,3624420,exact,Remsenburg-Speonk
+Suffolk,RIVERHEAD,580602,exact,3624690,exact,Riverhead
+Suffolk,ROCKY POINT,580209,exact,3624840,exact,Rocky Point
+Suffolk,SACHEM,580205,exact,3625350,exact,Sachem
+Suffolk,SAGAPONACK,,unmatched,,unmatched,
+Suffolk,SAG HARBOR,580305,exact,3625380,exact,Sag Harbor
+Suffolk,SAYVILLE,580504,exact,3625920,exact,Sayville
+Suffolk,SHELTER ISLAND,580701,exact,3626640,exact,Shelter Island
+Suffolk,SHOREHAM-WADIN,580601,prefix,3626840,exact,Shoreham-Wading River
+Suffolk,S. HUNTINGTON,580413,exact,3627300,exact,South Huntington
+Suffolk,SMITHTOWN,580801,exact,3627060,exact,Smithtown
+Suffolk,SOUTHAMPTON,580906,exact,3627540,exact,Southampton
+Suffolk,SOUTH COUNTRY,580235,exact,3600008,exact,South Country
+Suffolk,SOUTHOLD,581005,exact,3627620,exact,Southold
+Suffolk,SPRINGS,580304,exact,3627900,exact,Springs
+Suffolk,THREE VILLAGE,580201,exact,3628200,exact,Three Village
+Suffolk,TUCKAHOE COMMO,580913,fuzzy,3629070,override,Tuckahoe Comn
+Suffolk,WAINSCOTT,,unmatched,,unmatched,
+Suffolk,WEST BABYLON,580102,exact,3630540,exact,West Babylon
+Suffolk,WESTHAMPTON BE,580902,prefix,3631020,exact,Westhampton Beach
+Suffolk,WEST ISLIP,580509,exact,3630690,exact,West Islip
+Suffolk,WILLIAM FLOYD,580232,exact,3618690,exact,William Floyd
+Suffolk,WYANDANCH,580109,exact,3631800,exact,Wyandanch
+Suffolk,Tuckahoe Common,580913,fuzzy,3629070,override,Tuckahoe Comn
+Sullivan,Eldred,590801,exact,3610410,exact,Eldred
+Sullivan,Fallsburgh,590501,fuzzy,3610950,exact,Fallsburg
+Sullivan,Liberty,590901,exact,3617220,exact,Liberty
+Sullivan,Livingston Manor,591302,exact,3617580,exact,Livingston Manor
+Sullivan,Monticello,591401,exact,3619740,exact,Monticello
+Sullivan,Roscoe,591301,exact,3625020,exact,Roscoe
+Sullivan,Sullivan West,591502,exact,3600023,exact,Sullivan West
+Sullivan,Tri-Valley,591201,exact,3628890,exact,Tri-Valley
+Sullivan,Livingston Man,591302,prefix,3617580,exact,Livingston Manor
+Sullivan,Tri Valley,591201,exact,3628890,exact,Tri-Valley
+Sullivan,ELDRED,590801,exact,3610410,exact,Eldred
+Sullivan,FALLSBURGH,590501,fuzzy,3610950,exact,Fallsburg
+Sullivan,LIBERTY,590901,exact,3617220,exact,Liberty
+Sullivan,LIVINGSTON MAN,591302,prefix,3617580,exact,Livingston Manor
+Sullivan,MONTICELLO,591401,exact,3619740,exact,Monticello
+Sullivan,ROSCOE,591301,exact,3625020,exact,Roscoe
+Sullivan,SULLIVAN WEST,591502,exact,3600023,exact,Sullivan West
+Sullivan,TRI VALLEY,591201,exact,3628890,exact,Tri-Valley
+Sullivan,Rockland,,unmatched,,unmatched,
+Tioga,Candor,600301,exact,3606420,exact,Candor
+Tioga,Newark Valley,600402,exact,3620670,exact,Newark Valley
+Tioga,Owego-Apalachian,600601,fuzzy,3622170,exact,Owego-Apalachin
+Tioga,Spencer-Van Etten,600801,exact,3627750,exact,Spencer-Van Etten
+Tioga,Tioga,600903,exact,3628710,exact,Tioga
+Tioga,Waverly,600101,exact,3630270,exact,Waverly
+Tioga,Owego-Apalachi,600601,prefix,3622170,exact,Owego-Apalachin
+Tioga,Spencer Van Et,600801,prefix,3627750,exact,Spencer-Van Etten
+Tioga,CANDOR,600301,exact,3606420,exact,Candor
+Tioga,NEWARK VALLEY,600402,exact,3620670,exact,Newark Valley
+Tioga,OWEGO-APALACHI,600601,prefix,3622170,exact,Owego-Apalachin
+Tioga,SPENCER VAN ET,600801,prefix,3627750,exact,Spencer-Van Etten
+Tioga,TIOGA,600903,exact,3628710,exact,Tioga
+Tioga,WAVERLY,600101,exact,3630270,exact,Waverly
+Tioga,Spencer Van Etten,600801,exact,3627750,exact,Spencer-Van Etten
+Tompkins,Dryden,610301,exact,3609330,exact,Dryden
+Tompkins,Groton,610501,exact,3613020,exact,Groton
+Tompkins,Ithaca,610600,exact,3615570,exact,Ithaca
+Tompkins,Lansing,610801,exact,3616710,exact,Lansing
+Tompkins,Newfield,610901,exact,3620790,exact,Newfield
+Tompkins,Trumansburg,611001,exact,3628980,exact,Trumansburg
+Tompkins,DRYDEN,610301,exact,3609330,exact,Dryden
+Tompkins,GROTON,610501,exact,3613020,exact,Groton
+Tompkins,ITHACA,610600,exact,3615570,exact,Ithaca
+Tompkins,LANSING,610801,exact,3616710,exact,Lansing
+Tompkins,NEWFIELD,610901,exact,3620790,exact,Newfield
+Tompkins,TRUMANSBURG,611001,exact,3628980,exact,Trumansburg
+Ulster,Ellenville,622002,exact,3610500,exact,Ellenville
+Ulster,Highland,620803,exact,3614400,exact,Highland
+Ulster,Kingston,620600,exact,3616290,exact,Kingston
+Ulster,Marlboro,621001,exact,3618570,exact,Marlboro
+Ulster,New Paltz,621101,exact,3620460,exact,New Paltz
+Ulster,Onteora,621201,exact,3621840,exact,Onteora
+Ulster,Rondout Valley,620901,exact,3624960,exact,Rondout Valley
+Ulster,Saugerties,621601,exact,3625800,exact,Saugerties
+Ulster,Wallkill,621801,exact,3629790,exact,Wallkill
+Ulster,West Park Ufsd,,unmatched,,unmatched,
+Ulster,ELLENVILLE,622002,exact,3610500,exact,Ellenville
+Ulster,HIGHLAND,620803,exact,3614400,exact,Highland
+Ulster,KINGSTON,620600,exact,3616290,exact,Kingston
+Ulster,MARLBORO,621001,exact,3618570,exact,Marlboro
+Ulster,NEW PALTZ,621101,exact,3620460,exact,New Paltz
+Ulster,ONTEORA,621201,exact,3621840,exact,Onteora
+Ulster,RONDOUT VALLEY,620901,exact,3624960,exact,Rondout Valley
+Ulster,SAUGERTIES,621601,exact,3625800,exact,Saugerties
+Ulster,WALLKILL,621801,exact,3629790,exact,Wallkill
+Ulster,WEST PARK UFSD,,unmatched,,unmatched,
+Warren,Bolton,630101,exact,3605010,exact,Bolton
+Warren,Glens Falls,630300,fuzzy,3612240,override,Glens Falls City
+Warren,Glens Falls Common,630918,exact,3602310,override,Glens Falls Common
+Warren,Hadley-Luzerne,630801,exact,3613110,exact,Hadley-Luzerne
+Warren,Johnsburg,630601,exact,3615870,exact,Johnsburg
+Warren,Lake George,630701,exact,3616470,exact,Lake George
+Warren,North Warren,630202,exact,3616960,exact,North Warren
+Warren,Queensbury,630902,exact,3624030,exact,Queensbury
+Warren,Warrensburg,631201,exact,3629910,exact,Warrensburg
+Warren,BOLTON,630101,exact,3605010,exact,Bolton
+Warren,GLENS FALLS,630300,fuzzy,3612240,override,Glens Falls City
+Warren,GLENS FALLS CO,630918,prefix,3602310,override,Glens Falls Common
+Warren,HADLEY LUZERNE,630801,exact,3613110,exact,Hadley-Luzerne
+Warren,JOHNSBURG,630601,exact,3615870,exact,Johnsburg
+Warren,LAKE GEORGE,630701,exact,3616470,exact,Lake George
+Warren,NORTH WARREN,630202,exact,3616960,exact,North Warren
+Warren,QUEENSBURY,630902,exact,3624030,exact,Queensbury
+Warren,WARRENSBURG,631201,exact,3629910,exact,Warrensburg
+Warren,Hadley Luzerne,630801,exact,3613110,exact,Hadley-Luzerne
+Washington,Argyle,640101,exact,3603210,exact,Argyle
+Washington,Cambridge,641610,exact,3606210,exact,Cambridge
+Washington,Fort Ann,640502,exact,3611280,exact,Fort Ann
+Washington,Fort Edward,640601,exact,3611310,exact,Fort Edward
+Washington,Granville,640701,exact,3612450,exact,Granville
+Washington,Greenwich,640801,exact,3612900,exact,Greenwich
+Washington,Hartford,641001,exact,3613830,exact,Hartford
+Washington,Hudson Falls,641301,exact,3614970,exact,Hudson Falls
+Washington,Putnam Central,,unmatched,,unmatched,
+Washington,Salem,641501,exact,3625470,exact,Salem
+Washington,Whitehall,641701,exact,3631290,exact,Whitehall
+Washington,ARGYLE,640101,exact,3603210,exact,Argyle
+Washington,CAMBRIDGE,641610,exact,3606210,exact,Cambridge
+Washington,FORT ANN,640502,exact,3611280,exact,Fort Ann
+Washington,FORT EDWARD,640601,exact,3611310,exact,Fort Edward
+Washington,GRANVILLE,640701,exact,3612450,exact,Granville
+Washington,GREENWICH,640801,exact,3612900,exact,Greenwich
+Washington,HARTFORD,641001,exact,3613830,exact,Hartford
+Washington,HUDSON FALLS,641301,exact,3614970,exact,Hudson Falls
+Washington,PUTNAM,641401,exact,3623970,exact,Putnam
+Washington,SALEM,641501,exact,3625470,exact,Salem
+Washington,WHITEHALL,641701,exact,3631290,exact,Whitehall
+Washington,Putnam,641401,exact,3623970,exact,Putnam
+Wayne,Clyde-Savannah,650301,exact,3607860,exact,Clyde-Savannah
+Wayne,Ganada Central,,unmatched,,unmatched,
+Wayne,Lyons,650501,exact,3618030,exact,Lyons
+Wayne,Marion,650701,exact,3618540,exact,Marion
+Wayne,Newark,650101,exact,3620640,exact,Newark
+Wayne,North Rose-Wolcott,651501,exact,3616980,exact,North Rose-Wolcott
+Wayne,Palmyra-Macedon,650901,exact,3622380,exact,Palmyra-Macedon
+Wayne,Red Creek,651503,exact,3624210,exact,Red Creek
+Wayne,Sodus,651201,exact,3627120,exact,Sodus
+Wayne,Wayne,650801,exact,3630330,exact,Wayne
+Wayne,Williamson,651402,exact,3631440,exact,Williamson
+Wayne,Gananda,650902,exact,3611740,exact,Gananda
+Wayne,North Rose Wolcott,651501,exact,3616980,exact,North Rose-Wolcott
+Wayne,Palmyra Macedon,650901,exact,3622380,exact,Palmyra-Macedon
+Wayne,CLYDE-SAVANNAH,650301,exact,3607860,exact,Clyde-Savannah
+Wayne,GANANDA,650902,exact,3611740,exact,Gananda
+Wayne,LYONS,650501,exact,3618030,exact,Lyons
+Wayne,MARION,650701,exact,3618540,exact,Marion
+Wayne,NEWARK,650101,exact,3620640,exact,Newark
+Wayne,N. ROSE-WOLCOT,651501,prefix,3616980,exact,North Rose-Wolcott
+Wayne,PALMYRA-MACEDO,650901,prefix,3622380,exact,Palmyra-Macedon
+Wayne,RED CREEK,651503,exact,3624210,exact,Red Creek
+Wayne,SODUS,651201,exact,3627120,exact,Sodus
+Wayne,WAYNE,650801,exact,3630330,exact,Wayne
+Wayne,WILLIAMSON,651402,exact,3631440,exact,Williamson
+Wayne,North Rose-Wolcot,651501,prefix,3616980,exact,North Rose-Wolcott
+Westchester,Ardsley,660405,exact,3603180,exact,Ardsley
+Westchester,Bedford,660102,exact,3619950,exact,Bedford
+Westchester,Blind Brook,661905,prefix,3624630,exact,Blind Brook-Rye
+Westchester,Briarcliff Manor,661402,exact,3605340,exact,Briarcliff Manor
+Westchester,Bronxville,660303,exact,3605640,exact,Bronxville
+Westchester,Bryam Hills,661201,fuzzy,3606060,exact,Byram Hills
+Westchester,Chappaqua,661004,exact,3606990,exact,Chappaqua
+Westchester,Croton-Harmon,660202,exact,3608580,exact,Croton-Harmon
+Westchester,Dobbs Ferry,660403,exact,3609120,exact,Dobbs Ferry
+Westchester,Eastchester,660301,exact,3610080,exact,Eastchester
+Westchester,Edgemont,660406,exact,3610200,exact,Edgemont
+Westchester,Elmsford,660409,exact,3610650,exact,Elmsford
+Westchester,Greenburgh,660407,exact,3612720,exact,Greenburgh
+Westchester,Harrison,660501,exact,3613740,exact,Harrison
+Westchester,Hastings-On-Hudson,660404,exact,3613950,exact,Hastings-On-Hudson
+Westchester,Hendrick Hudson,660203,exact,3614190,exact,Hendrick Hudson
+Westchester,Irvington,660402,exact,3615450,exact,Irvington
+Westchester,Katonah-Lewisboro,660101,exact,3616080,exact,Katonah-Lewisboro
+Westchester,Lakeland,662401,exact,3616620,exact,Lakeland
+Westchester,Mamaroneck,660701,exact,3618240,exact,Mamaroneck
+Westchester,Mount Pleasant,660801,exact,3620160,exact,Mt Pleasant
+Westchester,Mount Vernon,660900,exact,3620100,exact,Mt Vernon
+Westchester,New Rochelle,661100,exact,3620490,exact,New Rochelle
+Westchester,North Salem,661301,exact,3621180,exact,North Salem
+Westchester,Ossining,661401,exact,3622020,exact,Ossining
+Westchester,Peekskill,661500,exact,3622650,exact,Peekskill
+Westchester,Pelham,661601,exact,3622680,exact,Pelham
+Westchester,Pleasantville,660809,exact,3623310,exact,Pleasantville
+Westchester,Pocantico Hills,660802,exact,3623340,exact,Pocantico Hills
+Westchester,Port Chester,661904,prefix,3623460,exact,Port Chester-Rye
+Westchester,Rye,661800,exact,3625260,exact,Rye
+Westchester,Rye Neck,661901,exact,3625290,exact,Rye Neck
+Westchester,Scarsdale,662001,exact,3625950,exact,Scarsdale
+Westchester,Somers,662101,exact,3627180,exact,Somers
+Westchester,Tarrytown Union Free,,unmatched,,unmatched,
+Westchester,Tuckahoe,660302,exact,3629040,override,Tuckahoe
+Westchester,Valhalla,660805,exact,3629400,exact,Valhalla
+Westchester,White Plains,662200,exact,3631260,exact,White Plains
+Westchester,Yonkers,662300,exact,3631920,exact,Yonkers
+Westchester,Yorktown,662402,exact,3631980,exact,Yorktown
+Westchester,Hastings-on-Hudson,660404,exact,3613950,exact,Hastings-On-Hudson
+Westchester,Byram Hills,661201,exact,3606060,exact,Byram Hills
+Westchester,Croton Harmon,660202,exact,3608580,exact,Croton-Harmon
+Westchester,Hastings On Hudson,660404,exact,3613950,exact,Hastings-On-Hudson
+Westchester,Katonah Lewisboro,660101,exact,3616080,exact,Katonah-Lewisboro
+Westchester,Tarrytown,660401,exact,3628650,override,Tarrytown
+Westchester,ARDSLEY,660405,exact,3603180,exact,Ardsley
+Westchester,BEDFORD,660102,exact,3619950,exact,Bedford
+Westchester,BLIND BROOK-RY,661905,prefix,3624630,exact,Blind Brook-Rye
+Westchester,BRIARCLIFF MAN,661402,prefix,3605340,exact,Briarcliff Manor
+Westchester,BRONXVILLE,660303,exact,3605640,exact,Bronxville
+Westchester,BYRAM HILLS,661201,exact,3606060,exact,Byram Hills
+Westchester,CHAPPAQUA,661004,exact,3606990,exact,Chappaqua
+Westchester,CROTON HARMON,660202,exact,3608580,exact,Croton-Harmon
+Westchester,DOBBS FERRY,660403,exact,3609120,exact,Dobbs Ferry
+Westchester,EASTCHESTER,660301,exact,3610080,exact,Eastchester
+Westchester,EDGEMONT,660406,exact,3610200,exact,Edgemont
+Westchester,ELMSFORD,660409,exact,3610650,exact,Elmsford
+Westchester,GREENBURGH,660407,exact,3612720,exact,Greenburgh
+Westchester,HARRISON,660501,exact,3613740,exact,Harrison
+Westchester,HASTINGS ON HU,660404,prefix,3613950,exact,Hastings-On-Hudson
+Westchester,HENDRICK HUDSO,660203,prefix,3614190,exact,Hendrick Hudson
+Westchester,IRVINGTON,660402,exact,3615450,exact,Irvington
+Westchester,KATONAH LEWISB,660101,prefix,3616080,exact,Katonah-Lewisboro
+Westchester,LAKELAND,662401,exact,3616620,exact,Lakeland
+Westchester,MAMARONECK,660701,exact,3618240,exact,Mamaroneck
+Westchester,MOUNT VERNON,660900,exact,3620100,exact,Mt Vernon
+Westchester,MT PLEAS CENT,660801,prefix,3620160,exact,Mt Pleasant
+Westchester,NEW ROCHELLE,661100,exact,3620490,exact,New Rochelle
+Westchester,NORTH SALEM,661301,exact,3621180,exact,North Salem
+Westchester,OSSINING,661401,exact,3622020,exact,Ossining
+Westchester,PEEKSKILL,661500,exact,3622650,exact,Peekskill
+Westchester,PELHAM,661601,exact,3622680,exact,Pelham
+Westchester,PLEASANTVILLE,660809,exact,3623310,exact,Pleasantville
+Westchester,POCANTICO HILL,660802,prefix,3623340,exact,Pocantico Hills
+Westchester,PORT CHESTER,661904,prefix,3623460,exact,Port Chester-Rye
+Westchester,RYE,661800,exact,3625260,exact,Rye
+Westchester,RYE NECK,661901,exact,3625290,exact,Rye Neck
+Westchester,SCARSDALE,662001,exact,3625950,exact,Scarsdale
+Westchester,SOMERS,662101,exact,3627180,exact,Somers
+Westchester,TARRYTOWN,660401,exact,3628650,override,Tarrytown
+Westchester,TUCKAHOE,660302,exact,3629040,override,Tuckahoe
+Westchester,VALHALLA,660805,exact,3629400,exact,Valhalla
+Westchester,WHITE PLAINS,662200,exact,3631260,exact,White Plains
+Westchester,YONKERS,662300,exact,3631920,exact,Yonkers
+Westchester,YORKTOWN,662402,exact,3631980,exact,Yorktown
+Westchester,Blind Brook-Rye,661905,exact,3624630,exact,Blind Brook-Rye
+Westchester,Mount Pleasant Central,,unmatched,,unmatched,
+Wyoming,Attica,670201,exact,3603420,exact,Attica
+Wyoming,Letchworth,670401,exact,3617130,exact,Letchworth
+Wyoming,Perry,671201,exact,3622770,exact,Perry
+Wyoming,Warsaw,671501,exact,3629940,exact,Warsaw
+Wyoming,Wyoming,671002,exact,3631860,exact,Wyoming
+Wyoming,ATTICA,670201,exact,3603420,exact,Attica
+Wyoming,LETCHWORTH,670401,exact,3617130,exact,Letchworth
+Wyoming,PERRY,671201,exact,3622770,exact,Perry
+Wyoming,WARSAW,671501,exact,3629940,exact,Warsaw
+Wyoming,WYOMING,671002,exact,3631860,exact,Wyoming
+Yates,Dundee,680801,exact,3609390,exact,Dundee
+Yates,Penn Yann,680601,fuzzy,3622740,exact,Penn Yan
+Yates,Penn Yan,680601,exact,3622740,exact,Penn Yan
+Yates,DUNDEE,680801,exact,3609390,exact,Dundee
+Yates,PENN YAN,680601,exact,3622740,exact,Penn Yan
+Yates,Penn  Yan,680601,exact,3622740,exact,Penn Yan

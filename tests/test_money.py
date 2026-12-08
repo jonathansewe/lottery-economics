@@ -1,0 +1,142 @@
+"""v3: geography, ACS parsing, retailer-sales tidying, district name matching, audit maths."""
+
+from datetime import date
+
+import numpy as np
+import pandas as pd
+import pytest
+from shapely.geometry import box
+
+from lottery import acs, geo, money, retail
+
+
+# ---------------------------------------------------------------- ACS
+def test_acs_parse_keeps_ny_tracts_and_districts_and_drops_sentinels():
+    lines = [
+        "GEO_ID|B25077_E001|B25077_M001",
+        "0100000US|303400|362",                      # nation: dropped
+        "1400000US06001400100|900000|1",              # California tract: dropped
+        "1400000US36061000100|-666666666|-222222222",  # NY tract, suppressed -> None
+        "1400000US36061000202|700100|131212",
+        "9700000US3620580|751700|5000",
+    ]
+    out = acs.parse_table(lines, ["B25077_E001"])
+    assert set(out) == {"1400000US36061000100", "1400000US36061000202", "9700000US3620580"}
+    assert out["1400000US36061000100"]["B25077_E001"] is None
+    assert out["1400000US36061000202"]["B25077_E001"] == 700100
+    assert acs.geoid("1400000US36061000202") == "36061000202"
+    assert acs._level("9700000US3620580") == "unsd"
+
+
+# ---------------------------------------------------------------- geometry
+def test_point_index_assigns_points_and_misses_outside():
+    idx = geo.PointIndex([("A", box(0, 0, 1, 1)), ("B", box(1.5, 0, 2.5, 1))])
+    assert idx.lookup(0.5, 0.5) == "A"
+    assert idx.lookup(2.0, 0.5) == "B"
+    assert idx.lookup(1.25, 0.5) is None
+    assert idx.lookup(None, 0.5) is None
+    assert idx.lookup(float("nan"), 0.5) is None
+
+
+def test_geojson_is_simplified_and_rounded():
+    fc = geo.to_geojson([({"id": "x"}, box(0.123456789, 0, 1, 1))], tolerance=0.0, nd=3)
+    ring = fc["features"][0]["geometry"]["coordinates"][0]
+    assert all(len(str(c).split(".")[-1]) <= 3 for pt in ring for c in pt)
+
+
+# ---------------------------------------------------------------- retail
+def test_sales_window_is_last_twelve_full_months():
+    assert retail.sales_window(date(2026, 12, 8)) == (date(2025, 12, 1), date(2026, 12, 1))
+    assert retail.sales_window(date(2026, 1, 31)) == (date(2025, 1, 1), date(2026, 1, 1))
+
+
+def test_tidy_sales_groups_games_and_separates_prizes_from_sales():
+    row = {c: "0" for c in retail.SALES_COLUMNS + retail.OUTFLOW_COLUMNS}
+    row.update(agtno="7", numbers_day="10", numbers_eve="5", powerball="20", powerplay="2",
+               draw_paid="999", ig_settles="100", ig_paid="50", days="365")
+    out = retail.tidy_sales(pd.DataFrame([row])).iloc[0]
+    assert out["numbers"] == 15 and out["powerball"] == 22
+    assert out["draw_sales"] == 37                      # prizes paid are NOT sales
+    assert out["instant_settled"] == 100 and out["total_sales"] == 137
+    assert out["prizes_cashed"] == 1049
+
+
+def test_tidy_sales_rejects_missing_agent_column():
+    with pytest.raises(retail.RetailError):
+        retail.tidy_sales(pd.DataFrame([{"numbers_day": "1"}]))
+
+
+def test_tidy_info_keeps_latest_record_per_agent():
+    recs = [
+        {"agtno": "1", "busnm": "OLD", "last_day": "2026-01-01T00:00:00.000",
+         "georeference": {"type": "Point", "coordinates": [-73.9, 40.7]}},
+        {"agtno": "1", "busnm": "NEW", "last_day": "2026-06-01T00:00:00.000",
+         "georeference": {"type": "Point", "coordinates": [-73.8, 40.6]}},
+        {"agtno": "2", "busnm": "NOGEO", "last_day": "2026-06-01T00:00:00.000"},
+    ]
+    df = retail.tidy_info(recs).set_index("agtno")
+    assert df.loc["1", "name"] == "NEW" and df.loc["1", "lon"] == -73.8
+    assert pd.isna(df.loc["2", "lon"])
+
+
+# ---------------------------------------------------------------- name matching
+@pytest.mark.parametrize("a,b", [
+    ("ALLEGANY-LIMES", "Allegany - Limestone"),
+    ("Albany City School District", "Albany"),
+    ("S. HUNTINGTON", "South Huntington"),
+    ("East Ramapo Central School District (Spring Valley)", "East Ramapo (Spring Valley)"),
+])
+def test_name_key_normalises(a, b):
+    ka, kb = money.name_key(a), money.name_key(b)
+    assert kb.startswith(ka) or ka == kb
+
+
+def test_match_names_never_pairs_different_districts():
+    cands = ["Huntington", "South Huntington", "East Ramapo (Spring Valley)", "Ramapo (Suffern)"]
+    m = money.match_names(["S. HUNTINGTON", "HUNTINGTON"], cands, fuzzy=True)
+    assert m["S. HUNTINGTON"][0] == "South Huntington"
+    assert m["HUNTINGTON"][0] == "Huntington"
+    # without fuzzy matching, a name with no exact/prefix partner stays unmatched
+    assert "Suffern" not in money.match_names(["Suffern"], cands, fuzzy=False)
+
+
+def test_match_names_prefix_requires_unique_candidate():
+    m = money.match_names(["VALLEY STR"], ["Valley Stream 13", "Valley Stream 24"], fuzzy=False)
+    assert m == {}
+
+
+# ---------------------------------------------------------------- statistics
+def test_weighted_quintiles_split_people_not_rows():
+    df = pd.DataFrame({"pov": [0.01, 0.02, 0.03, 0.5], "w": [100, 100, 100, 300]})
+    q = money.weighted_quintiles(df, "pov", "w", n=2)
+    assert list(q) == [1, 1, 1, 2]
+
+
+def test_education_generated_uses_per_game_shares():
+    df = pd.DataFrame({"numbers": [100.0], "powerball": [100.0], "quick_draw": [100.0], "instant_settled": [100.0]})
+    assert money.education_generated(df).iloc[0] == pytest.approx(50.5 + 40.5 + 30.5 + 21.6)
+
+
+def test_annual_report_split_sums_to_one():
+    assert sum(s["share"] for s in money.ANNUAL_REPORT["split"]) == pytest.approx(1.0)
+
+
+def test_audit_offset_slope_detects_pure_substitution():
+    """If total aid is set first and lottery money only changes which pot pays,
+    other aid falls one-for-one when lottery aid rises: slope -1."""
+    rng = np.random.default_rng(0)
+    years = list(range(2002, 2026))
+    total = np.linspace(14e9, 37e9, len(years))
+    lottery = 3e9 + rng.normal(0, 3e8, len(years))
+    aid = pd.DataFrame({"year": years, "lottery_aid": lottery})
+    state = pd.DataFrame({"year": years, "formula_aid": total})
+    a = money.audit_series(aid, state)
+    assert a["offset_fit"]["slope"] == pytest.approx(-1.0, abs=1e-6)
+    assert len(a["deltas"]) == len(years) - 1
+
+
+def test_audit_skips_non_consecutive_years():
+    aid = pd.DataFrame({"year": [2009, 2011, 2012], "lottery_aid": [1.0, 2.0, 3.0]})
+    state = pd.DataFrame({"year": [2009, 2011, 2012], "formula_aid": [10.0, 11.0, 13.0]})
+    d = money.audit_series(aid, state)["deltas"]
+    assert [x["year"] for x in d] == [2012]

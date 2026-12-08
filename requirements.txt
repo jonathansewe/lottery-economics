@@ -3,6 +3,8 @@ numpy>=1.26
 scipy>=1.11
 requests>=2.31
 pytest>=7.4
+shapely>=2.0      # v3: point-in-polygon, geometry simplification
+pyshp>=2.3        # v3: reads Census TIGER shapefiles
 # notebook only
 matplotlib>=3.8
 nbformat>=5.9
