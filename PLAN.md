@@ -130,3 +130,73 @@ checked through official-domain search snippets only; everything else is marked
    chart, tax-view toggle. Chromium check at desktop + phone.
 6. **Docs + delivery** — README (findings, explainer for sales + checker), notebook,
    regenerated bundle, list of steps for when network/GitHub work.
+
+---
+
+# v3 plan (2026-12-08): where the money comes from and where it goes
+
+(Called "Lottery v2" in the owner's own project notes; named v3 here because
+`v2` above is already shipped.)
+
+The network now reaches data.ny.gov, data.cityofnewyork.us and www2.census.gov,
+so **everything in v3 is built and tested against real data**, not fixtures only.
+
+## Questions v3 answers (each one a site section)
+
+1. **Who buys the tickets?** Lottery sales per adult, by census tract (NYC) and by
+   school district (statewide), against poverty rate, median household income and
+   median home value.
+2. **Does lottery money reach schools, or replace money that would have gone anyway?**
+   (school-funding audit) Lottery Aid to Education vs total state formula aid,
+   2002–2025, statewide and per district.
+3. **Where does a dollar sold in a given place end up?** Payout split per $1
+   (prizes, education, retailer commission, administration), then: sales collected
+   inside each school district vs lottery aid paid back to that district.
+4. **Are lottery retailers clustered like liquor stores?** Retailer and liquor-store
+   density per tract vs poverty, and how many lottery retailers also hold a
+   beer/wine license.
+5. **"You won. Now what?"** An original role-play: pick a game and jackpot, choose
+   lump sum or annuity, see taxes, then make a run of spending/saving/family
+   decisions and watch the money over 30 years. Every number comes from the same
+   tax and cash-value config as the EV calculator. No number picking.
+
+## Data (all IDs checked against the live catalog on 2026-12-08)
+
+| What | Source | ID |
+|---|---|---|
+| Daily sales per retailer by game, 2024– | data.ny.gov | `xyvi-fbb9` (aggregated server-side to a trailing 12 months per retailer) |
+| Lottery retailers with coordinates | data.ny.gov | `2vvn-pdyi` |
+| Lottery Aid to Education by district, 2002– | data.ny.gov | `9ypc-vjiq` |
+| State school aid by district and category, 1996– | data.ny.gov | `9pb8-dg53` ("Total Formula-Based Aids") |
+| Active liquor licenses | data.ny.gov | `9s3h-dpkz` (classes 0100 liquor store, 0091 wine store; 0081/0071/0082 grocery/drug beer) |
+| Census tracts, NY school districts | Census TIGER/Line 2023 | `tl_2023_36_tract`, `tl_2023_36_unsd` (+ elsd/scsd) |
+| NYC community school districts | data.cityofnewyork.us | `8ugf-3d8u` |
+| Population, adults, poverty, income, home value | ACS 2019–2023 5-year, table-based summary file | B01003, B09021/B01001, B17001, B19013, B25077 |
+| Payout split per $1 | NY Lottery annual reports (gaming.ny.gov) | URLs in `lottery/money.py` |
+
+"Real estate prices" uses ACS median value of owner-occupied homes (B25077): a
+survey estimate, not sales prices. Labelled as such.
+
+## Steps (commit after each)
+
+1. `lottery/geo.py` + `lottery/acs.py`: download TIGER + ACS once, cache processed
+   output in `data/geo/` (small CSV + simplified GeoJSON). Point-in-polygon with
+   shapely STRtree. Tests on tiny hand-made polygons plus real-data sanity checks
+   (every NYC retailer lands in an NYC tract).
+2. `lottery/retail.py`: trailing-12-month sales per retailer (SoQL `GROUP BY`),
+   retailer list, liquor licenses, lottery aid, state aid. Validation as in
+   `ingest.py`. Tests.
+3. `lottery/money.py`: tract/district aggregates, spend per adult, weighted
+   correlations, aid-share regularity test (is lottery aid a constant slice of
+   formula aid per district?), year-over-year offset test, sales-vs-aid flow per
+   district, retailer/liquor density. Tests.
+4. Build JSON + site: "Where the money goes" panel inside the NY deep dive (NYC
+   tract map with overlay switcher and click-to-inspect, statewide district
+   scatter, audit charts, payout split), and the role-play page section.
+   Desktop + phone check.
+5. Weekly Action runs the money step; README findings + explainers.
+
+## Out of scope (v3)
+
+Other states, scratch-off EV, causal claims (all v3 results are correlations and
+accounting identities, labelled so), individual-level data of any kind.
