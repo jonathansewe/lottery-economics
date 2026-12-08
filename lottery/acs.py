@@ -27,6 +27,7 @@ FIELDS = {
     "below_poverty": ("b17001", "B17001_E002"),
     "median_income": ("b19013", "B19013_E001"),      # median household income, 2023 dollars
     "median_home_value": ("b25077", "B25077_E001"),  # owner-occupied units, owner's estimate
+    "aggregate_income": ("b19025", "B19025_E001"),   # aggregate household income, 2023 dollars
 }
 KEEP_PREFIXES = ("1400000US36", "9700000US36", "9500000US36")
 
@@ -46,6 +47,8 @@ def parse_table(lines, columns: list[str], keep=KEEP_PREFIXES) -> dict[str, dict
     """{GEO_ID: {column: value}} for the geographies we keep. `lines` is any line iterable."""
     it = iter(lines)
     header = next(it).rstrip("\n").split("|")
+    if header[0] != "GEO_ID" or any(c not in header for c in columns):
+        raise ValueError(f"not an ACS table with {columns}: header starts {header[:4]}")
     idx = {c: header.index(c) for c in columns}
     out = {}
     for line in it:

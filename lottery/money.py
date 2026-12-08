@@ -278,13 +278,14 @@ def by_quintile(t: pd.DataFrame, label: str) -> dict:
                            retailers=("n_retailers", "sum"), liquor=("n_liquor_stores", "sum"),
                            pov_lo=("poverty_rate", "min"), pov_hi=("poverty_rate", "max"),
                            below=("below_poverty", "sum"), universe=("poverty_universe", "sum"),
-                           tracts=("adults", "size"))
+                           income=("aggregate_income", "sum"), tracts=("adults", "size"))
     out = []
     for q, r in g.iterrows():
         out.append({"quintile": int(q), "poverty_range": [float(r.pov_lo), float(r.pov_hi)],
                     "poverty_rate": float(r.below / r.universe), "adults": float(r.adults), "tracts": int(r.tracts),
                     "sales_per_adult": float(r.sales / r.adults), "draw_per_adult": float(r.draw / r.adults),
                     "instant_per_adult": float(r.instant / r.adults),
+                    "share_of_income": float(r.sales / r.income) if r.income else None,
                     "education_per_dollar": float(r.education / r.sales) if r.sales else None,
                     "retailers_per_10k": float(r.retailers / r.adults * 1e4),
                     "liquor_per_10k": float(r.liquor / r.adults * 1e4)})
