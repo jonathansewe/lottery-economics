@@ -170,7 +170,7 @@ scripts/      notebook generator, link checker
 | NY Numbers payouts | NY Lottery *Numbers Odds and Prizes* PDF | URL in `lottery/rules.py` |
 | Tax rates | IRS Rev. Proc. 2025-32 & Pub 505 (2026); tax.ny.gov; NYC Comptroller | URLs in `lottery/config.py` |
 | Participating jurisdictions | powerball.com, megamillions.com/Where-to-Play | URLs in `lottery/states.py` |
-| Map geometry | `us-atlas@3.0.1` TopoJSON (US Census cartographic boundaries) via jsDelivr | |
+| Map geometry | `us-atlas@3.0.1` TopoJSON (US Census cartographic boundaries) vendored at `docs/vendor/` (ISC licence) | |
 
 ## Assumptions and limits
 
@@ -486,7 +486,7 @@ https://lottery.jonathansewe.com.
   Actions tab) rebuilds `docs/data/` and pushes it to `main`, which triggers the redeploy.
 - Manual update on your own machine: `python -m lottery.build --ingest --qd-since 2024`, commit
   `data/`, `docs/data/` and `README.md`, push.
-- Any static host works: `docs/` is self-contained apart from D3/topojson/us-atlas from jsDelivr.
+- Any static host works: `docs/` is self-contained apart from the D3 and topojson-client scripts from jsDelivr (the map geometry is vendored in `docs/vendor/`).
 
 ---
 

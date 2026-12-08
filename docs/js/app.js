@@ -3,7 +3,7 @@
  * state panels and the EV calculator. Nothing here suggests numbers to play. */
 (function () {
   "use strict";
-  var ATLAS_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json";
+  var ATLAS_URL = "vendor/us-atlas-3.0.1-states-10m.json"; // us-atlas@3.0.1, vendored (some hosts block cross-origin fetch)
   var D = {};          // loaded JSON
   var byAbbr = {}, byFips = {};
 
@@ -159,7 +159,7 @@
   function nyPanel() {
     return '<div class="panel"><div class="panel-head"><div><p class="eyebrow">Deep dive</p><h2>New York</h2></div>' +
       '<button class="close" type="button">Close</button></div>' +
-      '<p class="muted">New York sells Powerball, Mega Millions and its own daily Numbers game. The draw history comes from NY Open Data.</p>' +
+      '<p class="muted">New York sells Powerball and Mega Millions plus its own games: NY Lotto, Take 5, Numbers, Win 4, Pick 10, Quick Draw and Millionaire for Life (Cash4Life is retired). The draw history comes from NY Open Data.</p>' +
       '<div class="tabs" role="tablist" aria-label="New York deep dive">' +
       TABS.map(function (t, i) {
         return '<button role="tab" id="tab-' + t[0] + '" aria-controls="tp-' + t[0] + '" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '">' + t[1] + "</button>";
