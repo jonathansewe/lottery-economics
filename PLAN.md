@@ -200,3 +200,13 @@ survey estimate, not sales prices. Labelled as such.
 
 Other states, scratch-off EV, causal claims (all v3 results are correlations and
 accounting identities, labelled so), individual-level data of any kind.
+
+## v3 status (2026-12-08)
+
+Steps 1–5 done on branch `claude/magical-thompson-x6ga1e`: pipeline (`retail.py`, `geo.py`,
+`acs.py`, `money.py`), site section and role-play, README, 159 tests. Built and checked against
+the real datasets. Found while building, and handled: lottery couriers (online sales booked at one
+address) are excluded from local figures; NYC (43% of adults) is reported apart from the district
+fifths; the 2025 aid file renamed districts and moved NYC to county "New York".
+
+Not done / needs the owner: a static host (none is connected), and merging the branch to `main`.
