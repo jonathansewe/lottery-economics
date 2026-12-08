@@ -5,21 +5,26 @@ really pay back. It covers every major New York Lottery draw game: Powerball, Me
 Take 5, Numbers, Win 4, Pick 10, Quick Draw, Millionaire for Life and the retired Cash4Life. It uses exact combinatorial odds and real NY Open Data draw history. It never
 suggests or "predicts" numbers. The whole point is that you can't.
 
+It also follows the money (v3): who buys the tickets, neighbourhood by neighbourhood; whether
+lottery money actually adds to school funding or replaces money schools would get anyway; how
+much comes back to each school district; and a "You won. Now what?" role-play.
+
 - **Python** (`lottery/`) computes every number: odds, expected value, statistics, simulations.
 - **The website** (`docs/`) is plain HTML/CSS/JS + D3. It only reads JSON files that Python
   precomputed, so it needs no backend and deploys to Cloudflare Pages straight from `docs/`.
-- **Live site:** https://lottery.jonathansewe.com (Cloudflare Pages, redeploys on every push to `main`).
+- **Hosting:** the site is `docs/` on `main`; see [Deploying](#deploying). As of 2026-12-08 no host
+  was connected yet (no Cloudflare Pages deployments or GitHub Pages builds on the repo).
 
-> **Status (2026-11-27).**
+> **Status (2026-12-08).**
 > 1. **Draw data comes from a GitHub Action.** `.github/workflows/ingest.yml` runs every Monday
 >    (and on demand from the Actions tab): it runs the tests, then
 >    `python -m lottery.build --ingest --qd-since 2024`, and commits `data/`, `docs/data/` and the
 >    findings section of this README back to `main`. Cloudflare Pages redeploys from that commit.
 >    Until the first successful run, the draw-frequency and fairness-test panels show a
 >    "data not ingested" notice. Nothing in this repo is made-up draw data.
-> 2. The machine that wrote this code could not reach `data.ny.gov` or the official lottery
->    sites, so the parsers have only been run on fixtures. If a dataset's columns differ from
->    what the parsers expect, the Action fails loudly with the columns it found.
+> 2. The draw-game parsers (v1/v2) were written without network access and tested on fixtures;
+>    the weekly Action has since run them on the real datasets. The v3 money pipeline was built
+>    and checked against the real datasets directly (data.ny.gov, Census, NYC Open Data).
 > 3. Game rules and tax rates were checked through search-engine snippets of the official
 >    pages. Every value records how it was checked (see `lottery/rules.py`, `lottery/config.py`).
 
@@ -96,6 +101,28 @@ fair histories. "Hot" and "cold" numbers are what fairness looks like. And the c
 first half of a history are uncorrelated with the second half (mean rank correlation ≈ 0.00),
 so past frequency tells you nothing.
 
+### Where the money goes (v3, from real data)
+
+Computed by `python -m lottery.money` from the state's own datasets (sources below). Rewritten by
+every build.
+
+<!-- money:start -->
+- **Who buys.** Lottery sales take **1.44%** of household income in the poorest fifth of New York census tracts vs **0.47%** in the richest fifth (NYC: 1.54% vs 0.38%). Per adult: $546 vs $418. Sales window 2025-12-01 to 2026-12-01; sales are counted where tickets are sold.
+- **Retailers vs liquor stores.** 11.8 lottery retailers per 10,000 adults in the poorest fifth vs 8.9 in the richest; liquor stores 2.3 vs 2.0. 70% of lottery retailers are within 25 m of an off-premises alcohol licence.
+- **School-funding audit.** Lottery aid rose from $1.84B (2002–03) to $3.72B (2025–26) while its share of formula aid fell from 13.2% to 10.0%. In 7 of the 9 years lottery aid fell, the rest of school aid rose anyway. Fitted offset: −$1.18 of other aid per $1 of lottery aid (95% CI -2.69 to 0.33; −1 = pure substitution, 0 = pure addition).
+- **Lottery aid is a slice of formula aid.** In 2025–26 it was 10.0% of formula aid statewide and between 8.2% and 11.1% for half of all districts.
+- **Where it comes back.** Outside NYC, the poorest fifth of school districts receive $2.41 of lottery aid per $1 of education money their own ticket sales raise; the richest fifth $1.29. New York City: 43.3% of adults, 42.8% of sales, 37.9% of lottery aid.
+<!-- money:end -->
+
+What the audit does and does not show: the Lottery's annual report says lottery revenue is
+distributed "by the same statutory formula used to distribute other state aid to education", so
+lottery money always *reaches* schools. The question is whether schools get *more in total*
+because of it. Total formula aid did not dip in the years lottery aid fell, and lottery aid is a
+near-constant slice of each district's formula aid. That is what substitution looks like. The
+year-to-year regression alone is too noisy to prove it (its confidence interval includes 0),
+so the site says "consistent with", not "proven". A 1998 State Comptroller report reached the
+same conclusion (seen via search snippet only).
+
 ---
 
 ## How to run it
@@ -107,7 +134,7 @@ cd lottery-economics
 python -m venv .venv && source .venv/bin/activate   # isolated environment (Windows: .venv\Scripts\activate)
 pip install -r requirements.txt                     # pandas, numpy, scipy, requests, pytest (+ notebook tools)
 
-python -m pytest                                    # 134 tests: odds vs official, EV, ingest, export, stats, sales, JS parity
+python -m pytest                                    # 159 tests: odds vs official, EV, ingest, export, stats, sales, money, JS parity
 python -m lottery.build --ingest                    # download draws from data.ny.gov -> data/*.csv,
                                                     # then write docs/data/*.json and refresh the README findings
 python -m http.server 8000 -d docs                  # serve the site; open http://localhost:8000
@@ -122,7 +149,9 @@ What each command does:
 | `python -m lottery.ingest --games quick_draw --qd-since 2024` | Quick Draw has 100k+ draws a year; this downloads from 2024 on only. |
 | `python -m lottery.ingest --from-dir ~/Downloads` | Use files you exported by hand from data.ny.gov ("Export" → CSV) named `powerball.csv`, `mega_millions.csv`, `ny_numbers.csv`. Useful behind a restrictive network. |
 | `python -m lottery.build` | Recompute everything into `docs/data/*.json` from whatever is in `data/`, and rewrite the findings section above. |
-| `python -m lottery.build --ingest` | Ingest, then build. **This is the one command for updating the site.** |
+| `python -m lottery.build --ingest` | Ingest draws **and** the v3 money data, then build. **This is the one command for updating the site.** |
+| `python -m lottery.retail` | v3 only: download retailer sales (trailing 12 full months), lottery aid, state school aid and liquor licences into `data/money/`. |
+| `python -m lottery.money` | v3 only: join them with Census tracts and school districts, write `docs/data/money/`. |
 | `python -m lottery.build --ingest --qd-since 2024` | Same, Quick Draw from 2024 on only. This is what the weekly GitHub Action runs. |
 | `python scripts/make_notebook.py` then `jupyter nbconvert --to notebook --execute --inplace notebooks/analysis.ipynb` | Regenerate and execute the notebook (run from `lottery-economics/`). |
 | `python scripts/check_links.py` | Request every state-lottery URL and rule source. Run before publishing (these links were not verified at build time). |
@@ -141,7 +170,11 @@ lottery/
   export.py   splits draws into docs/data/draws/<game>/<year>.json (Quick Draw: per month, recent years)
   sales.py    ticket-sales estimator (jackpot growth, winner counts) + comparison with official sales
   build.py    writes docs/data/*.json and the README findings section
-tests/        pytest suite (127 tests)
+  retail.py   v3: retailer sales, lottery aid, state school aid, liquor licences (data.ny.gov)
+  geo.py      v3: Census TIGER tracts and school districts, point-in-polygon, GeoJSON for the site
+  acs.py      v3: American Community Survey 5-year estimates (keyless table-based summary file)
+  money.py    v3: who buys, school-funding audit, money flow per district, payout split
+tests/        pytest suite (159 tests)
 data/sales/   hand-filled inputs for the sales estimator (empty templates + README)
 notebooks/analysis.ipynb
 docs/         the website (GitHub Pages root): index.html, css/, js/{ev,charts,nygames,app}.js, data/*.json, data/draws/
@@ -170,6 +203,14 @@ scripts/      notebook generator, link checker
 | NY Numbers payouts | NY Lottery *Numbers Odds and Prizes* PDF | URL in `lottery/rules.py` |
 | Tax rates | IRS Rev. Proc. 2025-32 & Pub 505 (2026); tax.ny.gov; NYC Comptroller | URLs in `lottery/config.py` |
 | Participating jurisdictions | powerball.com, megamillions.com/Where-to-Play | URLs in `lottery/states.py` |
+| Daily sales per retailer, by game (2024–) | NY Open Data, *Lottery Daily Retailer Sales (By Game)* | `xyvi-fbb9`, summed per retailer over the last 12 full months |
+| Lottery Aid to Education by district (2002–) | NY Open Data | `9ypc-vjiq` |
+| State school aid by district (1996–) | NY Open Data, *New York State School Aid* ("Total Formula-Based Aids") | `9pb8-dg53` |
+| Active liquor licences | NY Open Data, *Current Liquor Authority Active Licenses* | `9s3h-dpkz` |
+| Census tracts, school districts | Census TIGER/Line 2023 | `tl_2023_36_tract`, `_unsd`, `_elsd` |
+| Population, adults, poverty, income, home value | ACS 2019–2023 5-year, table-based summary file | B01003, B09021, B17001, B19013, B19025, B25077 (`data/geo/acs_ny.csv`) |
+| NYC community school districts | NYC Open Data | `8ugf-3d8u` |
+| Where each $1 goes; education share by game | NYS Gaming Commission 2024 Annual Report, pp. 27–28 (read from the PDF) | https://gaming.ny.gov/system/files/documents/2025/09/annualreport_2024_final.pdf |
 | Map geometry | `us-atlas@3.0.1` TopoJSON (US Census cartographic boundaries) vendored at `docs/vendor/` (ISC licence) | |
 
 ## Assumptions and limits
@@ -463,7 +504,64 @@ estimates are *national* ticket counts, not New York's. The estimates are compar
 official sales by summing per-draw estimates over each official period and reporting the %
 error and the mean absolute % error (MAPE).
 
-### 13. Testing strategy
+### 13. Who buys: population-weighted fifths and share of income
+
+Census tracts are sorted by poverty rate and cut into five groups holding the same number of
+**adults** (not the same number of tracts), so each fifth stands for the same number of people.
+Within a group, figures are ratios of sums: total sales ÷ total adults, total sales ÷ total
+household income (ACS B19025). Averaging per-tract ratios instead would let a tract with 30
+residents and a busy station count as much as one with 8,000 residents.
+
+Two honest limits. Sales are counted **where tickets are sold**, not where buyers live, so
+business districts look like big spenders per resident (the map says so). And tracts with fewer
+than 200 adults are left out of per-adult figures. Four online "courier" agents and the
+Lottery's subscription outlet ($219M a year, 2.8% of sales) sell for players anywhere in the
+state; they count in statewide totals and in no neighbourhood.
+
+### 14. The school-funding audit
+
+*Supplement* means lottery money is added on top of what schools would otherwise get;
+*supplant* means it replaces money the state would have paid anyway. Three checks:
+
+1. **Share over time.** Lottery aid vs total formula aid each school year (`9ypc-vjiq` vs
+   `9pb8-dg53`).
+2. **Years lottery aid fell.** If lottery money were extra, total aid would fall with it.
+3. **Offset regression.** Regress the yearly change in *other* aid on the yearly change in
+   lottery aid (consecutive years only): slope −1 means every lottery dollar displaced a general
+   fund dollar, 0 means it was purely extra. Ordinary least squares with a t-based 95% interval.
+   With ~21 points the interval is wide, which is why the conclusion leans on all three checks
+   and on how the aid is legally distributed, not on the slope alone.
+
+Per district, lottery aid ÷ formula aid clusters tightly around the statewide share: lottery
+money is paid as a slice of formula aid, not as a grant of its own.
+
+### 15. Money flow per school district
+
+Each retailer is placed in its school district (point-in-polygon on TIGER boundaries). The
+education money a district's sales *raise* is each game's sales × that game's education share
+(daily games 50.5¢, jackpot games 40.5¢, Quick Draw 30.5¢, scratch-offs 21.6¢ per $1; annual
+report p. 27). That is compared with the lottery aid the district *receives*. New York City is a
+single district with 43% of the state's adults, so the population-weighted fifths are computed
+for the rest of the state and NYC is reported on its own.
+
+District names differ across the three sources ("ALLEGANY-LIMES", "Allegany - Limestone",
+"Allegany-Limestone Central School District"). They are matched by a normalised key: exact,
+then a unique prefix (for truncated names), then a fuzzy match only within the same county,
+plus a short list of hand-checked overrides. Fuzzy matching is never used without a county
+(it paired "Ramapo" with "East Ramapo"). The full crosswalk is committed in
+`data/geo/district_crosswalk.csv`; 99.6% of aid dollars are matched.
+
+### 16. "You won. Now what?"
+
+`docs/js/winnings.js` is a pure function, tested from Python through Node. Jackpot annuities
+are 30 payments growing 5% a year, so the first payment is
+`J × 0.05 / (1.05^30 − 1)` and they sum exactly to the advertised jackpot J. Everything is in
+today's dollars (2.5% assumed inflation), with real (after-inflation) returns of 0%, 3% or 5%,
+2.5% a year to keep a home, and 7% real interest once the balance goes negative. Tax is the
+top combined NYC rate from `config.py`, which overstates the tax on small prizes (the page
+says so).
+
+### 17. Testing strategy
 
 - **Against an external oracle:** every tier's odds vs the lottery's published odds.
 - **Against independent methods:** closed form vs series vs Monte Carlo (split model);
@@ -472,16 +570,23 @@ error and the mean absolute % error (MAPE).
 - **Invariants:** probabilities over all outcomes sum to exactly 1; each EV step can only go
   down; at the break-even jackpot, EV = $1.
 - **Ingest on fixtures** in both source formats, including deliberately broken rows.
+- **v3:** ACS parsing and sentinels, point-in-polygon, ring orientation for D3, retailer-sales
+  tidying (prizes are never counted as sales), name matching that must not pair different
+  districts, population-weighted fifths, the offset regression recovering a known slope of −1,
+  and the role-play engine (annuity payments sum to the jackpot; broke in the right year).
 
 ---
 
 ## Deploying
 
-The site is the `docs/` folder at the repository root, served by **Cloudflare Pages** at
-https://lottery.jonathansewe.com.
+The site is the `docs/` folder at the repository root. It needs a static host connected to
+`main`; either of these works (as of 2026-12-08 neither is connected):
 
-- Cloudflare Pages project: connected to this repo, production branch `main`, **no build
-  command**, build output directory `docs`. Every push to `main` redeploys.
+- **GitHub Pages:** Settings → Pages → Deploy from a branch → `main` / `/docs`. Served at
+  `https://jonathansewe.github.io/lottery-economics/` (all paths are relative, so a subfolder works).
+- **Cloudflare Pages:** Workers & Pages → Create → Pages → Connect to Git, production branch
+  `main`, **no build command**, build output directory `docs`; add a custom domain if wanted.
+  Every push to `main` redeploys.
 - Data updates: the **Ingest NY draw data** GitHub Action (weekly, or *Run workflow* from the
   Actions tab) rebuilds `docs/data/` and pushes it to `main`, which triggers the redeploy.
 - Manual update on your own machine: `python -m lottery.build --ingest --qd-since 2024`, commit
@@ -490,4 +595,4 @@ https://lottery.jonathansewe.com.
 
 ---
 
-Not affiliated with any lottery. Educational only. Data: NY Open Data.
+Not affiliated with any lottery. Educational only. Data: NY Open Data, NYC Open Data, US Census Bureau.

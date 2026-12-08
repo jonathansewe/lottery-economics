@@ -38,6 +38,13 @@ def test_point_index_assigns_points_and_misses_outside():
     assert idx.lookup(float("nan"), 0.5) is None
 
 
+def test_geojson_rings_are_clockwise_for_d3():
+    fc = geo.to_geojson([({}, box(0, 0, 1, 1))], tolerance=0.0)
+    ring = fc["features"][0]["geometry"]["coordinates"][0]
+    signed = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:]))
+    assert signed < 0   # negative shoelace sum = clockwise
+
+
 def test_geojson_is_simplified_and_rounded():
     fc = geo.to_geojson([({"id": "x"}, box(0.123456789, 0, 1, 1))], tolerance=0.0, nd=3)
     ring = fc["features"][0]["geometry"]["coordinates"][0]
@@ -140,3 +147,4 @@ def test_audit_skips_non_consecutive_years():
     state = pd.DataFrame({"year": [2009, 2011, 2012], "formula_aid": [10.0, 11.0, 13.0]})
     d = money.audit_series(aid, state)["deltas"]
     assert [x["year"] for x in d] == [2012]
+

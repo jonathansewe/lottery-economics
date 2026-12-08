@@ -69,6 +69,11 @@ FORMULA_SENTENCE = {
     "source": ANNUAL_REPORT["url"],
 }
 
+# Agents whose sales are not walk-in sales at that address: online couriers (sell for players
+# anywhere in the state), the Lottery's own subscription outlet, corporate head offices.
+# Kept in statewide totals, left out of every neighbourhood and district figure.
+NON_LOCAL_TYPES = {"COURIER", "LOTTERY-VENDOR", "CORPORATE HQ"}
+
 MIN_ADULTS = 200          # tracts with fewer adults are left out of per-adult figures (parks, airports, CBD)
 QUINTILES = 5
 
@@ -314,9 +319,12 @@ def district_flow(retailers: pd.DataFrame, aid: pd.DataFrame, cw: pd.DataFrame, 
     ok["aid_per_edu_dollar"] = ok["lottery_aid"] / ok["education_generated"]
     ok["sales_per_adult"] = ok["sales"] / ok["adults"]
     ok["aid_per_adult"] = ok["lottery_aid"] / ok["adults"]
-    ok["q"] = weighted_quintiles(ok, "poverty_rate", "adults")
+    # New York City is one district with ~43% of the state's adults: it would fill most of three
+    # population-weighted fifths by itself. Fifths are computed for the rest of the state; NYC is reported alone.
+    rest = ok[ok["geoid"] != geo.NYC_DISTRICT_GEOID].copy()
+    rest["q"] = weighted_quintiles(rest, "poverty_rate", "adults")
     quint = []
-    for q, g in ok.groupby("q"):
+    for q, g in rest.groupby("q"):
         quint.append({"quintile": int(q), "districts": int(len(g)), "adults": float(g.adults.sum()),
                       "poverty_rate": float((g.poverty_rate * g.adults).sum() / g.adults.sum()),
                       "sales_per_adult": float(g.sales.sum() / g.adults.sum()),
@@ -335,8 +343,9 @@ def district_flow(retailers: pd.DataFrame, aid: pd.DataFrame, cw: pd.DataFrame, 
     keep = ["geoid", "name", "adults", "poverty_rate", "median_income", "sales", "education_generated",
             "lottery_aid", "aid_per_edu_dollar", "sales_per_adult", "aid_per_adult"]
     return {"year": year, "districts": ok[keep].round(4).to_dict("records"), "quintiles": quint,
-            "spearman_sales_per_adult": spearman(ok["poverty_rate"], ok["sales_per_adult"]),
-            "spearman_aid_per_edu_dollar": spearman(ok["poverty_rate"], ok["aid_per_edu_dollar"]),
+            "spearman_sales_per_adult": spearman(rest["poverty_rate"], rest["sales_per_adult"]),
+            "spearman_aid_per_edu_dollar": spearman(rest["poverty_rate"], rest["aid_per_edu_dollar"]),
+            "quintiles_exclude": "New York City",
             "totals": tot, "nyc": nyc_row, "n": int(len(ok)),
             "unmatched_aid": float(aid[aid["year"] == year]["lottery_aid"].sum() - a.sum())}
 
@@ -422,6 +431,8 @@ def build() -> dict:
     dix = geo.PointIndex([(a["GEOID"], g) for a, g in districts])
     retailers["tract"] = tix.lookup_many(retailers["lon"], retailers["lat"])
     retailers["district"] = dix.lookup_many(retailers["lon"], retailers["lat"])
+    non_local = retailers["type"].fillna("").str.upper().isin(NON_LOCAL_TYPES)
+    retailers.loc[non_local, ["tract", "district"]] = None
     liquor["tract"] = tix.lookup_many(liquor["lon"], liquor["lat"])
 
     cw = crosswalk(aid, state, tiger_names)
@@ -440,7 +451,10 @@ def build() -> dict:
                             "instant": float(retailers["instant_settled"].sum()),
                             "by_game": {g: float(retailers[g].sum()) for g in EDUCATION_SHARE if g in retailers}},
         "retailers_located": {"total": int(len(retailers)), "in_tract": int(retailers["tract"].notna().sum()),
-                              "in_district": int(retailers["district"].notna().sum())},
+                              "in_district": int(retailers["district"].notna().sum()),
+                              "non_local": {"agents": int(non_local.sum()),
+                                            "sales": float(retailers.loc[non_local, "total_sales"].sum()),
+                                            "types": sorted(NON_LOCAL_TYPES)}},
         "who_buys": {"state": by_quintile(t, "New York State"), "nyc": by_quintile(nyc_t, "New York City")},
         "audit": audit_series(aid, state),
         "aid_share": aid_share_by_district(aid, state, cw, year),
@@ -476,18 +490,58 @@ def _write_map_files(tracts, nyc_t, retailers, liquor, districts, flow):
     _json(geo.to_geojson(feats, tolerance=0.00015, nd=5), OUT / "nyc_tracts.geojson")
     csd = geo.nyc_community_districts()
     _json(geo.to_geojson(csd, tolerance=0.0003, nd=5), OUT / "nyc_school_districts.geojson")
-    nyc_r = retailers[retailers["tract"].fillna("").str.slice(2, 5).isin(geo.NYC_COUNTIES)]
+    nyc_r = retailers[retailers["tract"].fillna("").str.slice(2, 5).isin(geo.NYC_COUNTIES)]   # non-local agents have no tract
     nyc_l = liquor[liquor["tract"].fillna("").str.slice(2, 5).isin(geo.NYC_COUNTIES) & liquor["liquor_store"]]
     _json({"fields": ["lon", "lat", "sales", "type", "name"],
            "retailers": [[round(x, 5), round(y, 5), round(s), ty, nm] for x, y, s, ty, nm in
                          zip(nyc_r.lon, nyc_r.lat, nyc_r.total_sales, nyc_r.type.fillna(""), nyc_r.name.fillna(""))],
            "liquor_stores": [[round(x, 5), round(y, 5)] for x, y in zip(nyc_l.lon, nyc_l.lat)]},
           OUT / "nyc_points.json")
-    fl = {d["geoid"]: d for d in flow["districts"]}
-    dfeats = [({"id": a["GEOID"], "n": a["NAME"], **({k: fl[a["GEOID"]][k] for k in
-               ("poverty_rate", "sales_per_adult", "aid_per_adult", "aid_per_edu_dollar")} if a["GEOID"] in fl else {})}, g)
-              for a, g in districts]
-    _json(geo.to_geojson(dfeats, tolerance=0.004, nd=4), OUT / "ny_districts.geojson")
+
+
+MONEY_START, MONEY_END = "<!-- money:start -->", "<!-- money:end -->"
+
+
+def findings_markdown(s: dict) -> str:
+    st, ny = s["who_buys"]["state"]["quintiles"], s["who_buys"]["nyc"]["quintiles"]
+    a, sh, f = s["audit"], s["aid_share"], s["flow"]
+    fit, fell = a["offset_fit"], a["lottery_fell"]
+    up = sum(1 for d in fell if d["d_other"] > 0)
+    fq = f["quintiles"]
+    n = f["nyc"] or {}
+    yr = lambda y: f"{y}–{str(y + 1)[2:]}"
+    lines = [
+        f"- **Who buys.** Lottery sales take **{st[4]['share_of_income']:.2%}** of household income in the poorest fifth of "
+        f"New York census tracts vs **{st[0]['share_of_income']:.2%}** in the richest fifth "
+        f"(NYC: {ny[4]['share_of_income']:.2%} vs {ny[0]['share_of_income']:.2%}). Per adult: ${st[4]['sales_per_adult']:,.0f} vs "
+        f"${st[0]['sales_per_adult']:,.0f}. Sales window {s['meta']['sales_window'][0]} to {s['meta']['sales_window'][1]}; "
+        f"sales are counted where tickets are sold.",
+        f"- **Retailers vs liquor stores.** {st[4]['retailers_per_10k']:.1f} lottery retailers per 10,000 adults in the poorest "
+        f"fifth vs {st[0]['retailers_per_10k']:.1f} in the richest; liquor stores {st[4]['liquor_per_10k']:.1f} vs "
+        f"{st[0]['liquor_per_10k']:.1f}. {s['overlap']['any_alcohol']:.0%} of lottery retailers are within "
+        f"{s['overlap']['radius_m']:.0f} m of an off-premises alcohol licence.",
+        f"- **School-funding audit.** Lottery aid rose from ${a['first']['lottery_aid'] / 1e9:.2f}B ({yr(a['first']['year'])}) to "
+        f"${a['last']['lottery_aid'] / 1e9:.2f}B ({yr(a['last']['year'])}) while its share of formula aid fell from "
+        f"{a['first']['share']:.1%} to {a['last']['share']:.1%}. In {up} of the {len(fell)} years lottery aid fell, the rest of "
+        f"school aid rose anyway. Fitted offset: {'−' if fit['slope'] < 0 else '+'}${abs(fit['slope']):.2f} of other aid per $1 of "
+        f"lottery aid (95% CI {fit['slope_ci95'][0]:.2f} to {fit['slope_ci95'][1]:.2f}; −1 = pure substitution, 0 = pure addition).",
+        f"- **Lottery aid is a slice of formula aid.** In {yr(sh['year'])} it was {sh['statewide_share']:.1%} of formula aid "
+        f"statewide and between {sh['quantiles']['0.25']:.1%} and {sh['quantiles']['0.75']:.1%} for half of all districts.",
+        f"- **Where it comes back.** Outside NYC, the poorest fifth of school districts receive ${fq[-1]['aid_per_edu_dollar']:.2f} "
+        f"of lottery aid per $1 of education money their own ticket sales raise; the richest fifth ${fq[0]['aid_per_edu_dollar']:.2f}. "
+        + (f"New York City: {n['share_of_adults']:.1%} of adults, {n['share_of_sales']:.1%} of sales, {n['share_of_aid']:.1%} of lottery aid."
+           if n else ""),
+    ]
+    return "\n".join(lines)
+
+
+def write_findings(readme: Path, summary: dict) -> None:
+    text = readme.read_text()
+    if MONEY_START not in text or MONEY_END not in text:
+        return
+    head, rest = text.split(MONEY_START, 1)
+    _, tail = rest.split(MONEY_END, 1)
+    readme.write_text(f"{head}{MONEY_START}\n{findings_markdown(summary)}\n{MONEY_END}{tail}")
 
 
 def main(argv=None) -> int:

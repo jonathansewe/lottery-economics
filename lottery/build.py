@@ -1,7 +1,7 @@
 """Precompute everything the website shows into docs/data/*.json.
 
   python -m lottery.build                 # use whatever is in data/ (may be empty)
-  python -m lottery.build --ingest        # download fresh data first, then build
+  python -m lottery.build --ingest        # download fresh data first (draws + v3 money data), then build
   python -m lottery.build --ingest --qd-since 2024   # same, Quick Draw from 2024 on only
   python -m lottery.build --from-dir DIR  # ingest hand-exported files, then build
 
@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, export, ingest, rules, sales, states, stats
+from . import config, export, ingest, money, retail, rules, sales, states, stats
 from . import math as lm
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -199,6 +199,20 @@ def build(out_dir: Path = OUT, data_dir: Path = stats.DATA_DIR, histories: int =
         write_findings(readme, findings_markdown(payloads["stats.json"], payloads["simulation.json"]["simulations"]))
 
 
+def build_money(ingest: bool) -> int:
+    """v3: optionally download the money data, then build docs/data/money/ and its README block."""
+    if ingest:
+        try:
+            print(retail.ingest())
+        except retail.RetailError as exc:
+            print(f"money ingest failed: {exc}", file=sys.stderr)
+            return 1
+    if (money.IN / "retailers.csv").exists():
+        money.write_findings(ROOT / "README.md", money.build())
+        print(f"wrote {money.OUT}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ingest", action="store_true", help="download data from data.ny.gov first")
@@ -213,6 +227,9 @@ def main(argv=None):
             return 1
     try:
         build()
+        if build_money(ingest=args.ingest) != 0:
+            return 1
+        export.check_output_sizes(OUT.parent)
     except export.OutputTooLarge as exc:
         print(f"build failed: {exc}", file=sys.stderr)
         return 1

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lottery Economics</title>
-  <meta name="description" content="What US lottery games really pay back per dollar, proven with exact odds and real draw data. Educational only.">
+  <meta name="description" content="What US lottery games really pay back per dollar, who buys the tickets, and whether lottery money really adds to school funding. Exact odds and New York's own data. Educational only.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -45,6 +45,59 @@
       <div class="panel-placeholder muted">Select a state on the map, or <button class="linkish" data-open="NY">open the New York deep dive</button>.</div>
     </section>
 
+    <section class="wrap money" aria-labelledby="money-title" id="money">
+      <h2 id="money-title">Where the money goes</h2>
+      <p class="muted">New York sells about $7.8 billion of lottery tickets a year. Who buys them, and do the schools the lottery is meant to fund actually come out ahead? Every number below is computed from the state's own data.</p>
+      <div class="hero-grid" id="money-cards" aria-live="polite"><p class="muted">Loading…</p></div>
+
+      <h3>Where each $1 goes</h3>
+      <div id="split-bar"></div>
+      <p class="fineprint" id="split-note"></p>
+      <h4>Cents per $1 that go to schools, by game</h4>
+      <div id="edu-by-game" class="mbars"></div>
+
+      <h3>Who buys the tickets</h3>
+      <p class="muted">Every census tract in the state, grouped into fifths from least to most poverty. Bars show lottery sales as a share of the neighbourhood's total household income.</p>
+      <div class="seg-toggle" role="group" aria-label="Area">
+        <button type="button" data-who="state" aria-pressed="true">New York State</button>
+        <button type="button" data-who="nyc" aria-pressed="false">New York City</button>
+      </div>
+      <div id="who-chart" class="mbars"></div>
+      <p id="who-note"></p>
+      <details class="as-table"><summary>Show the numbers</summary><div class="table-scroll" id="who-table"></div></details>
+
+      <h3>New York City, tract by tract</h3>
+      <p class="muted">Colour shows the measure you pick. Dots are lottery retailers (bigger = more sales) and, if you switch them on, liquor and wine stores. Outlines are the 32 community school districts. Select a tract for its numbers.</p>
+      <div class="chart-controls">
+        <label>Colour by <select id="map-metric"></select></label>
+        <label class="check"><input type="checkbox" id="map-retailers"> Lottery retailers</label>
+        <label class="check"><input type="checkbox" id="map-liquor"> Liquor and wine stores</label>
+        <label class="check"><input type="checkbox" id="map-districts"> School districts</label>
+      </div>
+      <div class="map-layout">
+        <div><div id="nyc-map" class="nyc-map"></div><div id="nyc-legend" class="legend"></div></div>
+        <aside id="tract-info" class="tract-info" aria-live="polite"><p class="fineprint">Select a tract on the map to see its numbers.</p></aside>
+      </div>
+
+      <h3>Does lottery money add to school aid?</h3>
+      <p id="audit-lead"></p>
+      <div id="audit-chart" class="chart"></div>
+      <p>The Lottery's own annual report says its money "is distributed to local school districts by the same statutory formula used to distribute other state aid to education." So the question is not whether lottery money reaches schools (it does), but whether schools get more in total because of it. If lottery money were extra, total aid would dip when lottery aid dips. It doesn't:</p>
+      <div class="table-scroll" id="fell-table"></div>
+      <p id="audit-fit"></p>
+      <div id="share-hist" class="chart"></div>
+      <p id="share-note"></p>
+      <p class="notice"><strong>What this means.</strong> The legislature decides how much school aid each district gets. Lottery profits then pay for part of that amount, and the general fund pays the rest. In effect, a lottery dollar replaces a tax dollar rather than adding one. In 1998 the State Comptroller reached the same conclusion. The year-to-year data above can't prove it on their own, but nothing in them points the other way.</p>
+
+      <h3>Where the money comes back</h3>
+      <p class="muted">For each school district: the education money its own ticket sales raised (each game's sales × that game's share for schools), against the lottery aid it received. Poorer districts get more back, because the aid formula favours them.</p>
+      <div class="table-scroll" id="flow-table"></div>
+      <div id="flow-chart" class="chart"></div>
+      <p id="flow-nyc"></p>
+      <p class="fineprint">Most districts get back more than their own ticket sales raised, because $1.1 billion a year from video lottery terminals is shared out by the same formula. Districts below the $1 line tend to sell more tickets per resident and to be less poor: resort and shopping towns where visitors buy, and better-off districts the formula gives less. Districts with fewer than 1,000 adults or no lottery retailers are left out. Secondary-only districts (for example Sewanhaka) overlap elementary districts and are left out of this chart.</p>
+      <p class="fineprint" id="money-sources"></p>
+    </section>
+
     <section class="wrap" aria-labelledby="calc-title" id="calculator">
       <h2 id="calc-title">EV calculator</h2>
       <p class="muted">Type in an advertised jackpot to see what each $1 is expected to return. Assumes a New York City resident who takes the cash option.</p>
@@ -79,6 +132,15 @@
       <div id="calc-out" class="calc-out" aria-live="polite"></div>
     </section>
 
+    <section class="wrap won" aria-labelledby="won-title" id="won">
+      <h2 id="won-title">You won. Now what?</h2>
+      <p class="muted">A role-play with real prize levels and real taxes. Make eight choices and watch what happens to the money over 30 years. Change any answer at any time.</p>
+      <div class="won-layout">
+        <div id="won-steps" class="won-steps"></div>
+        <div class="won-out"><div id="won-result" aria-live="polite"></div><p class="fineprint" id="won-assume"></p></div>
+      </div>
+    </section>
+
     <section class="wrap" aria-labelledby="about-title">
       <h2 id="about-title">How to read this</h2>
       <ul class="plain">
@@ -93,7 +155,7 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>Not affiliated with any lottery. Educational only. Data: NY Open Data.</p>
+      <p>Not affiliated with any lottery. Educational only. Data: NY Open Data, NYC Open Data, US Census Bureau.</p>
       <p class="fineprint" id="generated"></p>
     </div>
   </footer>
@@ -106,5 +168,8 @@
   <script src="js/charts.js"></script>
   <script src="js/nygames.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/money.js"></script>
+  <script src="js/winnings.js"></script>
+  <script src="js/won.js"></script>
 </body>
 </html>

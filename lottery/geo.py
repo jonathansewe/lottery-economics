@@ -22,7 +22,8 @@ from pathlib import Path
 import requests
 import shapefile  # pyshp
 from shapely import STRtree
-from shapely.geometry import Point, mapping, shape
+from shapely.geometry import MultiPolygon, Point, Polygon, mapping, shape
+from shapely.geometry.polygon import orient
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -103,11 +104,22 @@ def _round_coords(obj, nd: int):
     return obj
 
 
+def clockwise(g):
+    """Exterior rings clockwise. D3's spherical geometry reads a counterclockwise ring
+    (the GeoJSON RFC 7946 convention shapely writes) as 'the whole globe minus this shape'."""
+    if isinstance(g, Polygon):
+        return orient(g, sign=-1.0)
+    if isinstance(g, MultiPolygon):
+        return MultiPolygon([orient(p, sign=-1.0) for p in g.geoms])
+    return g
+
+
 def to_geojson(features: list[tuple[dict, object]], tolerance: float, nd: int = 5) -> dict:
-    """Simplified, coordinate-rounded GeoJSON FeatureCollection (small enough for the site)."""
+    """Simplified, coordinate-rounded GeoJSON FeatureCollection (small enough for the site),
+    exterior rings clockwise for D3."""
     out = []
     for props, geom in features:
-        g = geom.simplify(tolerance, preserve_topology=True)
+        g = clockwise(geom.simplify(tolerance, preserve_topology=True))
         if g.is_empty:
             continue
         gm = mapping(g)

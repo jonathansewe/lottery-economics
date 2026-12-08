@@ -57,5 +57,12 @@ def test_main_passes_qd_since_to_ingest(monkeypatch):
     seen = {}
     monkeypatch.setattr(build.ingest, "run", lambda **kw: seen.update(kw))
     monkeypatch.setattr(build, "build", lambda: None)
+    monkeypatch.setattr(build, "build_money", lambda ingest: seen.update(money_ingest=ingest) or 0)
     assert build.main(["--ingest", "--qd-since", "2024"]) == 0
-    assert seen == {"from_dir": None, "qd_since": 2024}
+    assert seen == {"from_dir": None, "qd_since": 2024, "money_ingest": True}
+
+
+def test_main_fails_when_money_step_fails(monkeypatch):
+    monkeypatch.setattr(build, "build", lambda: None)
+    monkeypatch.setattr(build, "build_money", lambda ingest: 1)
+    assert build.main([]) == 1

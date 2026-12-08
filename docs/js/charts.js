@@ -151,7 +151,7 @@
         .attr("y", function (b) { return y(b.c); }).attr("height", function (b) { return f.ih - y(b.c); }).attr("rx", 2)
         .on("mousemove", function (e, b) {
           var f2 = d.fmt || d3.format(".0f");
-          showTip(e, f2(b.x0) + (d.binWidth > 1 || d.fmt ? "–" + f2(b.x1) : "") + ": " + b.c + " fair histories");
+          showTip(e, f2(b.x0) + (d.binWidth > 1 || d.fmt ? "–" + f2(b.x1) : "") + ": " + b.c + " " + (d.unit || "fair histories"));
         })
         .on("mouseleave", hideTip);
       if (d.marker != null) {
@@ -191,11 +191,15 @@
         g.selectAll(".pt" + i).data(pts).enter().append("circle").attr("r", 4).attr("fill", colors[i])
           .attr("stroke", "var(--surface)").attr("stroke-width", 2)
           .attr("cx", function (p) { return x(p.x); }).attr("cy", function (p) { return y(p.y); })
-          .on("mousemove", function (e, p) { showTip(e, "<strong>" + s.name.replace(/</g, "&lt;") + "</strong><br>" + p.x.toISOString().slice(0, 10) + ": " + Math.round(p.y).toLocaleString("en-US") + " tickets"); })
+          .on("mousemove", function (e, p) {
+            var when = p.label || p.x.toISOString().slice(0, 10);
+            var val = opts.tipValue ? opts.tipValue(p.y) : Math.round(p.y).toLocaleString("en-US") + " tickets";
+            showTip(e, "<strong>" + s.name.replace(/</g, "&lt;") + "</strong><br>" + String(when).replace(/</g, "&lt;") + ": " + val);
+          })
           .on("mouseleave", hideTip);
       });
     });
   }
 
-  root.Charts = { hbar: hbar, columns: columns, histogram: histogram, lines: lines, hideTip: hideTip, redrawWithin: redrawWithin };
+  root.Charts = { showTip: showTip, hbar: hbar, columns: columns, histogram: histogram, lines: lines, hideTip: hideTip, redrawWithin: redrawWithin };
 })(this);
