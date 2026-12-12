@@ -203,6 +203,7 @@ scripts/      notebook generator, link checker
 | Tax rates | IRS Rev. Proc. 2025-32 & Pub 505 (2026); tax.ny.gov; NYC Comptroller | URLs in `lottery/config.py` |
 | Participating jurisdictions | powerball.com, megamillions.com/Where-to-Play | URLs in `lottery/states.py` |
 | Daily sales per retailer, by game (2024–) | NY Open Data, *Lottery Daily Retailer Sales (By Game)* | `xyvi-fbb9`, summed per retailer over the last 12 full months |
+| Statewide daily sales, by game (2024–) | NY Open Data, same dataset | `xyvi-fbb9`, summed over every retailer per day (Ticket sales tab) |
 | Lottery Aid to Education by district (2002–) | NY Open Data | `9ypc-vjiq` |
 | State school aid by district (1996–) | NY Open Data, *New York State School Aid* ("Total Formula-Based Aids") | `9pb8-dg53` |
 | Active liquor licences | NY Open Data, *Current Liquor Authority Active Licenses* | `9s3h-dpkz` |
@@ -260,8 +261,17 @@ scripts/      notebook generator, link checker
   if any file under `docs/` is over 20 MiB. The busiest possible Quick Draw month is ~1.1 MiB.
 - **Coverage, never filled.** If a dataset starts after a game began, the site says so. Missing
   midday draws and gaps are left as they are and reported.
-- **Sales estimates** need jackpot and winner-count inputs that were not reachable when this was
-  built, so the chart shows a notice until `data/sales/*.csv` are filled in. Method (a) is off for
+- **Ticket sales tab.** The top half is New York's *actual* sales by game: NY Open Data
+  `xyvi-fbb9` summed over every retailer per day (`data/money/ny_sales_daily.csv`, refreshed by
+  the weekly Action), shown by month and for the last 12 full months. These are New York's sales
+  only. "Plays" are shown only where one play has one price (Powerball $2; Mega Millions $2, then
+  $5 priced by the draw a ticket was bought for; NY Lotto $0.50; Take 5, Pick 10 $1; Cash4Life $2;
+  Millionaire for Life $5). Numbers, Win 4 and Quick Draw are dollars only, because the player
+  picks the stake. Add-ons the dataset reports separately (Power Play, Double Play, Megaplier,
+  Just the Jackpot, Quick Draw Extra, Instant Win) count as dollars, never as plays.
+- **Sales estimates** (the tab's lower half: national tickets per draw for Powerball and Mega
+  Millions) need jackpot and winner-count inputs that were not reachable when this was
+  built, so that part shows a notice until `data/sales/*.csv` are filled in. Method (a) is off for
   Powerball and Mega Millions, because their jackpot share of sales wasn't found in an official
   source.
 - **Pari-mutuel cases** (California's prize rules, rare high-liability draws) are ignored.

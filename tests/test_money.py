@@ -148,3 +148,19 @@ def test_audit_skips_non_consecutive_years():
     d = money.audit_series(aid, state)["deltas"]
     assert [x["year"] for x in d] == [2012]
 
+
+
+def test_statewide_daily_sales_shapes_rows(monkeypatch):
+    seen = {}
+
+    def fake_soql(dataset, query, session=None):
+        seen["dataset"], seen["query"] = dataset, query
+        return [{"bus_day": "2026-01-02T00:00:00.000", "powerball": "120.5", "reports": "11000"},
+                {"bus_day": "2026-01-01T00:00:00.000", "mega": "7", "reports": "10999"}]
+    monkeypatch.setattr(retail, "soql", fake_soql)
+    df = retail.statewide_daily_sales()
+    assert seen["dataset"] == retail.SALES_ID and "GROUP BY bus_day" in seen["query"]
+    assert df["bus_day"].tolist() == ["2026-01-02", "2026-01-01"]
+    assert df.loc[0, "powerball"] == 120.5 and df.loc[0, "mega"] == 0.0 and df.loc[1, "mega"] == 7.0
+    assert df["reports"].tolist() == [11000, 10999]
+    assert set(retail.SALES_COLUMNS) <= set(df.columns)

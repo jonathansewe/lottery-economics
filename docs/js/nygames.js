@@ -385,18 +385,75 @@
   }
 
   // ---------------------------------------------------------------- ticket sales
+  function mLabel(m) {   // "2025-12" -> "Dec 2025"
+    var p = m.split("-");
+    return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+p[1] - 1] + " " + p[0];
+  }
+  function bigUsd(x) { return x >= 1e9 ? "$" + (x / 1e9).toFixed(2) + " billion" : x >= 1e6 ? "$" + (x / 1e6).toFixed(1) + " million" : dollars(x); }
+  function bigNum(x) { return x >= 1e6 ? (x / 1e6).toFixed(1) + " million" : Math.round(x).toLocaleString("en-US"); }
+
+  /* New York's actual sales from NY Open Data (real figures, New York only). */
+  function nySales(N, D) {
+    var L = N.last12, src = '<a href="' + esc(N.source.url) + '">NY Open Data, ' + esc(N.source.title) + "</a>";
+    var html = "<h3>New York's actual sales</h3>" +
+      '<p class="muted">Every lottery retailer in the state reports its sales by game every day; these are those reports added up (' + src + "). " +
+      "They are real figures, not estimates, and they are <strong>New York's sales only</strong>: Powerball and Mega Millions are also sold in other states. " +
+      "\"Plays\" are counted only where one play has one price.</p>" +
+      '<p class="calc-big">' + bigUsd(L.total) + ' <small class="muted" style="font-size:1rem;font-weight:500">of draw-game tickets in New York, ' + mLabel(L.from) + " – " + mLabel(L.to) + "</small></p>";
+    var rows = L.rows.map(function (r) {
+      var G = N.games[r.game];
+      return [esc(G.label), bigUsd(r.sales), r.extra ? bigUsd(r.extra) : "—", pct(r.share), r.plays == null ? '<span class="muted">varies</span>' : bigNum(r.plays)];
+    });
+    html += tbl(["Game", "Ticket sales", "Add-ons sold with it", "Share", "Plays"], rows, [false, true, true, true, true]) +
+      '<p class="fineprint">Add-ons are the extra products the dataset reports separately: Power Play and Double Play (Powerball), Megaplier and Just the Jackpot (Mega Millions), Quick Draw Extra, ' +
+      "and the Instant Win games sold with Numbers, Win 4 and Take 5. Plays for Numbers, Win 4 and Quick Draw are not shown because " + esc(N.games.ny_numbers.why_no_plays) +
+      ". NY Lotto is $1 for two plays. Mega Millions plays are priced by the draw they were bought for ($2 until the 2025-04-04 draw, $5 from 2025-04-08).</p>";
+    var F = N.facts, facts = [];
+    if (F.powerball_top_month) facts.push("Powerball sales follow the jackpot, not the calendar: New York's biggest month was " + mLabel(F.powerball_top_month) + " at " + bigUsd(F.powerball_top_sales) +
+      ", against " + bigUsd(F.powerball_median_month) + " in a typical (median) month.");
+    var M = F.mega_millions_price_change;
+    if (M) facts.push("When Mega Millions went from $2 to $5 a play in April 2025, New York plays fell from " + bigNum(M.plays_before) + " to " + bigNum(M.plays_after) + " a month (" +
+      pct(M.plays_after / M.plays_before - 1, 0) + "), while dollars went from " + bigUsd(M.sales_before) + " to " + bigUsd(M.sales_after) + " a month (" + pct(M.sales_after / M.sales_before - 1, 0) +
+      "), comparing the 12 months before (" + mLabel(M.before[0]) + "–" + mLabel(M.before[1]) + ") with the 12 after (" + mLabel(M.after[0]) + "–" + mLabel(M.after[1]) +
+      "). Jackpot sizes differ between those years, so this is a before/after comparison, not a controlled one.");
+    if (facts.length) html += "<ul>" + facts.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>";
+    var opts = Object.keys(N.games).map(function (g) { return '<option value="' + g + '">' + esc(N.games[g].label) + "</option>"; }).join("");
+    html += '<label>Month by month: <select id="nys-game">' + opts + '</select></label><div class="chart" id="nys-chart"></div>' +
+      '<p class="fineprint" id="nys-note"></p>';
+    return html;
+  }
+  function drawNySales(el, N) {
+    var sel = el.querySelector("#nys-game");
+    function draw() {
+      var g = sel.value, M = N.monthly[g], G = N.games[g];
+      var keep = N.months.map(function (m, i) { return m === N.partial_month ? -1 : i; }).filter(function (i) { return i >= 0; });
+      var pt = function (arr) { return keep.map(function (i) { return { x: new Date(N.months[i] + "-15"), y: arr[i] }; }); };
+      var series = [{ name: G.label + " ticket sales ($)", points: pt(M.sales) }];
+      if (M.extra.some(function (v) { return v > 0; })) series.push({ name: "add-ons ($)", points: pt(M.extra) });
+      Charts.lines(el.querySelector("#nys-chart"), series, { ariaLabel: G.label + " sales in New York by month", yFormat: window.d3 && d3.format("$.2s") });
+      el.querySelector("#nys-note").textContent = (N.partial_month ? mLabel(N.partial_month) + " is left out: the data runs only to " + N.last_day + ". " : "") +
+        (M.plays ? "" : G.label + ": plays not shown because " + G.why_no_plays + ".");
+    }
+    sel.addEventListener("change", draw);
+    draw();
+  }
+
   function salesTab(el, D) {
-    var S = D.sales;
+    var S = D.sales, N = S.ny;
+    var top = N && N.available ? nySales(N, D) : "";
     var shares = tbl(["Game", "Share of sales funding the jackpot", "Scope"], Object.keys(S.shares).map(function (g) {
       var s = S.shares[g];
       return [esc(D.games[g].label), s.share == null ? "not found: method (a) off" : pct(s.share, 0) + (s.verified ? "" : UNV), S.scope[g] === "national" ? "national (all states)" : "New York only"];
     }));
-    var intro = '<p class="muted">Two independent estimates of tickets sold per draw: <strong>(a)</strong> how much the cash jackpot grew, divided by the share of sales that funds it; ' +
+    var intro = "<h3>Estimated tickets per draw</h3>" +
+      '<p class="muted">Two independent estimates of tickets sold per draw: <strong>(a)</strong> how much the cash jackpot grew, divided by the share of sales that funds it; ' +
       "<strong>(b)</strong> how many people won each prize tier, divided by that tier's odds. " +
       "<strong>Powerball and Mega Millions estimates are national</strong> (all participating states), not New York's sales.</p>";
     if (!S.available) {
-      el.innerHTML = intro + '<div class="notice"><strong>No sales inputs yet.</strong> The estimator needs jackpot amounts and winner counts per draw from the official sites, ' +
-        "which were unreachable when this was built. The input files are <code>data/sales/*.csv</code>; see <code>data/sales/README.md</code>.</div>" + shares;
+      el.innerHTML = top + intro + '<div class="notice"><strong>No estimator inputs yet.</strong> The estimates need jackpot amounts and winner counts per draw from the official sites, ' +
+        "which were unreachable when this was built. The input files are <code>data/sales/*.csv</code>; see <code>data/sales/README.md</code>." +
+        (top ? " New York's actual sales above don't depend on them." : "") + "</div>" + shares;
+      if (top) drawNySales(el, N);
       return;
     }
     var series = {};
@@ -404,11 +461,12 @@
       var key = D.games[r.game].label + " · " + (r.method === "winner_counts" ? "winners" : "jackpot growth") + " · " + r.scope;
       (series[key] = series[key] || []).push({ x: new Date(r.draw_date), y: r.tickets });
     });
-    el.innerHTML = intro + '<div class="chart" id="sales-chart"></div>' +
+    el.innerHTML = top + intro + '<div class="chart" id="sales-chart"></div>' +
       (S.comparisons.length ? "<h3>Against official sales</h3>" + tbl(["Game", "Method", "Period", "Official tickets", "Estimated", "Error"], S.comparisons.map(function (c) {
         return [esc(D.games[c.game].label), esc(c.method), c.period_start + " – " + c.period_end, Math.round(c.official_tickets).toLocaleString("en-US"),
                 Math.round(c.estimated_tickets).toLocaleString("en-US"), (c.error_pct >= 0 ? "+" : "") + c.error_pct.toFixed(1) + "%"];
       }), [false, false, false, true, true, true]) : '<p class="fineprint">No official sales figures loaded, so the error can\'t be reported yet.</p>') + shares;
+    if (top) drawNySales(el, N);
     Charts.lines(el.querySelector("#sales-chart"), Object.keys(series).slice(0, 3).map(function (k) { return { name: k, points: series[k] }; }),
       { ariaLabel: "Estimated tickets sold per draw", yFormat: window.d3 && d3.format(".2s") });
   }

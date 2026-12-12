@@ -98,6 +98,8 @@ def test_build_fails_when_site_file_too_large(tmp_path, monkeypatch):
     real_build = build.build
     monkeypatch.setattr(build, "build", lambda: real_build(out_dir=site / "data", data_dir=tmp_path,
                                                            histories=10, readme=None))
+    # The money step would otherwise rebuild the real docs/data/money/ and README from data/money/.
+    monkeypatch.setattr(build, "build_money", lambda ingest: 0)
     assert build.main([]) == 1   # non-zero exit fails the GitHub Action
 
 
