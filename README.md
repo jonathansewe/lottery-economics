@@ -193,7 +193,7 @@ scripts/      notebook generator, link checker
 | Pick 10 draws (1987–) | NY Open Data | `bycu-cw7c` |
 | Quick Draw draws (2013–) | NY Open Data | `7sqk-ycpk` |
 | Cash4Life draws (2014–2026, retired) | NY Open Data | `kwxv-fwze` |
-| Millionaire for Life draws | **TODO**: no NY Open Data dataset found yet | — |
+| Millionaire for Life draws (2026–) | NY Open Data, *Lottery Millionaire For Life Winning Numbers: Beginning 2026* | `a4w9-a3tp`, https://data.ny.gov/d/a4w9-a3tp |
 | NY game rules (Lotto, Take 5, Pick 10, Quick Draw, Cash4Life, Numbers) | nylottery.ny.gov odds & prizes sheets, gaming.ny.gov rules | URLs in `lottery/rules.py` |
 | Millionaire for Life | powerball.com prize chart, gaming.ny.gov launch release | URLs in `lottery/rules.py` |
 | Withholding rules | IRS W-2G instructions (24% over $5,000), NYS Pub 140W | URLs in `lottery/config.py` |

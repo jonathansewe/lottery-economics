@@ -60,7 +60,7 @@ DATASETS = {
     "pick10": {"id": "bycu-cw7c", "title": "Lottery Pick 10 Winning Numbers: Beginning 1987"},
     "quick_draw": {"id": "7sqk-ycpk", "title": "Lottery Quick Draw Winning Numbers: Beginning 2013"},
     "cash4life": {"id": "kwxv-fwze", "title": "Lottery Cash 4 Life Winning Numbers: 2014 - 2026 (Retired Game)"},
-    "millionaire_for_life": {"id": None, "title": "TODO: dataset not found on data.ny.gov yet"},
+    "millionaire_for_life": {"id": "a4w9-a3tp", "title": "Lottery Millionaire For Life Winning Numbers: Beginning 2026"},
 }
 PAGE = 50_000
 

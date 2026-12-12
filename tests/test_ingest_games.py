@@ -98,10 +98,23 @@ def test_win4_shares_the_numbers_dataset_and_zero_pads():
     assert nums["number"].tolist() == ["045", "558", "944"]
 
 
-def test_unknown_dataset_is_skipped_not_faked(tmp_path, capsys):
+def test_unknown_dataset_is_skipped_not_faked(tmp_path, capsys, monkeypatch):
+    monkeypatch.setitem(ingest.DATASETS, "millionaire_for_life", {"id": None, "title": "unknown"})
     ingest.run(["millionaire_for_life"], out_dir=tmp_path)
     assert "dataset ID unknown" in capsys.readouterr().out
     assert not (tmp_path / "millionaire_for_life.csv").exists()
+
+
+def test_millionaire_for_life_real_column_names():
+    # Shape of data.ny.gov a4w9-a3tp (first two draws, as served on 2026-12-12).
+    df = pd.DataFrame([
+        {"draw_date": "2026-02-22T00:00:00.000", "winning_numbers": "01 30 48 54 58", "mill_ball": "4"},
+        {"draw_date": "2026-02-23T00:00:00.000", "winning_numbers": "11 18 21 25 55", "mill_ball": "1"},
+    ])
+    out = ingest.parse_millionaire_for_life(df)
+    assert out.iloc[0][["n1", "n2", "n3", "n4", "n5", "special"]].tolist() == [1, 30, 48, 54, 58, 4]
+    assert set(out["era_id"]) == {"mfl_2026"}
+    ingest.validate("millionaire_for_life", out)
 
 
 def test_quick_draw_is_written_per_year(tmp_path):
