@@ -22,7 +22,7 @@ from fractions import Fraction
 from math import comb
 
 from . import config
-from .rules import FREE_PLAY, JACKPOT, NUMBERS_PLAYS, PARIMUTUEL, Era
+from .rules import FREE_PLAY, JACKPOT, NUMBERS_PLAYS, Era
 
 
 # ---------------------------------------------------------------------------

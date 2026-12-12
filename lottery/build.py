@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -155,14 +156,39 @@ def findings_markdown(stats_payload: dict, sims: list[dict]) -> str:
         r = s.get("real")
         if not r:
             continue
-        lo, hi = r["fair_persistence_p05_p95"]
-        lines.append(
-            f"- **{s['era_label']}, {r['n_draws']} draws:** the gap between the most and least drawn white "
-            f"ball is {r['spread']}, at the {r['spread_percentile']:.0f}th percentile of fair simulated histories. "
-            f"Half-to-half rank correlation of ball counts is {r['persistence']:.3f} (fair 90% range "
-            f"{lo:.2f} to {hi:.2f}): the hottest balls of the first half were not hotter in the second "
-            f"({r['first_half_hot_second_half_avg']:.1f} draws vs {r['second_half_expected']:.1f} expected).")
+        lines.append(f"- **{s['era_label']}, {r['n_draws']} draws:** the gap between the most and least drawn white "
+                     f"ball is {r['spread']}, at the {ordinal(math.floor(r['spread_percentile'] + 0.5))} percentile of fair "
+                     f"simulated histories. " + persistence_sentence(r, n_sims=len([x for x in sims if x.get("real")]),
+                                                                         chi_flagged=bool(flagged)))
     return "\n".join(lines)
+
+
+def ordinal(n: int) -> str:
+    """1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st, 22nd, 23rd, 101st..."""
+    n = int(n)
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+def persistence_sentence(r: dict, n_sims: int = 1, chi_flagged: bool = False) -> str:
+    """Describe the half-to-half rank correlation without claiming more than the numbers show.
+
+    The fair range is the 5th-95th percentile of simulated fair histories, so a fair game lands
+    outside it 10% of the time; with several games checked, one outside is expected by chance."""
+    lo, hi = r["fair_persistence_p05_p95"]
+    rho = r["persistence"]
+    hot, exp = r["first_half_hot_second_half_avg"], r["second_half_expected"]
+    head = f"Half-to-half rank correlation of ball counts is {rho:.3f} (fair 90% range {lo:.2f} to {hi:.2f})"
+    facts = (f"The 10 most-drawn balls of the first half came up {hot:.1f} times each in the second half, "
+             f"against {exp:.1f} expected for any ball.")
+    if lo <= rho <= hi:
+        return f"{head}: inside the range, so no sign that hot balls stay hot. {facts}"
+    side = "above" if rho > hi else "below"
+    chance = (f" With {n_sims} games checked, at least one lands outside by luck alone "
+              f"{1 - 0.9 ** n_sims:.0%} of the time even if every game is fair." if n_sims > 1 else "")
+    chi = ("" if chi_flagged else
+           " The chi-square tests above, which correct for testing many things at once, find nothing.")
+    return f"{head}: {side} the range. Fair draws land {side} it 5% of the time.{chance}{chi} {facts}"
 
 
 def write_findings(readme: Path, text: str) -> None:

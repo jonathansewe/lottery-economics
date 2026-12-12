@@ -77,13 +77,12 @@
 
   function renderResult() {
     var p = params(), r = W.simulate(p), out = document.getElementById("won-result");
-    var lastNeg = 0;
-    r.series.forEach(function (s) { if (s.wealth < 0) lastNeg = s.year; });
-    var head = !r.brokeYear
+    var o = W.outcome(r);
+    var head = o.kind === "ok"
       ? "After 30 years you still have " + money(r.final) + " in today's dollars."
-      : r.final < 0
-        ? "The money runs out in year " + r.brokeYear + "."
-        : "You are in debt from year " + r.brokeYear + (lastNeg > r.brokeYear ? " to year " + lastNeg : "") +
+      : o.kind === "broke"
+        ? "The money runs out in year " + o.brokeYear + "."
+        : "You are in debt from year " + o.brokeYear + (o.lastDebtYear > o.brokeYear ? " to year " + o.lastDebtYear : "") +
           ", borrowing at " + Math.round(W.ASSUMPTIONS.borrowRate * 100) + "% to keep spending, then end 30 years with " + money(r.final) + " in today's dollars.";
     var lines = [
       ["Advertised prize", money(p.advertised)],
@@ -114,7 +113,7 @@
     g.append("g").attr("class", "axis").attr("transform", "translate(0," + ih + ")").call(d3.axisBottom(x).ticks(6).tickFormat(function (v) { return "year " + v; }));
     g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(4).tickFormat(d3.format("$.2s")));
     g.append("line").attr("class", "ref").attr("x1", 0).attr("x2", iw).attr("y1", y(0)).attr("y2", y(0));
-    g.append("path").datum(r.series).attr("fill", "none").attr("stroke", r.final < 0 ? "var(--critical)" : "var(--accent)").attr("stroke-width", 2.5)
+    g.append("path").datum(r.series).attr("fill", "none").attr("stroke", W.outcome(r).kind === "broke" ? "var(--critical)" : "var(--accent)").attr("stroke-width", 2.5)
       .attr("d", d3.line().x(function (d) { return x(d.year); }).y(function (d) { return y(d.wealth); }));
   }
 

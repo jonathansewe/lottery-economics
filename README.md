@@ -11,17 +11,16 @@ much comes back to each school district; and a "You won. Now what?" role-play.
 
 - **Python** (`lottery/`) computes every number: odds, expected value, statistics, simulations.
 - **The website** (`docs/`) is plain HTML/CSS/JS + D3. It only reads JSON files that Python
-  precomputed, so it needs no backend and deploys to Cloudflare Pages straight from `docs/`.
-- **Hosting:** the site is `docs/` on `main`; see [Deploying](#deploying). As of 2026-12-08 no host
-  was connected yet (no Cloudflare Pages deployments or GitHub Pages builds on the repo).
+  precomputed, so it needs no backend and any static host can serve `docs/` as-is.
+- **Live site:** <https://jonathansewe.github.io/lottery-economics/>, served by GitHub Pages from
+  `main` / `docs/` (first deployed 2026-12-12). Every push to `main` redeploys it; see [Deploying](#deploying).
 
-> **Status (2026-12-08).**
+> **Status (2026-12-12).**
 > 1. **Draw data comes from a GitHub Action.** `.github/workflows/ingest.yml` runs every Monday
 >    (and on demand from the Actions tab): it runs the tests, then
 >    `python -m lottery.build --ingest --qd-since 2024`, and commits `data/`, `docs/data/` and the
->    findings section of this README back to `main`. Cloudflare Pages redeploys from that commit.
->    Until the first successful run, the draw-frequency and fairness-test panels show a
->    "data not ingested" notice. Nothing in this repo is made-up draw data.
+>    findings section of this README back to `main`. GitHub Pages redeploys from that commit.
+>    It has run successfully every week since 2026-11-30. Nothing in this repo is made-up draw data.
 > 2. The draw-game parsers (v1/v2) were written without network access and tested on fixtures;
 >    the weekly Action has since run them on the real datasets. The v3 money pipeline was built
 >    and checked against the real datasets directly (data.ny.gov, Census, NYC Open Data).
@@ -91,8 +90,8 @@ Quick Draw, despite looking like the most "gambling-like" game, has the best pay
 <!-- findings:start -->
 - **Fairness tests:** 32 chi-square tests (every game, rule era and ball set, never pooled). Bonferroni threshold: p < 0.05/32 = 0.0016. **None** fall below it: the draws are consistent with every ball being equally likely.
 - Smallest raw p-value: 0.108 (Mega Millions 5/52 + 1/52 ($1), special). With 32 tests, the smallest p is expected to be around 1/33 ≈ 0.03 by chance alone.
-- **Powerball 5/69 + 1/26 ($2), 1442 draws:** the gap between the most and least drawn white ball is 48, at the 66th percentile of fair simulated histories. Half-to-half rank correlation of ball counts is 0.186 (fair 90% range -0.20 to 0.18): the hottest balls of the first half were not hotter in the second (53.7 draws vs 52.2 expected).
-- **Mega Millions 5/70 + 1/24 ($5), 174 draws:** the gap between the most and least drawn white ball is 14, at the 23th percentile of fair simulated histories. Half-to-half rank correlation of ball counts is 0.156 (fair 90% range -0.19 to 0.19): the hottest balls of the first half were not hotter in the second (6.9 draws vs 6.2 expected).
+- **Powerball 5/69 + 1/26 ($2), 1442 draws:** the gap between the most and least drawn white ball is 48, at the 67th percentile of fair simulated histories. Half-to-half rank correlation of ball counts is 0.186 (fair 90% range -0.20 to 0.18): above the range. Fair draws land above it 5% of the time. With 2 games checked, at least one lands outside by luck alone 19% of the time even if every game is fair. The chi-square tests above, which correct for testing many things at once, find nothing. The 10 most-drawn balls of the first half came up 53.7 times each in the second half, against 52.2 expected for any ball.
+- **Mega Millions 5/70 + 1/24 ($5), 174 draws:** the gap between the most and least drawn white ball is 14, at the 23rd percentile of fair simulated histories. Half-to-half rank correlation of ball counts is 0.156 (fair 90% range -0.19 to 0.19): inside the range, so no sign that hot balls stay hot. The 10 most-drawn balls of the first half came up 6.9 times each in the second half, against 6.2 expected for any ball.
 <!-- findings:end -->
 
 The simulation already shows the main point without any real data. In 1,000 perfectly fair
@@ -194,7 +193,7 @@ scripts/      notebook generator, link checker
 | Pick 10 draws (1987–) | NY Open Data | `bycu-cw7c` |
 | Quick Draw draws (2013–) | NY Open Data | `7sqk-ycpk` |
 | Cash4Life draws (2014–2026, retired) | NY Open Data | `kwxv-fwze` |
-| Millionaire for Life draws | **TODO**: no NY Open Data dataset found yet | — |
+| Millionaire for Life draws (2026–) | NY Open Data, *Lottery Millionaire For Life Winning Numbers: Beginning 2026* | `a4w9-a3tp`, https://data.ny.gov/d/a4w9-a3tp |
 | NY game rules (Lotto, Take 5, Pick 10, Quick Draw, Cash4Life, Numbers) | nylottery.ny.gov odds & prizes sheets, gaming.ny.gov rules | URLs in `lottery/rules.py` |
 | Millionaire for Life | powerball.com prize chart, gaming.ny.gov launch release | URLs in `lottery/rules.py` |
 | Withholding rules | IRS W-2G instructions (24% over $5,000), NYS Pub 140W | URLs in `lottery/config.py` |
@@ -580,10 +579,12 @@ says so).
 ## Deploying
 
 The site is the `docs/` folder at the repository root. It needs a static host connected to
-`main`; either of these works (as of 2026-12-08 neither is connected):
+`main`. **GitHub Pages is the live host** (since 2026-12-12); Cloudflare Pages is an alternative.
 
-- **GitHub Pages:** Settings → Pages → Deploy from a branch → `main` / `/docs`. Served at
-  `https://jonathansewe.github.io/lottery-economics/` (all paths are relative, so a subfolder works).
+- **GitHub Pages (live):** Settings → Pages → Build and deployment → Source: *Deploy from a branch* →
+  Branch: `main`, folder `/docs` → Save. Served at <https://jonathansewe.github.io/lottery-economics/>
+  (all paths are relative, so the subfolder works; `docs/.nojekyll` makes Pages serve files as-is).
+  Each deploy shows up as a *pages build and deployment* run in the Actions tab.
 - **Cloudflare Pages:** Workers & Pages → Create → Pages → Connect to Git, production branch
   `main`, **no build command**, build output directory `docs`; add a custom domain if wanted.
   Every push to `main` redeploys.
