@@ -2,137 +2,137 @@
   "powerball": {
     "dataset_id": "d6yy-54nr",
     "dataset_title": "Lottery Powerball Winning Numbers: Beginning 2010",
-    "rows": 2034,
+    "rows": 2036,
     "first_draw": "2010-02-03",
-    "last_draw": "2026-12-05",
+    "last_draw": "2026-12-09",
     "largest_gap_days": 4,
     "draws_per_era": {
       "pb_2009": 204,
       "pb_2012": 388,
-      "pb_2015": 1442
+      "pb_2015": 1444
     },
     "files": [
       "powerball.csv"
     ],
     "warnings": [],
     "source": "https://data.ny.gov/resource/d6yy-54nr.json",
-    "fetched_at": "2026-12-07T22:56:31+00:00"
+    "fetched_at": "2026-12-12T20:36:44+00:00"
   },
   "mega_millions": {
     "dataset_id": "5xaw-6ayf",
     "dataset_title": "Lottery Mega Millions Winning Numbers: Beginning 2002",
-    "rows": 2563,
+    "rows": 2565,
     "first_draw": "2002-05-17",
-    "last_draw": "2026-12-04",
+    "last_draw": "2026-12-11",
     "largest_gap_days": 4,
     "draws_per_era": {
       "mm_2002": 324,
       "mm_2005": 869,
       "mm_2013": 420,
       "mm_2017": 776,
-      "mm_2025": 174
+      "mm_2025": 176
     },
     "files": [
       "mega_millions.csv"
     ],
     "warnings": [],
     "source": "https://data.ny.gov/resource/5xaw-6ayf.json",
-    "fetched_at": "2026-12-07T22:56:33+00:00"
+    "fetched_at": "2026-12-12T20:36:44+00:00"
   },
   "ny_numbers": {
     "dataset_id": "hsys-3def",
     "dataset_title": "Lottery Daily Numbers/Win-4 Winning Numbers: Beginning 1980",
-    "rows": 25945,
+    "rows": 25955,
     "first_draw": "1980-09-02",
-    "last_draw": "2026-12-06",
+    "last_draw": "2026-12-11",
     "largest_gap_days": 2,
     "draws_per_era": {
-      "numbers_1980": 25945
+      "numbers_1980": 25955
     },
     "files": [
       "ny_numbers.csv"
     ],
     "warnings": [],
     "source": "https://data.ny.gov/resource/hsys-3def.json",
-    "fetched_at": "2026-12-07T22:56:36+00:00"
+    "fetched_at": "2026-12-12T20:36:49+00:00"
   },
   "win4": {
     "dataset_id": "hsys-3def",
     "dataset_title": "Lottery Daily Numbers/Win-4 Winning Numbers: Beginning 1980",
-    "rows": 25122,
+    "rows": 25132,
     "first_draw": "1981-07-21",
-    "last_draw": "2026-12-06",
+    "last_draw": "2026-12-11",
     "largest_gap_days": 5,
     "draws_per_era": {
-      "win4_1980": 25122
+      "win4_1980": 25132
     },
     "files": [
       "win4.csv"
     ],
     "warnings": [],
     "source": "https://data.ny.gov/resource/hsys-3def.json",
-    "fetched_at": "2026-12-07T22:56:37+00:00"
+    "fetched_at": "2026-12-12T20:36:49+00:00"
   },
   "ny_lotto": {
     "dataset_id": "6nbc-h7bj",
     "dataset_title": "Lottery NY Lotto Winning Numbers: Beginning 2001",
-    "rows": 2633,
+    "rows": 2634,
     "first_draw": "2001-09-12",
-    "last_draw": "2026-12-05",
+    "last_draw": "2026-12-09",
     "largest_gap_days": 7,
     "draws_per_era": {
-      "lotto_2001": 2633
+      "lotto_2001": 2634
     },
     "files": [
       "ny_lotto.csv"
     ],
     "warnings": [],
     "source": "https://data.ny.gov/resource/6nbc-h7bj.json",
-    "fetched_at": "2026-12-07T22:56:39+00:00"
+    "fetched_at": "2026-12-12T20:36:50+00:00"
   },
   "take5": {
     "dataset_id": "dg63-4siq",
     "dataset_title": "Lottery Take 5 Winning Numbers: Beginning 1992",
-    "rows": 12772,
+    "rows": 12782,
     "first_draw": "1992-01-17",
-    "last_draw": "2026-12-06",
+    "last_draw": "2026-12-11",
     "largest_gap_days": 7,
     "draws_per_era": {
-      "take5_1992": 12772
+      "take5_1992": 12782
     },
     "files": [
       "take5.csv"
     ],
     "warnings": [],
     "source": "https://data.ny.gov/resource/dg63-4siq.json",
-    "fetched_at": "2026-12-07T22:56:41+00:00"
+    "fetched_at": "2026-12-12T20:36:52+00:00"
   },
   "pick10": {
     "dataset_id": "bycu-cw7c",
     "dataset_title": "Lottery Pick 10 Winning Numbers: Beginning 1987",
-    "rows": 14528,
+    "rows": 14533,
     "first_draw": "1987-01-12",
-    "last_draw": "2026-12-06",
+    "last_draw": "2026-12-11",
     "largest_gap_days": 3,
     "draws_per_era": {
-      "pick10_1987": 14528
+      "pick10_1987": 14533
     },
     "files": [
       "pick10.csv"
     ],
     "warnings": [],
     "source": "https://data.ny.gov/resource/bycu-cw7c.json",
-    "fetched_at": "2026-12-07T22:56:42+00:00"
+    "fetched_at": "2026-12-12T20:36:56+00:00"
   },
   "quick_draw": {
     "dataset_id": "7sqk-ycpk",
     "dataset_title": "Lottery Quick Draw Winning Numbers: Beginning 2013",
-    "rows": 374786,
+    "rows": 376541,
     "first_draw": "2024-01-01",
-    "last_draw": "2026-12-06",
+    "last_draw": "2026-12-11",
     "largest_gap_days": 2,
     "draws_per_era": {
-      "qd_2013": 374786
+      "qd_2013": 376541
     },
     "files": [
       "quick_draw/2024.csv.gz",
@@ -141,7 +141,7 @@
     ],
     "warnings": [],
     "source": "https://data.ny.gov/resource/7sqk-ycpk.json",
-    "fetched_at": "2026-12-07T22:58:13+00:00"
+    "fetched_at": "2026-12-12T20:38:30+00:00"
   },
   "cash4life": {
     "dataset_id": "kwxv-fwze",
@@ -158,6 +158,23 @@
     ],
     "warnings": [],
     "source": "https://data.ny.gov/resource/kwxv-fwze.json",
-    "fetched_at": "2026-12-07T22:58:14+00:00"
+    "fetched_at": "2026-12-12T20:38:31+00:00"
+  },
+  "millionaire_for_life": {
+    "dataset_id": "a4w9-a3tp",
+    "dataset_title": "Lottery Millionaire For Life Winning Numbers: Beginning 2026",
+    "rows": 293,
+    "first_draw": "2026-02-22",
+    "last_draw": "2026-12-11",
+    "largest_gap_days": 1,
+    "draws_per_era": {
+      "mfl_2026": 293
+    },
+    "files": [
+      "millionaire_for_life.csv"
+    ],
+    "warnings": [],
+    "source": "https://data.ny.gov/resource/a4w9-a3tp.json",
+    "fetched_at": "2026-12-12T20:38:31+00:00"
   }
 }

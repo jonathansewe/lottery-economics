@@ -25944,3 +25944,13 @@ draw_date,draw_time,era_id,number,d1,d2,d3
 2026-12-05,midday,numbers_1980,225,2,2,5
 2026-12-06,evening,numbers_1980,555,5,5,5
 2026-12-06,midday,numbers_1980,337,3,3,7
+2026-12-07,evening,numbers_1980,469,4,6,9
+2026-12-07,midday,numbers_1980,609,6,0,9
+2026-12-08,evening,numbers_1980,411,4,1,1
+2026-12-08,midday,numbers_1980,565,5,6,5
+2026-12-09,evening,numbers_1980,743,7,4,3
+2026-12-09,midday,numbers_1980,032,0,3,2
+2026-12-10,evening,numbers_1980,604,6,0,4
+2026-12-10,midday,numbers_1980,333,3,3,3
+2026-12-11,evening,numbers_1980,977,9,7,7
+2026-12-11,midday,numbers_1980,007,0,0,7
