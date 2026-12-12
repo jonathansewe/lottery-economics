@@ -59,7 +59,16 @@
     };
   }
 
-  var api = { ASSUMPTIONS: ASSUMPTIONS, firstAnnuityPayment: firstAnnuityPayment, simulate: simulate };
+  /* How a simulate() result ended: "ok" (never below zero), "broke" (below zero at the end),
+   * or "recovered" (borrowed for a while, then climbed back above zero). */
+  function outcome(r) {
+    var lastDebtYear = null;
+    r.series.forEach(function (s) { if (s.wealth < 0) lastDebtYear = s.year; });
+    var kind = r.brokeYear === null ? "ok" : (r.final < 0 ? "broke" : "recovered");
+    return { kind: kind, brokeYear: r.brokeYear, lastDebtYear: lastDebtYear, final: r.final };
+  }
+
+  var api = { ASSUMPTIONS: ASSUMPTIONS, firstAnnuityPayment: firstAnnuityPayment, simulate: simulate, outcome: outcome };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Winnings = api;
 })(this);

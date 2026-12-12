@@ -53,3 +53,22 @@ def test_gifts_and_home_are_taken_from_take_home():
     assert r["gifts"] == pytest.approx(1e7)
     carry = 1e6 * 0.025 * 30
     assert r["final"] == pytest.approx(1e8 - 1e7 - 1e6 - carry)
+
+
+HEAVY = dict(payout="annuity", cashRatio=0.421, taxRate=0.51776, debt=250_000, home=4_000_000,
+             giftShare=0.3, spend=2_000_000, income=0, invest="stocks")
+
+
+def test_outcome_recovered_is_not_reported_as_broke():
+    # $500M annuity, heaviest choices: early payments are small, so the balance dips below zero,
+    # then the 5%-a-year growth in payments pulls it back above zero. That is "recovered", not "broke".
+    o = run(f"w.outcome(w.simulate({json.dumps(dict(HEAVY, advertised=5e8))}))")
+    assert o["kind"] == "recovered"
+    assert o["brokeYear"] == 1 and o["lastDebtYear"] > o["brokeYear"] and o["final"] > 0
+
+
+def test_outcome_broke_and_ok():
+    broke = run(f"w.outcome(w.simulate({json.dumps(dict(HEAVY, advertised=2e7))}))")
+    assert broke["kind"] == "broke" and broke["final"] < 0
+    ok = run(f"w.outcome(w.simulate({json.dumps(BASE)}))")
+    assert ok == {"kind": "ok", "brokeYear": None, "lastDebtYear": None, "final": ok["final"]}
