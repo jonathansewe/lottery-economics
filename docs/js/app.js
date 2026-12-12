@@ -478,4 +478,23 @@
       });
   }
   boot();
+
+  // Wide tables scroll sideways on small screens. A scrolling box must be reachable by keyboard
+  // (WCAG 2.1.1), so make each .table-scroll focusable while, and only while, it overflows.
+  function markScrollable() {
+    document.querySelectorAll(".table-scroll").forEach(function (el) {
+      if (el.scrollWidth > el.clientWidth + 1) {
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "region");
+        var cap = el.querySelector("caption");
+        el.setAttribute("aria-label", cap ? cap.textContent : "Table (scrolls sideways)");
+      } else if (el.getAttribute("tabindex") === "0") {
+        el.removeAttribute("tabindex"); el.removeAttribute("role"); el.removeAttribute("aria-label");
+      }
+    });
+  }
+  var pending = null;
+  function schedule() { if (pending === null) pending = setTimeout(function () { pending = null; markScrollable(); }, 100); }
+  if (window.MutationObserver) new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("resize", schedule);
 })();

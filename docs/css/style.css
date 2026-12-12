@@ -182,7 +182,7 @@ ul.plain li { margin: 0.4em 0; }
        border: 1px dashed var(--text-2); color: var(--text-2); vertical-align: 1px; white-space: nowrap; }
 .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
 .subtabs button { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; cursor: pointer; color: var(--text); font: inherit; font-size: 0.9rem; }
-.subtabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.subtabs button[aria-selected="true"] { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--surface); }  /* AA contrast */
 .pager { display: flex; gap: 12px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
 .pager button[disabled] { opacity: 0.4; cursor: default; }
 button.sort { background: none; border: none; padding: 0; font: inherit; font-weight: 600; color: var(--text-2); cursor: pointer; }
@@ -210,7 +210,7 @@ h4 { margin: 1.2em 0 0.3em; font-size: 1rem; }
 .mval { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .seg-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 4px 0 8px; }
 .seg-toggle button { background: var(--surface); border: none; padding: 8px 14px; font: inherit; color: var(--text-2); cursor: pointer; min-height: 40px; }
-.seg-toggle button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.seg-toggle button[aria-pressed="true"] { background: var(--accent-ink); color: var(--surface); }  /* 6.6:1 light, 8:1+ dark (AA) */
 .chart-controls label.check { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
 .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
 .nyc-map { position: relative; width: 100%; min-height: 300px; }
