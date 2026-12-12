@@ -1,0 +1,41 @@
+# Runs the linter and the full test suite on every pull request and every push to main.
+# Read-only: it never commits, deploys or touches data.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      # The role-play tests run docs/js/winnings.js under Node.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyflakes
+
+      - name: Lint (pyflakes)
+        run: python -m pyflakes lottery tests
+
+      - name: Tests
+        run: python -m pytest -q
