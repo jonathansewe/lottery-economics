@@ -8,6 +8,10 @@
   var byAbbr = {}, byFips = {};
 
   // ---------- formatting ----------
+  function ordinal(n) {   // 1st 2nd 3rd 4th 11th 12th 13th 21st ...
+    var m = n % 100, suffix = (m >= 10 && m <= 20) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
+    return n + suffix;
+  }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
@@ -364,7 +368,7 @@
           '<div class="chart" id="sim-spread-' + i + '"></div>' +
           '<p class="fineprint">' + (s.real ? "Compared against " + s.histories.toLocaleString("en-US") + " fair histories of the same length as the real data (" + s.real.n_draws.toLocaleString("en-US") + " draws)" : "Across " + s.histories.toLocaleString("en-US") + " fair histories") +
           ", the hot-to-cold gap ranged from " + Math.round(ens(s).spread.p05) + " to " + Math.round(ens(s).spread.p95) + " (5th–95th percentile). " +
-          (s.real ? "The real draws (black line) sit at the " + Math.round(s.real.spread_percentile) + "th percentile." : "Real data will be marked here once it is ingested.") + "</p>" +
+          (s.real ? "The real draws (black line) sit at the " + ordinal(Math.round(s.real.spread_percentile)) + " percentile." : "Real data will be marked here once it is ingested.") + "</p>" +
           '<div class="chart" id="sim-persist-' + i + '"></div>' +
           '<p class="fineprint">Do hot numbers stay hot? Each fair history is split in half, and the rank correlation between first-half and second-half counts is measured. Fair data centres on 0 (mean ' +
           ens(s).persistence.mean.toFixed(3) + "), meaning past frequency says nothing about the future. " +

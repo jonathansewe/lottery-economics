@@ -66,3 +66,26 @@ def test_main_fails_when_money_step_fails(monkeypatch):
     monkeypatch.setattr(build, "build", lambda: None)
     monkeypatch.setattr(build, "build_money", lambda ingest: 1)
     assert build.main([]) == 1
+
+
+def test_ordinal_suffixes():
+    got = [build.ordinal(n) for n in (1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 64, 101, 111)]
+    assert got == ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "64th", "101st", "111th"]
+
+
+def _real(rho, hot=6.0):
+    return {"persistence": rho, "fair_persistence_p05_p95": [-0.2, 0.2],
+            "first_half_hot_second_half_avg": hot, "second_half_expected": 6.0}
+
+
+def test_persistence_sentence_only_says_no_sign_when_inside_the_fair_range():
+    inside = build.persistence_sentence(_real(0.05))
+    assert "inside the range" in inside and "no sign that hot balls stay hot" in inside
+    above = build.persistence_sentence(_real(0.25, hot=7.2), n_sims=2)
+    assert "above the range" in above and "no sign" not in above and "not hotter" not in above
+    assert "5% of the time" in above and "19%" in above            # 1 - 0.9**2
+    assert "7.2 times each" in above
+    below = build.persistence_sentence(_real(-0.3))
+    assert "below the range" in below
+    # Never claim the chi-square tests found nothing when some were flagged.
+    assert "find nothing" not in build.persistence_sentence(_real(0.25), chi_flagged=True)
