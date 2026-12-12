@@ -1,5 +1,5 @@
 # Weekly: download NY Open Data draws, rebuild docs/data/, commit the result to main.
-# Cloudflare Pages redeploys the site from main on every push.
+# GitHub Pages (main /docs) redeploys the site from main on every push.
 name: Ingest NY draw data
 
 on:

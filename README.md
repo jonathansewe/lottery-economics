@@ -11,17 +11,16 @@ much comes back to each school district; and a "You won. Now what?" role-play.
 
 - **Python** (`lottery/`) computes every number: odds, expected value, statistics, simulations.
 - **The website** (`docs/`) is plain HTML/CSS/JS + D3. It only reads JSON files that Python
-  precomputed, so it needs no backend and deploys to Cloudflare Pages straight from `docs/`.
-- **Hosting:** the site is `docs/` on `main`; see [Deploying](#deploying). As of 2026-12-08 no host
-  was connected yet (no Cloudflare Pages deployments or GitHub Pages builds on the repo).
+  precomputed, so it needs no backend and any static host can serve `docs/` as-is.
+- **Live site:** <https://jonathansewe.github.io/lottery-economics/>, served by GitHub Pages from
+  `main` / `docs/` (first deployed 2026-12-12). Every push to `main` redeploys it; see [Deploying](#deploying).
 
-> **Status (2026-12-08).**
+> **Status (2026-12-12).**
 > 1. **Draw data comes from a GitHub Action.** `.github/workflows/ingest.yml` runs every Monday
 >    (and on demand from the Actions tab): it runs the tests, then
 >    `python -m lottery.build --ingest --qd-since 2024`, and commits `data/`, `docs/data/` and the
->    findings section of this README back to `main`. Cloudflare Pages redeploys from that commit.
->    Until the first successful run, the draw-frequency and fairness-test panels show a
->    "data not ingested" notice. Nothing in this repo is made-up draw data.
+>    findings section of this README back to `main`. GitHub Pages redeploys from that commit.
+>    It has run successfully every week since 2026-11-30. Nothing in this repo is made-up draw data.
 > 2. The draw-game parsers (v1/v2) were written without network access and tested on fixtures;
 >    the weekly Action has since run them on the real datasets. The v3 money pipeline was built
 >    and checked against the real datasets directly (data.ny.gov, Census, NYC Open Data).
@@ -580,10 +579,12 @@ says so).
 ## Deploying
 
 The site is the `docs/` folder at the repository root. It needs a static host connected to
-`main`; either of these works (as of 2026-12-08 neither is connected):
+`main`. **GitHub Pages is the live host** (since 2026-12-12); Cloudflare Pages is an alternative.
 
-- **GitHub Pages:** Settings → Pages → Deploy from a branch → `main` / `/docs`. Served at
-  `https://jonathansewe.github.io/lottery-economics/` (all paths are relative, so a subfolder works).
+- **GitHub Pages (live):** Settings → Pages → Build and deployment → Source: *Deploy from a branch* →
+  Branch: `main`, folder `/docs` → Save. Served at <https://jonathansewe.github.io/lottery-economics/>
+  (all paths are relative, so the subfolder works; `docs/.nojekyll` makes Pages serve files as-is).
+  Each deploy shows up as a *pages build and deployment* run in the Actions tab.
 - **Cloudflare Pages:** Workers & Pages → Create → Pages → Connect to Git, production branch
   `main`, **no build command**, build output directory `docs`; add a custom domain if wanted.
   Every push to `main` redeploys.
