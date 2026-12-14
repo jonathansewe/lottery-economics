@@ -28,7 +28,7 @@
 
     <section class="wrap" aria-labelledby="map-title">
       <h2 id="map-title">Explore by state</h2>
-      <p class="muted">New York has the full deep dive: all ten games, draw history, a number checker and ticket-sales estimates. Every other state shows which of the two national games it sells, plus a link to its lottery's website.</p>
+      <p class="muted">New York has the full deep dive: all ten games, draw history, a number checker, a number generator with a virtual wallet, and ticket sales. Every other state shows which of the two national games it sells, plus a link to its lottery's website.</p>
       <div class="legend" aria-hidden="true">
         <span><i class="swatch sw-deep"></i>Deep dive</span>
         <span><i class="swatch sw-sells"></i>Sells Powerball / Mega Millions</span>
@@ -147,7 +147,7 @@
         <li><strong>Expected value (EV) per $1</strong> is the average amount you get back for every dollar you spend, averaged over every possible draw. Anything under $1.00 loses money on average.</li>
         <li>The <strong>advertised jackpot</strong> is paid out over 30 years as an annuity. The lump sum ("cash value") is less than half of it. Taxes then take more than half of that.</li>
         <li>A <strong>bigger jackpot sells more tickets</strong>, which raises the chance you have to split it. The calculator models this with a Poisson distribution.</li>
-        <li>This site never suggests numbers. Every combination has exactly the same chance.</li>
+        <li>The <strong>number generator</strong> will suggest picks, but no pick has better odds than any other. Every combination has exactly the same chance. Avoiding popular patterns only means fewer people would split a shared prize with you.</li>
       </ul>
       <p class="fineprint" id="sources"></p>
     </section>
@@ -167,6 +167,8 @@
   <script src="js/ev.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/nygames.js"></script>
+  <script src="js/picks.js"></script>
+  <script src="js/picker.js"></script>
   <script src="js/app.js"></script>
   <script src="js/money.js"></script>
   <script src="js/winnings.js"></script>

@@ -80,3 +80,43 @@ def test_report_on_empty_templates(tmp_path):
     assert rep["available"] is False and rep["estimates"] == []
     assert rep["scope"]["powerball"] == "national"
     assert rep["shares"]["take5"]["share"] == pytest.approx(0.10)
+
+
+def test_mega_millions_plays_priced_by_the_next_draw(tmp_path):
+    # Last $2 draw 2025-04-04 (Fri); first $5 draw 2025-04-08 (Tue). Tickets sold on the 5th-7th
+    # are for the 8th, so they are $5 even though rules.py dates the old era to the 7th.
+    draws = tmp_path / "mm.csv"
+    draws.write_text("draw_date\n2025-04-01\n2025-04-04\n2025-04-08\n2025-04-11\n")
+    days = pd.Series(["2025-04-03", "2025-04-04", "2025-04-05", "2025-04-07", "2025-04-08"])
+    assert sales.play_prices("mega_millions", days, draws).tolist() == [2.0, 2.0, 5.0, 5.0, 5.0]
+
+
+def _daily(tmp_path, rows):
+    cols = ["bus_day", "reports"] + [c for base, extra, _ in sales.NY_SALES_GAMES.values() for c in base + extra]
+    df = pd.DataFrame([{c: 0.0 for c in cols} | r for r in rows])
+    path = tmp_path / "ny_sales_daily.csv"
+    df.to_csv(path, index=False)
+    return path
+
+
+def test_ny_actual_monthly_totals_plays_and_partial_month(tmp_path):
+    path = _daily(tmp_path, [
+        {"bus_day": "2026-01-15", "powerball": 200.0, "powerplay": 50.0, "lotto": 10.0, "win4_day": 30.0},
+        {"bus_day": "2026-01-31", "powerball": 100.0},
+        {"bus_day": "2026-02-10", "powerball": 20.0},          # February is incomplete (data ends the 10th)
+    ])
+    r = sales.ny_actual(path)
+    assert r["available"] and r["months"] == ["2026-01", "2026-02"] and r["partial_month"] == "2026-02"
+    pb = r["monthly"]["powerball"]
+    assert pb["sales"] == [300.0, 20.0] and pb["extra"] == [50.0, 0.0] and pb["plays"] == [150.0, 10.0]  # $2 a play
+    assert r["monthly"]["ny_lotto"]["plays"][0] == 20.0                   # $1 buys two $0.50 plays
+    assert r["monthly"]["win4"]["plays"] is None and r["games"]["win4"]["why_no_plays"]
+    rows = {x["game"]: x for x in r["last12"]["rows"]}                    # only complete months count
+    assert r["last12"]["from"] == r["last12"]["to"] == "2026-01"
+    assert rows["powerball"]["total"] == 350.0 and rows["powerball"]["plays"] == 150.0
+    assert abs(sum(x["share"] for x in r["last12"]["rows"]) - 1) < 1e-9
+
+
+def test_ny_actual_missing_file_is_unavailable_not_faked(tmp_path):
+    r = sales.ny_actual(tmp_path / "nope.csv")
+    assert r == {"available": False, "source": sales.NY_SALES_SOURCE}

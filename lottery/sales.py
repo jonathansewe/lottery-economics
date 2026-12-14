@@ -177,7 +177,7 @@ def _read(path: Path) -> pd.DataFrame:
     return df
 
 
-def report(sales_dir: Path = SALES_DIR) -> dict:
+def report(sales_dir: Path = SALES_DIR, ny_daily: Path | None = None) -> dict:
     """Everything the site's sales chart needs. Empty inputs -> available False."""
     jackpots = _read(sales_dir / "jackpots.csv")
     winners = _read(sales_dir / "winners.csv")
@@ -200,4 +200,121 @@ def report(sales_dir: Path = SALES_DIR) -> dict:
         "comparisons": comp.to_dict("records") if not comp.empty else [],
         "mape": mape(comp),
         "official_available": not official.empty,
+        "ny": ny_actual(ny_daily if ny_daily is not None else NY_SALES_DAILY),
     }
+
+
+# ---------------------------------------------------------------------------
+# New York's actual sales (data.ny.gov xyvi-fbb9, summed over every retailer per day).
+# Built by retail.ingest() into data/money/ny_sales_daily.csv. These are real figures, not
+# estimates, but they are New York's sales only (Powerball and Mega Millions are sold in
+# other states too).
+
+NY_SALES_DAILY = ROOT / "data" / "money" / "ny_sales_daily.csv"
+NY_SALES_SOURCE = {"dataset": "xyvi-fbb9", "title": "Lottery Daily Retailer Sales (By Game): Beginning 2024",
+                   "url": "https://data.ny.gov/d/xyvi-fbb9"}
+
+# game -> (base columns = plays, extra columns = products sold with the game, plays countable?)
+# Column meanings are the dataset's own descriptions (e.g. "Daily POWERPLAY Sales",
+# "Daily NUMBERS INSTANT WIN Sales", "Daily JUST THE JACKPOT Sales").
+NY_SALES_GAMES = {
+    "powerball": (["powerball"], ["powerplay", "doubleplay"], True),
+    "mega_millions": (["mega"], ["megaplier", "jtj", "game0_mm_iw"], True),
+    "millionaire_for_life": (["m4l"], [], True),
+    "cash4life": (["c4l"], [], True),
+    "ny_lotto": (["lotto"], [], True),
+    "take5": (["t5_day", "t5_eve"], ["take5_iw"], True),
+    "pick10": (["pick10"], [], True),
+    "quick_draw": (["quick_draw"], ["qd_extra"], False),
+    "ny_numbers": (["numbers_day", "numbers_eve"], ["numbers_iw"], False),
+    "win4": (["win4_day", "win4_eve"], ["win4_iw"], False),
+}
+WHY_NO_PLAYS = "the player chooses how much to bet on each play, so dollars can't be turned into a number of plays"
+
+
+def play_prices(game: str, days: pd.Series, draws_csv: Path | None = None) -> pd.Series:
+    """Price of one play for tickets sold on each day.
+
+    A ticket is for the *next* draw, so a sale is priced by the era of the next draw on or after
+    that day (Mega Millions' $5 tickets went on sale right after the last $2 draw, 2025-04-04).
+    Falls back to the era containing the sale date when no draw history is available."""
+    eras = sorted((e for e in rules.ERAS.values() if e.game == game), key=lambda e: e.first_draw)
+    if not eras:
+        return pd.Series([None] * len(days), index=days.index, dtype=object)
+    day = pd.to_datetime(days)
+    ref = day
+    draws_csv = draws_csv if draws_csv is not None else ROOT / "data" / f"{game}.csv"
+    if draws_csv.exists():
+        dd = pd.to_datetime(pd.read_csv(draws_csv, usecols=["draw_date"])["draw_date"]).sort_values().unique()
+        idx = dd.searchsorted(day.values, side="left")
+        nxt = pd.Series([dd[i] if i < len(dd) else pd.NaT for i in idx], index=day.index)
+        ref = nxt.fillna(day)
+
+    def price(d):
+        d = d.date()
+        for e in reversed(eras):
+            if e.first_draw <= d:
+                return e.price
+        return eras[0].price
+    return ref.map(price)
+
+
+def ny_actual(path: Path = NY_SALES_DAILY) -> dict:
+    """Monthly New York sales by game, last-12-month totals, and plays where a play has one price."""
+    if not path.exists():
+        return {"available": False, "source": NY_SALES_SOURCE}
+    d = pd.read_csv(path)
+    d["month"] = d["bus_day"].str.slice(0, 7)
+    last_day = d["bus_day"].max()
+    months = sorted(d["month"].unique())
+    partial = months[-1] if pd.Timestamp(last_day) != pd.Timestamp(last_day) + pd.offsets.MonthEnd(0) else None
+    complete = [m for m in months if m != partial]
+    out_games, monthly = {}, {}
+    for g, (base, extra, countable) in NY_SALES_GAMES.items():
+        b = d[[c for c in base if c in d]].sum(axis=1)
+        x = d[[c for c in extra if c in d]].sum(axis=1) if extra else pd.Series(0.0, index=d.index)
+        plays = (b / play_prices(g, d["bus_day"]).astype(float)) if countable else None
+        frame = pd.DataFrame({"month": d["month"], "base": b, "extra": x})
+        if plays is not None:
+            frame["plays"] = plays
+        m = frame.groupby("month").sum().reindex(months).fillna(0.0)
+        monthly[g] = {"sales": m["base"].round(0).tolist(), "extra": m["extra"].round(0).tolist(),
+                      "plays": m["plays"].round(0).tolist() if plays is not None else None}
+        out_games[g] = {"label": rules.GAME_LABELS[g], "base_columns": base, "extra_columns": extra,
+                        "plays_counted": countable, "why_no_plays": None if countable else WHY_NO_PLAYS}
+    # Last 12 complete months.
+    last12 = complete[-12:]
+    rows = []
+    for g in NY_SALES_GAMES:
+        idx = [months.index(m) for m in last12]
+        s = sum(monthly[g]["sales"][i] for i in idx)
+        x = sum(monthly[g]["extra"][i] for i in idx)
+        p = sum(monthly[g]["plays"][i] for i in idx) if monthly[g]["plays"] is not None else None
+        rows.append({"game": g, "sales": s, "extra": x, "total": s + x, "plays": p})
+    grand = sum(r["total"] for r in rows)
+    for r in rows:
+        r["share"] = r["total"] / grand if grand else None
+    rows.sort(key=lambda r: -r["total"])
+    return {"available": True, "source": NY_SALES_SOURCE, "first_day": d["bus_day"].min(), "last_day": last_day,
+            "months": months, "partial_month": partial, "games": out_games, "monthly": monthly,
+            "last12": {"from": last12[0], "to": last12[-1], "total": grand, "rows": rows},
+            "facts": ny_facts(months, complete, monthly)}
+
+
+def ny_facts(months: list[str], complete: list[str], monthly: dict) -> dict:
+    """Numbers the page's sentences quote, computed here so the text never drifts from the data."""
+    def series(g, k):
+        return {m: v for m, v in zip(months, monthly[g][k]) if m in complete}
+    pb = series("powerball", "sales")
+    pb_med = float(pd.Series(list(pb.values())).median())
+    pb_top = max(pb, key=pb.get)
+    mm_p, mm_s = series("mega_millions", "plays"), series("mega_millions", "sales")
+    before = [m for m in complete if "2024-04" <= m <= "2025-03"]     # 12 months at $2
+    after = [m for m in complete if "2025-05" <= m <= "2026-04"]      # 12 months at $5 (April 2025 mixed)
+    mm = None
+    if len(before) == 12 and len(after) == 12:
+        mm = {"before": [before[0], before[-1]], "after": [after[0], after[-1]],
+              "plays_before": sum(mm_p[m] for m in before) / 12, "plays_after": sum(mm_p[m] for m in after) / 12,
+              "sales_before": sum(mm_s[m] for m in before) / 12, "sales_after": sum(mm_s[m] for m in after) / 12}
+    return {"powerball_top_month": pb_top, "powerball_top_sales": pb[pb_top], "powerball_median_month": pb_med,
+            "mega_millions_price_change": mm}

@@ -252,9 +252,11 @@ def main(argv=None):
             print(f"ingest failed: {exc}", file=sys.stderr)
             return 1
     try:
-        build()
+        # Money first: its ingest also refreshes data/money/ny_sales_daily.csv, which build()
+        # reads for sales.json (the Ticket sales tab).
         if build_money(ingest=args.ingest) != 0:
             return 1
+        build()
         export.check_output_sizes(OUT.parent)
     except export.OutputTooLarge as exc:
         print(f"build failed: {exc}", file=sys.stderr)

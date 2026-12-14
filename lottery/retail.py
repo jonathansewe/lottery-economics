@@ -195,6 +195,25 @@ def liquor_licenses(session=None) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def statewide_daily_sales(session=None) -> pd.DataFrame:
+    """New York's whole-state sales per game per day (sum over every retailer), one row per day.
+
+    Server-side GROUP BY, so this is ~365 rows a year however many retailers report."""
+    sums = ", ".join(f"sum({c}) as {c}" for c in SALES_COLUMNS)
+    rows = soql(SALES_ID, f"SELECT bus_day, {sums}, count(*) as reports GROUP BY bus_day ORDER BY bus_day",
+                session=session)
+    df = pd.DataFrame(rows)
+    if df.empty:
+        raise RetailError("statewide sales query returned no rows")
+    df["bus_day"] = df["bus_day"].str.slice(0, 10)
+    for c in SALES_COLUMNS + ["reports"]:
+        # Socrata leaves a field out when its value is null (e.g. m4l before the game existed).
+        df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0.0) if c in df else 0.0
+    df[SALES_COLUMNS] = df[SALES_COLUMNS].round(2)
+    df["reports"] = df["reports"].astype(int)
+    return df[["bus_day", "reports"] + SALES_COLUMNS]
+
+
 def ingest(today: date | None = None) -> dict:
     OUT.mkdir(parents=True, exist_ok=True)
     start, end = sales_window(today)
@@ -204,6 +223,8 @@ def ingest(today: date | None = None) -> dict:
         aid = lottery_aid(s)
         sa = state_aid(s)
         liq = liquor_licenses(s)
+        daily = statewide_daily_sales(s)
+    daily.to_csv(OUT / "ny_sales_daily.csv", index=False)
     retailers = info.merge(sales, on="agtno", how="inner")
     money_cols = list(GAME_COLUMNS) + ["draw_sales", "instant_settled", "total_sales", "prizes_cashed"]
     retailers[money_cols] = retailers[money_cols].round(2)
@@ -218,7 +239,8 @@ def ingest(today: date | None = None) -> dict:
             "retailers_without_location": int(retailers["lon"].isna().sum()),
             "lottery_aid_years": [int(aid["year"].min()), int(aid["year"].max())],
             "state_aid_years": [int(sa["year"].min()), int(sa["year"].max())],
-            "liquor_licenses": len(liq), "downloaded": date.today().isoformat()}
+            "liquor_licenses": len(liq), "statewide_sales_days": [daily["bus_day"].min(), daily["bus_day"].max()],
+            "downloaded": date.today().isoformat()}
     pd.Series(meta).to_json(OUT / "meta.json", indent=1)
     return meta
 

@@ -2,8 +2,8 @@
 
 An educational static website plus a Python analysis pipeline that shows what US lottery games
 really pay back. It covers every major New York Lottery draw game: Powerball, Mega Millions, NY Lotto,
-Take 5, Numbers, Win 4, Pick 10, Quick Draw, Millionaire for Life and the retired Cash4Life. It uses exact combinatorial odds and real NY Open Data draw history. It never
-suggests or "predicts" numbers. The whole point is that you can't.
+Take 5, Numbers, Win 4, Pick 10, Quick Draw, Millionaire for Life and the retired Cash4Life. It uses exact combinatorial odds and real NY Open Data draw history. Its number
+generator will suggest picks, but it never "predicts" a draw or claims a pick beats the odds. The whole point is that none can.
 
 It also follows the money (v3): who buys the tickets, neighbourhood by neighbourhood; whether
 lottery money actually adds to school funding or replaces money schools would get anyway; how
@@ -173,10 +173,10 @@ lottery/
   geo.py      v3: Census TIGER tracts and school districts, point-in-polygon, GeoJSON for the site
   acs.py      v3: American Community Survey 5-year estimates (keyless table-based summary file)
   money.py    v3: who buys, school-funding audit, money flow per district, payout split
-tests/        pytest suite (159 tests)
+tests/        pytest suite (182 tests)
 data/sales/   hand-filled inputs for the sales estimator (empty templates + README)
 notebooks/analysis.ipynb
-docs/         the website (GitHub Pages root): index.html, css/, js/{ev,charts,nygames,app}.js, data/*.json, data/draws/
+docs/         the website (GitHub Pages root): index.html, css/, js/{ev,charts,nygames,picks,picker,app}.js, data/*.json, data/draws/
 scripts/      notebook generator, link checker
 ```
 
@@ -203,6 +203,7 @@ scripts/      notebook generator, link checker
 | Tax rates | IRS Rev. Proc. 2025-32 & Pub 505 (2026); tax.ny.gov; NYC Comptroller | URLs in `lottery/config.py` |
 | Participating jurisdictions | powerball.com, megamillions.com/Where-to-Play | URLs in `lottery/states.py` |
 | Daily sales per retailer, by game (2024–) | NY Open Data, *Lottery Daily Retailer Sales (By Game)* | `xyvi-fbb9`, summed per retailer over the last 12 full months |
+| Statewide daily sales, by game (2024–) | NY Open Data, same dataset | `xyvi-fbb9`, summed over every retailer per day (Ticket sales tab) |
 | Lottery Aid to Education by district (2002–) | NY Open Data | `9ypc-vjiq` |
 | State school aid by district (1996–) | NY Open Data, *New York State School Aid* ("Total Formula-Based Aids") | `9pb8-dg53` |
 | Active liquor licences | NY Open Data, *Current Liquor Authority Active Licenses* | `9s3h-dpkz` |
@@ -260,8 +261,17 @@ scripts/      notebook generator, link checker
   if any file under `docs/` is over 20 MiB. The busiest possible Quick Draw month is ~1.1 MiB.
 - **Coverage, never filled.** If a dataset starts after a game began, the site says so. Missing
   midday draws and gaps are left as they are and reported.
-- **Sales estimates** need jackpot and winner-count inputs that were not reachable when this was
-  built, so the chart shows a notice until `data/sales/*.csv` are filled in. Method (a) is off for
+- **Ticket sales tab.** The top half is New York's *actual* sales by game: NY Open Data
+  `xyvi-fbb9` summed over every retailer per day (`data/money/ny_sales_daily.csv`, refreshed by
+  the weekly Action), shown by month and for the last 12 full months. These are New York's sales
+  only. "Plays" are shown only where one play has one price (Powerball $2; Mega Millions $2, then
+  $5 priced by the draw a ticket was bought for; NY Lotto $0.50; Take 5, Pick 10 $1; Cash4Life $2;
+  Millionaire for Life $5). Numbers, Win 4 and Quick Draw are dollars only, because the player
+  picks the stake. Add-ons the dataset reports separately (Power Play, Double Play, Megaplier,
+  Just the Jackpot, Quick Draw Extra, Instant Win) count as dollars, never as plays.
+- **Sales estimates** (the tab's lower half: national tickets per draw for Powerball and Mega
+  Millions) need jackpot and winner-count inputs that were not reachable when this was
+  built, so that part shows a notice until `data/sales/*.csv` are filled in. Method (a) is off for
   Powerball and Mega Millions, because their jackpot share of sales wasn't found in an official
   source.
 - **Pari-mutuel cases** (California's prize rules, rare high-liability draws) are ignored.
@@ -415,8 +425,8 @@ this for 1,000 independent histories and records:
   For fair draws it centres on 0. The real data is placed inside this distribution.
 
 This is the gambler's fallacy, made measurable: draws are independent, so a ball's past count
-carries no information about its next appearance. That's also why the site has no
-"suggest numbers" feature. The best you can do is avoid *popular* combinations, which only
+carries no information about its next appearance. That's why the number generator (below)
+never promises better odds. The best you can do is avoid *popular* combinations, which only
 changes how many people you would split with, not your chance of winning.
 
 ### 7. Data pipeline
@@ -560,7 +570,34 @@ today's dollars (2.5% assumed inflation), with real (after-inflation) returns of
 top combined NYC rate from `config.py`, which overstates the tax on small prizes (the page
 says so).
 
-### 17. Testing strategy
+### 17. The number generator (v4)
+
+The owner dropped the original "never suggest numbers" rule on 2026-12-14 (`PLAN.md`, v4).
+What replaced it: the site may suggest picks, but never claims a pick improves the odds,
+because none can. The tab is `docs/js/picker.js`. The maths is in `docs/js/picks.js`: pure
+functions, tested from Python through Node.
+
+- **Suggestions.** Random picks come from `crypto.getRandomValues`, using a partial
+  Fisher-Yates shuffle, so every combination is equally likely. "Avoid popular patterns"
+  re-draws until none of the checker's patterns match. Hot and cold use the counts from draws
+  *before* the replay period, so the wallet never benefits from hindsight.
+- **Virtual wallet.** The ticket is checked against every real draw in the period. Prizes are
+  added back to the wallet, and it stops when it can't afford a play. The win table puts each
+  tier's count next to `plays × probability`, so luck and odds sit side by side.
+- **True vs. past-draw odds.** For a number drawn c times in n draws, the "odds from the past"
+  are 1 in n/c. The true chance is k/N for every draw. The gap is sampling noise and shrinks
+  as n grows.
+- **Hot/cold test.** This is a walk-forward test. Before each draw, take the k numbers drawn
+  most (least) often in the previous 50 draws and count how many the next draw contains.
+  Under fair draws the count is hypergeometric:
+  - mean k²/N;
+  - variance k·(k/N)·((N−k)/N)·((N−k)/(N−1)).
+  The page reports whether the real average is within two standard errors. On the real
+  Powerball draws since 2015, hot and cold picks both average about 0.36–0.38 matches per
+  draw. Chance gives 0.362 ± 0.030, so neither beats it. Ties are broken at random, so the
+  exact figures move a little from run to run.
+
+### 18. Testing strategy
 
 - **Against an external oracle:** every tier's odds vs the lottery's published odds.
 - **Against independent methods:** closed form vs series vs Monte Carlo (split model);
@@ -573,6 +610,10 @@ says so).
   tidying (prizes are never counted as sales), name matching that must not pair different
   districts, population-weighted fifths, the offset regression recovering a known slope of −1,
   and the role-play engine (annuity payments sum to the jackpot; broke in the right year).
+- **v4:** the number generator engine: uniform random picks, "uncommon" picks never matching a
+  popular pattern, hot/cold from history only, wallet totals against a hand count, the wallet
+  running out on the right date, Mega Millions' average multiplier, and the hot/cold test
+  matching chance on simulated fair draws.
 
 ---
 

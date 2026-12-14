@@ -2,7 +2,8 @@
 
 Goal: an educational static site plus a Python pipeline that shows, with exact
 math and real draw data, what US lottery games actually pay, and that "hot
-numbers" are noise. **No feature may suggest or predict numbers to play.**
+numbers" are noise. ~~No feature may suggest or predict numbers to play.~~ Replaced on 2026-12-14
+(see "v4 plan" at the end): the site may suggest numbers, but never claims a pick improves the odds.
 
 ## Constraints discovered before building (2026-10-30)
 
@@ -210,3 +211,50 @@ address) are excluded from local figures; NYC (43% of adults) is reported apart 
 fifths; the 2025 aid file renamed districts and moved NYC to county "New York".
 
 Not done / needs the owner: a static host (none is connected), and merging the branch to `main`.
+
+---
+
+# v4 plan (2026-12-14): number generator, virtual wallet, true vs. past-draw odds
+
+## Decision log
+
+- **2026-12-14 — rule change (owner's decision).** The v1 rule "no feature may suggest or
+  predict numbers to play" is removed. The site may now suggest numbers. What stays: the site
+  never *predicts* draws and never says, or implies, that any pick improves the chance of
+  winning, because none does. Every combination has the same odds. Where it helps, the page
+  shows this on the real draws instead of just stating it.
+
+## Scope
+
+A "Number generator" tab in the New York deep dive, for the five pick-numbers games with a
+current rules era: Powerball, Mega Millions, NY Lotto, Take 5, Millionaire for Life.
+(Numbers, Win 4, Pick 10 and Quick Draw play differently; they can follow later.)
+
+1. **Suggested picks.** Four methods, plus "my own numbers":
+   - random (like a Quick Pick);
+   - random, avoiding popular patterns. Same odds; fewer people split a shared prize;
+   - hot: numbers drawn most before the replay period starts;
+   - cold: numbers drawn least.
+   Hot and cold only count draws *before* the replay starts, so the replay never peeks at the
+   future.
+2. **Virtual wallet.** Play the pick in every real NY draw of the chosen period (6 months,
+   12 months, 5 years, or the whole rules era), with a starting budget or no limit. It reports:
+   - spent, won back, back per $1, and when the wallet ran out;
+   - every win by tier, next to how many wins the odds predict.
+   Pari-mutuel prizes use typical amounts, marked ≈. A jackpot hit is counted but not given
+   a dollar value, because jackpot amounts aren't in the data. Mega Millions' built-in
+   multiplier isn't in the draw data, so its average (3×) is used.
+3. **True odds vs. "odds" from past draws.** For each picked number: how often it turned up
+   before the period, written as odds, next to the true per-draw chance.
+4. **Hot/cold test on the real draws.** A walk-forward test: before each draw, take the
+   hot/cold numbers of the previous 50 draws, count matches in the next one, and compare
+   with chance (k²/n). A ±2 standard-error band is used, from the hypergeometric variance.
+
+Engine: `docs/js/picks.js`, pure functions tested from Python (`tests/test_picks_js.py`).
+Page: `docs/js/picker.js`.
+
+## Out of scope (v4)
+
+Claims that any method raises the odds; "due number" or pattern predictions; add-ons
+(Power Play); real-money anything. The wallet is virtual and educational.
+
