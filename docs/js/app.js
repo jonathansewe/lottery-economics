@@ -1,6 +1,6 @@
 /* Lottery Economics front end. Reads docs/data/*.json (precomputed by
  * `python -m lottery.build`) and renders the landing numbers, the map, the
- * state panels and the EV calculator. Nothing here suggests numbers to play. */
+ * state panels and the EV calculator. Number suggestions live in picker.js. */
 (function () {
   "use strict";
   var ATLAS_URL = "vendor/us-atlas-3.0.1-states-10m.json"; // us-atlas@3.0.1, vendored (some hosts block cross-origin fetch)
@@ -158,7 +158,7 @@
   var TABS = [
     ["games", "Games & odds"], ["ev", "Expected value"], ["freq", "Draw frequencies"],
     ["tests", "Fairness tests"], ["sim", "Hot & cold simulation"], ["history", "Draw history"],
-    ["checker", "Number checker"], ["sales", "Ticket sales"]
+    ["checker", "Number checker"], ["picks", "Number generator"], ["sales", "Ticket sales"]
   ];
   function nyPanel() {
     return '<div class="panel"><div class="panel-head"><div><p class="eyebrow">Deep dive</p><h2>New York</h2></div>' +
@@ -209,6 +209,7 @@
     games: function (el) { NYGames.gamesTab(el, D); },
     history: function (el) { NYGames.historyTab(el, D); },
     checker: function (el) { NYGames.checkerTab(el, D); },
+    picks: function (el) { Picker.tab(el, D); },
     sales: function (el) { NYGames.salesTab(el, D); },
     gamesV1: function (el) {
       var html = "";

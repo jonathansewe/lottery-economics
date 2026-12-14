@@ -1,6 +1,6 @@
 /* NY deep-dive tabs added in v2: odds for every game, EV table for every game,
  * draw history, number checker and ticket-sales chart. Called from app.js with the
- * loaded data D. Nothing here suggests numbers; the checker only describes a pick. */
+ * loaded data D. The checker only describes a pick; suggestions live in picker.js. */
 (function (root) {
   "use strict";
 
@@ -471,5 +471,6 @@
       { ariaLabel: "Estimated tickets sold per draw", yFormat: window.d3 && d3.format(".2s") });
   }
 
-  root.NYGames = { gamesTab: gamesTab, evTable: evTable, historyTab: historyTab, checkerTab: checkerTab, salesTab: salesTab };
+  root.NYGames = { gamesTab: gamesTab, evTable: evTable, historyTab: historyTab, checkerTab: checkerTab, salesTab: salesTab,
+                   util: { esc: esc, dollars: dollars, money: money, oneIn: oneIn, tbl: tbl, era: era, matchText: matchText, loadFile: loadFile, UNV: UNV } };
 })(this);

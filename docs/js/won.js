@@ -124,7 +124,7 @@
       document.getElementById("won-assume").textContent = "Assumptions: tax at the top combined rate for a New York City resident (" +
         (TAX * 100).toFixed(1) + "%; smaller prizes would be taxed less), Powerball's cash option at " + Math.round(CASH * 100) +
         "% of the advertised jackpot, " + (W.ASSUMPTIONS.inflation * 100) + "% inflation, and the after-inflation returns shown. " +
-        "Real returns vary year to year; these are long-run averages, not promises. Every combination of numbers has the same odds, so this page never suggests any.";
+        "Real returns vary year to year; these are long-run averages, not promises. Every combination of numbers has the same odds.";
     }).catch(function () {}).then(function () { renderSteps(); renderResult(); });
     var last = 0;
     window.addEventListener("resize", function () {
