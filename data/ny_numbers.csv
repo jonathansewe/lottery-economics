@@ -25954,3 +25954,7 @@ draw_date,draw_time,era_id,number,d1,d2,d3
 2026-12-10,midday,numbers_1980,333,3,3,3
 2026-12-11,evening,numbers_1980,977,9,7,7
 2026-12-11,midday,numbers_1980,007,0,0,7
+2026-12-12,evening,numbers_1980,793,7,9,3
+2026-12-12,midday,numbers_1980,646,6,4,6
+2026-12-13,evening,numbers_1980,569,5,6,9
+2026-12-13,midday,numbers_1980,264,2,6,4

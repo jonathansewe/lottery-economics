@@ -13,6 +13,10 @@
   1996,
   2025
  ],
- "liquor_licenses":19149,
- "downloaded":"2026-12-12"
+ "liquor_licenses":19153,
+ "statewide_sales_days":[
+  "2024-01-01",
+  "2026-12-13"
+ ],
+ "downloaded":"2026-12-15"
 }

@@ -89,8 +89,8 @@ Quick Draw, despite looking like the most "gambling-like" game, has the best pay
 
 <!-- findings:start -->
 - **Fairness tests:** 34 chi-square tests (every game, rule era and ball set, never pooled). Bonferroni threshold: p < 0.05/34 = 0.0015. **None** fall below it: the draws are consistent with every ball being equally likely.
-- Smallest raw p-value: 0.108 (Mega Millions 5/52 + 1/52 ($1), special). With 34 tests, the smallest p is expected to be around 1/35 ≈ 0.03 by chance alone.
-- **Powerball 5/69 + 1/26 ($2), 1444 draws:** the gap between the most and least drawn white ball is 48, at the 64th percentile of fair simulated histories. Half-to-half rank correlation of ball counts is 0.170 (fair 90% range -0.19 to 0.19): inside the range, so no sign that hot balls stay hot. The 10 most-drawn balls of the first half came up 53.6 times each in the second half, against 52.3 expected for any ball.
+- Smallest raw p-value: 0.107 (Win 4 0000-9999, digit_3). With 34 tests, the smallest p is expected to be around 1/35 ≈ 0.03 by chance alone.
+- **Powerball 5/69 + 1/26 ($2), 1445 draws:** the gap between the most and least drawn white ball is 48, at the 64th percentile of fair simulated histories. Half-to-half rank correlation of ball counts is 0.164 (fair 90% range -0.18 to 0.19): inside the range, so no sign that hot balls stay hot. The 10 most-drawn balls of the first half came up 53.6 times each in the second half, against 52.4 expected for any ball.
 - **Mega Millions 5/70 + 1/24 ($5), 176 draws:** the gap between the most and least drawn white ball is 14, at the 21st percentile of fair simulated histories. Half-to-half rank correlation of ball counts is 0.204 (fair 90% range -0.18 to 0.20): above the range. Fair draws land above it 5% of the time. With 2 games checked, at least one lands outside by luck alone 19% of the time even if every game is fair. The chi-square tests above, which correct for testing many things at once, find nothing. The 10 most-drawn balls of the first half came up 7.2 times each in the second half, against 6.3 expected for any ball.
 <!-- findings:end -->
 

@@ -2413,6 +2413,7 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0081-20-106123,0081,grocery (beer),False,LUNDES GROCERY LLC,118 MAIN ST,10707,Westchester,-73.82475,40.94937
 0081-20-106140,0081,grocery (beer),False,PATCHOGUE SUPERMARKETS LLC,95 SUNRISE HGWY,11772,Suffolk,-73.00591,40.78078
 0081-20-106170,0081,grocery (beer),False,NORTH SHORE FARMS BELLMORE LTD,2820 JERUSALEM AVE,11710,Nassau,-73.52777,40.69158
+0081-20-106239,0081,grocery (beer),False,SHREE SHREENATHJI INC,350 BROAD HOLLOW RD,11735,Suffolk,-73.42686,40.71701
 0081-20-106340,0081,grocery (beer),False,TREMONT GAS INC,3305 E TREMONT AVE,10461,Bronx,-73.83105,40.83526
 0081-20-106356,0081,grocery (beer),False,FOUR NIECES LLC,2247 UTICA AVE,11234,Kings,-73.92642,40.6169
 0081-20-106459,0081,grocery (beer),False,YARDIES CONVENIENCE STORE INC,741C ELMONT RD,11003,Nassau,-73.71936,40.69196
@@ -7973,7 +7974,6 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0081-22-225207,0081,grocery (beer),False,SPEEDWAY LLC,117 STATE HWY 7,13733,Chenango,-75.48428,42.28595
 0081-22-225355,0081,grocery (beer),False,STEWART'S SHOPS CORP,1719 NY RTE 8,13809,Chenango,-75.38345,42.42692
 0081-22-225576,0081,grocery (beer),False,SPEEDWAY LLC,411 REYNOLDS RD,12828,Washington,-73.66978,43.25026
-0081-22-225577,0081,grocery (beer),False,SPEEDWAY LLC,248 DELAWARE ST,13856,Delaware,-75.13683,42.17002
 0081-22-225580,0081,grocery (beer),False,SPEEDWAY LLC,68 NORTH ST,13021,Cayuga,-76.56598,42.93452
 0081-22-225581,0081,grocery (beer),False,SPEEDWAY LLC,236 CONKLIN AVE,13903,Broome,-75.89334,42.09525
 0081-22-225582,0081,grocery (beer),False,SPEEDWAY LLC,5644 STATE HWY 12,13815,Chenango,-75.5227,42.51483
@@ -10857,7 +10857,6 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0081-23-203617,0081,grocery (beer),False,"FAMILY DOLLAR STORES OF NEW YORK, LLC",23 PARK PLZ,12118,Saratoga,-73.68913,42.90382
 0081-23-203627,0081,grocery (beer),False,ONEIDA MINI MART INC,1329 ONEIDA ST,13501,Oneida,-75.24277,43.09513
 0081-23-203636,0081,grocery (beer),False,C TOWN FOOD MART INC,308 CHENANGO ST,13901,Broome,-75.90418,42.10747
-0081-23-203643,0081,grocery (beer),False,"MIRABITO HOLDINGS, INC.",682 N MAIN ST,13036,Oswego,-76.14666,43.28764
 0081-23-203664,0081,grocery (beer),False,MARTIN'S FOODS OF SOUTH BURLINGTON LLC,808 W CHESTNUT ST,13440,Oneida,-75.45407,43.23693
 0081-23-203675,0081,grocery (beer),False,EHYPERTYPE INC,3242 LAKE SHORE DR,12845,Warren,-73.69701,43.45177
 0081-23-203682,0081,grocery (beer),False,ALLISA 1155 FOOD CORP,1155 RTE 32,12472,Orange,-74.07536,41.8489
@@ -12792,7 +12791,7 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0081-25-105819,0081,grocery (beer),False,TARGET CORPORATION,258 8th Ave,10011,New York,-73.99822,40.74565
 0081-25-105876,0081,grocery (beer),False,51st Grocery Corp,510 51st St,11220,Kings,-74.01055,40.64433
 0081-25-105897,0081,grocery (beer),False,GUNKS HOLDINGS CORP,386 S Broadway,10591,Westchester,-73.86237,41.06335
-0081-25-105959,0081,grocery (beer),False,Motor Parkway Gas Corp,1001 Motor Pkwy,11788,Suffolk,-73.21789,40.80209
+0081-25-105959,0081,grocery (beer),False,Motor Parkway Gas Corp,1001 Motor Pkwy,11788,Suffolk,-73.21804,40.80207
 0081-25-105993,0081,grocery (beer),False,2750 Food Corp,2750 E Tremont Ave,10461,Bronx,-73.84426,40.84208
 0081-25-106047,0081,grocery (beer),False,GUNKS HOLDINGS CORP,190 Aqueduct Rd,10606,Westchester,-73.78164,41.03738
 0081-25-106055,0081,grocery (beer),False,New Kam Man Trading Inc,200 Canal St,10013,New York,-73.99828,40.71699
@@ -12937,7 +12936,7 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0081-25-111217,0081,grocery (beer),False,57 St. Corner Convenience Inc,1045 1st Ave,10022,New York,-73.96277,40.75855
 0081-25-111231,0081,grocery (beer),False,Brooklyn Famous Deli Grocery Inc,4701 Avenue N,11234,Kings,-73.9296,40.61878
 0081-25-111259,0081,grocery (beer),False,PI 34 Deli Grocery Corporation,341-C Wadsworth Ave,10040,New York,-73.93075,40.8556
-0081-25-111287,0081,grocery (beer),False,New Max Gourmet Corp.,102 01 Jamaica Ave,11418,Queens,-73.83864,40.69593
+0081-25-111287,0081,grocery (beer),False,New Max Gourmet Corp.,102 01 Jamaica Ave,11418,Queens,-73.84531,40.69516
 0081-25-111324,0081,grocery (beer),False,NEW LIGHT ENTERPRISE INC,793 Suffolk Ave,11717,Suffolk,-73.24577,40.78151
 0081-25-111338,0081,grocery (beer),False,Navya 43 Inc,43-20 34th Ave,11101,Queens,-73.9178,40.75524
 0081-25-111342,0081,grocery (beer),False,Lex Candy Corp,1993 Lexington Ave,10035,New York,-73.93908,40.80211
@@ -13427,7 +13426,6 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0081-25-205896,0081,grocery (beer),False,GUNKS HOLDINGS CORP,1215 Route 300,12550,Orange,-74.07167,41.49908
 0081-25-206010,0081,grocery (beer),False,1050 Main Street Liquor Inc.,1050 Main St,12430,Delaware,-74.52833,42.15656
 0081-25-206154,0081,grocery (beer),False,STERLING PINES MART INC.,3160 Route 22,12522,Dutchess,-73.58102,41.74077
-0081-25-206179,0081,grocery (beer),False,Aviation 532 Mart Inc.,532 Aviation Rd,12804,Warren,-73.68099,43.32992
 0081-25-206247,0081,grocery (beer),False,Oriskany Falls Food Mart Incorporated,104 Madison St,13425,Oneida,-75.46147,42.93943
 0081-25-206535,0081,grocery (beer),False,Smokes & Stuff For Less Inc,817 State Route 17M,10950,Orange,-74.19263,41.33484
 0081-25-206682,0081,grocery (beer),False,United Quick Mart Inc,1324 Saratoga Rd,12020,Saratoga,-73.86193,42.975
@@ -13985,7 +13983,7 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0081-26-143438,0081,grocery (beer),False,Heaven Mini Market Corp.,2110 Grand Concourse,10457,Bronx,-73.90174,40.8545
 0081-26-143459,0081,grocery (beer),False,KIKI'S DELI & GROCERY CORP,156 Elm St,10701,Westchester,-73.88972,40.93327
 0081-26-143482,0081,grocery (beer),False,Hanuman 01 Inc,22-29 31st St,11105,Queens,-73.91152,40.77549
-0081-26-143500,0081,grocery (beer),False,BOLLA OPERATING L.I. CORP.,236 Bay Shore Rd,11706,Suffolk,-73.27947,40.73345
+0081-26-143500,0081,grocery (beer),False,BOLLA OPERATING L.I. CORP.,236 Bay Shore Rd,11706,Suffolk,-73.27946,40.73342
 0081-26-143513,0081,grocery (beer),False,Happy 99 Cents Plus Inc.,99 Oak St,10701,Westchester,-73.89074,40.93184
 0081-26-143575,0081,grocery (beer),False,Moriches Gas Corp.,200 Montauk Hwy,11955,Suffolk,-72.82325,40.8076
 0081-26-143587,0081,grocery (beer),False,BOLLA OPERATING L.I. CORP.,525 Wicks Rd,11717,Suffolk,-73.26857,40.80386
@@ -14449,6 +14447,9 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0081-26-162366,0081,grocery (beer),False,Pulaski Deli Grocery Corp,333 Pulaski St,11206,Kings,-73.93771,40.69367
 0081-26-162375,0081,grocery (beer),False,El Bonanza Deli Inc.,1643 Islip Ave,11722,Suffolk,-73.21919,40.78531
 0081-26-162402,0081,grocery (beer),False,"Glendale Deli, Corp.",83-01 Myrtle Avenue,11385,Queens,-73.86552,40.70319
+0081-26-162426,0081,grocery (beer),False,Jay's Organic Market Corp.,170 Court St,11201,Kings,-73.99319,40.68801
+0081-26-162443,0081,grocery (beer),False,Fast Lane 3 LLC,152 E Northport Rd,11754,Suffolk,-73.26266,40.88427
+0081-26-162471,0081,grocery (beer),False,2348 Don Eligio Grocery Corp.,2348 Pitkin Ave,11207,Kings,-73.88565,40.67342
 0081-26-232791,0081,grocery (beer),False,Sams Deli & Market Incorporated,2514 Oneida St,13501,Oneida,-75.26723,43.07423
 0081-26-232858,0081,grocery (beer),False,Foodland of Utica Incorporated,912 Court St,13502,Oneida,-75.24657,43.10351
 0081-26-233052,0081,grocery (beer),False,Village Mini Market LLC,100 W Manlius St,13057,Onondaga,-76.07126,43.06401
@@ -14461,7 +14462,6 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0081-26-233607,0081,grocery (beer),False,Nidas Store Inc,575 Nott Street,12308,Schenectady,-73.92852,42.82017
 0081-26-233646,0081,grocery (beer),False,177 Union Mart Inc.,177 Union Tpke Ste 20,12534,Columbia,-73.76085,42.25145
 0081-26-234000,0081,grocery (beer),False,SONBYRNE SALES INC,9581 River Rd,13403,Oneida,-75.25284,43.13207
-0081-26-234127,0081,grocery (beer),False,Muskaan 234 Inc.,234 Quaker Rd,12804,Warren,-73.65231,43.3322
 0081-26-234180,0081,grocery (beer),False,United Super Mart Inc,431 State Route 13,13052,Madison,-75.88416,42.76387
 0081-26-234311,0081,grocery (beer),False,"MIRABITO HOLDINGS, INC.",1433 State Rte 9,12845,Warren,-73.70037,43.36533
 0081-26-234333,0081,grocery (beer),False,JGS Truxton Inc.,3674 NY-13,13158,Cortland,,
@@ -14623,6 +14623,7 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0081-26-262168,0081,grocery (beer),False,Fort Ann Market Inc,11300 State Route 149,12827,Washington,-73.4979,43.41363
 0081-26-262207,0081,grocery (beer),False,Fair Street Convenience LLC,2 Fair St,10512,Putnam,-73.67853,41.42685
 0081-26-262230,0081,grocery (beer),False,Josue Guerrero  Arenas,11 Goshen Ave Unit 1B,10992,Orange,-74.16689,41.42798
+0081-26-262446,0081,grocery (beer),False,"Coloney Centre, Inc",746 State Highway 30,12134,Fulton,-74.1891,43.21511
 0081-26-333115,0081,grocery (beer),False,GTB Fuel 13 Corporation,1211 Colvin Blvd,14223,Erie,-78.85802,42.97424
 0081-26-334107,0081,grocery (beer),False,104 Xpress LLC,574 W Ridge Rd,14615,Monroe,-77.64246,43.20189
 0081-26-334118,0081,grocery (beer),False,Multani Glows 4 Corporation,3725 S Park Ave,14219,Erie,-78.82437,42.79741
@@ -14746,6 +14747,8 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0081-26-361937,0081,grocery (beer),False,Culver Gas Inc,1416 Culver Rd,14609,Monroe,-77.56,43.17134
 0081-26-361981,0081,grocery (beer),False,Hive Grocery Store Inc.,795 Dewey Ave,14613,Monroe,-77.63948,43.17999
 0081-26-362313,0081,grocery (beer),False,Three Star Mini Mart Inc,658 Hudson Ave,14621,Monroe,-77.59888,43.17644
+0081-26-362459,0081,grocery (beer),False,Lakeview Stop Inc,72 Pennsylvania St,14201,Erie,-78.89231,42.89656
+0081-26-362463,0081,grocery (beer),False,Rayyan Convenience Inc.,281 Genesee St # 297,14611,Monroe,-77.63605,43.1445
 0082-20-100274,0082,drug store (beer),False,"TRUMP PHARMACY INC, THE",85-26 37TH AVE,11370,Queens,-73.88119,40.75008
 0082-20-100479,0082,drug store (beer),False,LA GRAN FARMACIA INC,91-08 91-10 37TH AVE,11372,Queens,-73.87554,40.75067
 0082-20-100504,0082,drug store (beer),False,CVS BELLMORE AVENUE LLC,2145 BELLMORE AVE,11710,Nassau,-73.52497,40.671
@@ -15719,6 +15722,7 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0082-26-161302,0082,drug store (beer),False,CVS ALBANY LLC,1402 Sheepshead Bay Road,11235,Kings,-73.95486,40.58756
 0082-26-162181,0082,drug store (beer),False,CVS ALBANY LLC,1797 Dutch Broadway,11003,Nassau,-73.70926,40.68979
 0082-26-162258,0082,drug store (beer),False,CVS ALBANY LLC,325 Route 100,10589,Westchester,-73.68614,41.32635
+0082-26-162478,0082,drug store (beer),False,"Walgreen Eastern Co., Inc.",50 E Montauk Hwy,11946,Suffolk,-72.52158,40.8786
 0082-26-245872,0082,drug store (beer),False,Stony Point Pharmacy LLC,44 S Liberty Dr,10980,Rockland,-73.9854,41.22553
 0082-26-261089,0082,drug store (beer),False,CVS ALBANY LLC,330 Route 304,10954,Rockland,-73.99538,41.10983
 0082-26-341366,0082,drug store (beer),False,"Akron Community Pharmacy, Inc.",12983 Main Rd,14001,Erie,-78.50252,42.99714
@@ -15885,7 +15889,6 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0100-20-303512,0100,liquor store,True,PAULA M PARADISE AND LAUREN M KOSTEK,435 RHODE ISLAND ST,14213,Erie,-78.88558,42.91167
 0100-20-303519,0100,liquor store,True,TRUMANSBURG WINE & SPIRITS LLC,2081 STATE RTE 96,14886,Tompkins,-76.64076,42.53399
 0100-20-303577,0100,liquor store,True,GAR SPIRITS OF WNY INC,681 FILLMORE AVE,14212,Erie,-78.83927,42.89192
-0100-20-303580,0100,liquor store,True,RAY RAYS WINE & LIQUOR LLC,836 N GOODMAN ST,14609,Monroe,-77.57903,43.16965
 0100-20-303584,0100,liquor store,True,A TINDA INC,3035 NIAGARA FALLS BLVD,14228,Erie,-78.82154,43.03751
 0100-20-303656,0100,liquor store,True,FAIRPORT LIQUOR INC,143 N MAIN ST,14450,Monroe,-77.44235,43.10589
 0100-20-303732,0100,liquor store,True,GRAPES AND GRAINS WINE AND SPIRITS LLC,1100 CLEMENS CENTER PKWY,14901,Chemung,-76.80929,42.10575
@@ -19051,6 +19054,7 @@ license,class,kind,liquor_store,name,address,zip,county,lon,lat
 0100-26-161557,0100,liquor store,True,CITY SLIQUORS III INC.,13914 Jamaica Ave,11435,Queens,-73.81249,40.70243
 0100-26-161756,0100,liquor store,True,ELMHURST LIQUORS INC.,96-08 31st Ave,11369,Queens,-73.87253,40.76066
 0100-26-161824,0100,liquor store,True,JUNCTION DISCOUNT WINE & LIQUOR INC.,35-47 Junction Blvd,11368,Queens,-73.87107,40.75203
+0100-26-162449,0100,liquor store,True,126 Elm Liquor Corp,126 Elm St,10701,Westchester,-73.89117,40.93372
 0100-26-233221,0100,liquor store,True,Hooch House Liquors LLC,5849 E Circle Dr,13039,Onondaga,-76.1189,43.14765
 0100-26-234264,0100,liquor store,True,Prince Liquor Store Inc.,218 Tecumseh Rd,13224,Onondaga,-76.10995,43.02713
 0100-26-234488,0100,liquor store,True,LAGRANGE HERITAGE WINE & SPIRITS INC,895 ROUTE 376,12590,Dutchess,-73.82862,41.60639
