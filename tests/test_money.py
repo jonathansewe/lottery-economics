@@ -164,3 +164,40 @@ def test_statewide_daily_sales_shapes_rows(monkeypatch):
     assert df.loc[0, "powerball"] == 120.5 and df.loc[0, "mega"] == 0.0 and df.loc[1, "mega"] == 7.0
     assert df["reports"].tolist() == [11000, 10999]
     assert set(retail.SALES_COLUMNS) <= set(df.columns)
+
+
+def test_school_year_audit_reconciles_saved_source_tables():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    snapshot = json.loads((root / "docs/data/money/summary.json").read_text())
+    src = root / "data/money"
+    lottery_aid = pd.read_csv(src / "lottery_aid.csv")
+    formula_aid = pd.read_csv(src / "state_aid.csv")
+    rebuilt = money.audit_series(lottery_aid, formula_aid)
+    assert len(rebuilt["series"]) == len(snapshot["audit"]["series"])
+    for actual, shown in zip(rebuilt["series"], snapshot["audit"]["series"]):
+        assert actual == pytest.approx(shown)
+    for row in rebuilt["series"]:
+        assert row["other_aid"] + row["lottery_aid"] == pytest.approx(row["formula_aid"])
+    assert rebuilt["last"]["year"] == 2025
+    assert rebuilt["last"]["lottery_aid"] == pytest.approx(3_722_098_993.94)
+    assert rebuilt["last"]["formula_aid"] == pytest.approx(37_112_869_699)
+    assert snapshot["aid_share"]["matched_aid_share"] <= 1
+
+
+def test_fiscal_ledger_does_not_merge_receipts_and_spending_or_infer_buyer_location():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    page = (root / "docs/index.html").read_text()
+    js = (root / "docs/js/money.js").read_text()
+    assert "$2.523 billion from traditional lottery and $1.080 billion" in page
+    assert "$2.807 billion in Lottery Aid and $1.096 billion in VLT Lottery Aid" in page
+    assert "$35.290 billion in State Operating Funds school aid" in page
+    assert "fy26fp-en.pdf#page=106" in page and "fy26fp-en.pdf#page=172" in page
+    assert "not a measure of missing money" in page
+    assert "This is not the share of income residents spent on tickets" in page
+    assert "does not establish a causal effect" in js
+    assert "retailer sales" in js.lower() and "up to, but not including" in js

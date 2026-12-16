@@ -12,3 +12,4 @@
 - LE-010 (2026-12-16): Keep reported NY business-period dollars separate from national modeled entries per draw. No model error without a matching complete benchmark, and no checkout or real-wager features.
 - LE-011 (2026-12-16): Treat the wallet as a bounded replay, not a checkout or game account. Free plays are separate from modeled cash; stop at unknown jackpots and never invent a payout to fund more draws.
 - LE-012 (2026-12-16): Lead the winnings view with published cash and advertised annuity values for the same NY ticket. Keep jurisdiction, withholding and final tax separate. Label and tuck away the fictional flat-rate spending model.
+- LE-013 (2026-12-16): Keep traditional lottery and VLT receipts, appropriation-based fiscal-year spending, school-year allocations, and local modeled revenue in separate frames. Use retailer location rather than buyer residence and do not infer budget substitution or school allocations from city tract geography.
