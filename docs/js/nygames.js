@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------- draw history
   var cache = {};
   function loadFile(f) {
-    if (!cache[f]) cache[f] = fetch("data/draws/" + f).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); });
+    if (!cache[f]) cache[f] = fetch("data/draws/" + f).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); }).catch(function (err) { delete cache[f]; throw err; });
     return cache[f];
   }
 
@@ -345,19 +345,129 @@
     return w;
   }
 
+  function validDay(day) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+    var parsed = new Date(day + "T00:00:00Z");
+    return Number.isFinite(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === day;
+  }
+
+  function eraOn(G, day) {
+    if (!validDay(day)) return null;
+    var candidates = G.eras.filter(function (e) {
+      return !!e.first_draw && e.first_draw <= day && (!e.last_draw || day <= e.last_draw);
+    });
+    return candidates.length === 1 ? candidates[0] : null;
+  }
+
+  function daySource(idx, g, day) {
+    if (!idx || !idx.available || !validDay(day)) return null;
+    if (g === "quick_draw" && idx.first_draw) {
+      var older = quickDrawQuery(day, idx.first_draw.slice(0, 7) + "-01");
+      if (older) return { url: older };
+    }
+    if (day < idx.first_draw || day > idx.last_draw) return null;
+    var period = day.slice(0, g === "quick_draw" ? 7 : 4);
+    var file = idx.files.find(function (f) { return f.period === period; });
+    return file ? { file: file.file } : null;
+  }
+
+  function dayPick(e, g, main, special, play) {
+    var trimmed = main.trim();
+    if (e.kind === "digits") {
+      if (!new RegExp("^\\d{" + e.white_drawn + "}$").test(trimmed)) throw new Error("Enter exactly " + e.white_drawn + " digits (0–9). Keep leading zeros.");
+      if (play === "box" && new Set(trimmed).size < 2) throw new Error("A box play needs at least two different digits.");
+      return { digits: trimmed, box: play === "box" };
+    }
+    var nums = /^\d+(?:[\s,]+\d+)*$/.test(trimmed) ? parseNums(trimmed) : [];
+    var range = e.kind === "keno" && g !== "pick10" ? [1, 10] : g === "pick10" ? [10, 10] : [e.white_drawn, e.white_drawn];
+    if (nums.length < range[0] || nums.length > range[1] || new Set(nums).size !== nums.length ||
+        nums.some(function (n) { return !Number.isSafeInteger(n) || n < 1 || n > e.white_pool; })) {
+      throw new Error("Enter " + (range[0] === range[1] ? range[0] : range.join(" to ")) + " distinct numbers from 1–" + e.white_pool + ", separated by commas or spaces.");
+    }
+    var sp = null;
+    if (e.special_pool && !e.bonus) {
+      sp = Number(special.trim());
+      if (!/^\d+$/.test(special.trim()) || sp < 1 || sp > e.special_pool) throw new Error((SPECIAL_NAME[g] || "Special ball") + " must be a whole number from 1–" + e.special_pool + ".");
+    }
+    return { nums: nums, special: sp };
+  }
+
+  function dayMatch(r, day, e, pick) {
+    if (!Array.isArray(r) || r[0] !== day) return null;
+    var draw = r[2];
+    if (e.kind === "digits") {
+      if (typeof draw !== "string" || !new RegExp("^\\d{" + e.white_drawn + "}$").test(draw)) return null;
+      var exact = pick.box ? draw.split("").sort().join("") === pick.digits.split("").sort().join("") : draw === pick.digits;
+      return { all: exact, label: exact ? (pick.box ? "Box match" : "Straight match") : "No " + (pick.box ? "box" : "straight") + " match" };
+    }
+    if (!Array.isArray(draw) || draw.length !== e.white_drawn || new Set(draw).size !== draw.length ||
+        draw.some(function (n) { return !Number.isInteger(n) || n < 1 || n > e.white_pool; })) return null;
+    if (pick.special !== null && (!Number.isInteger(r[3]) || r[3] < 1 || r[3] > e.special_pool)) return null;
+    var count = pick.nums.filter(function (n) { return draw.indexOf(n) >= 0; }).length;
+    var specialHit = pick.special !== null && r[3] === pick.special;
+    var label = count + " of " + pick.nums.length + " selected numbers";
+    if (pick.special !== null) label += specialHit ? " + special ball" : " (no special ball)";
+    if (e.bonus && Number.isInteger(r[3]) && pick.nums.indexOf(r[3]) >= 0) label += " + bonus";
+    return { all: count === pick.nums.length && (pick.special === null || specialHit), label: label };
+  }
+
+  function historicalCheck(out, D, g, day, main, special, play) {
+    var G = D.games[g], e = eraOn(G, day), idx = D.draws && D.draws.games[g];
+    if (!e) { out.textContent = "No modeled rule set applies on that date. Check the date and game. No result was inferred."; return; }
+    var source = daySource(idx, g, day);
+    if (!source) { out.textContent = "No archive file covers this date. That does not prove that there was no draw."; return; }
+    var pick;
+    try { pick = dayPick(e, g, main, special, play); }
+    catch (err) { out.textContent = err.message; return; }
+    var results = document.createElement("div");
+    out.replaceChildren(results);
+    var note = "<h3>Archive comparison: " + esc(day) + "</h3><p>" + esc(e.label) +
+      '. Uses the archive rule set for this date. Matches do not verify tickets, establish claim eligibility or quote payouts. Verify results with the official lottery.</p>';
+    results.innerHTML = note + "<p>Loading the selected date…</p>";
+    var request = source.url ? fetch(source.url, { credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) {
+      if (!r.ok) throw new Error("Source unavailable.");
+      return r.json();
+    }).then(function (records) { return quickDrawRows(records, day); }) : loadFile(source.file).then(function (part) {
+      if (!Array.isArray(part.rows)) throw new Error("Invalid archive file.");
+      return part.rows.filter(function (r) { return Array.isArray(r) && r[0] === day; });
+    });
+    request.then(function (rows) {
+      var unmatchedData = 0, all = 0, trs = [];
+      rows.forEach(function (r) {
+        var m = dayMatch(r, day, e, pick);
+        if (!m) { unmatchedData++; return; }
+        if (m.all) all++;
+        var type = [r[1], r[5] == null ? null : "#" + r[5]].filter(Boolean).join(" · ") || "Draw";
+        var display = Array.isArray(r[2]) ? r[2].join(", ") : r[2];
+        if (Number.isInteger(r[3])) display += " + " + r[3];
+        trs.push([esc(type), esc(display), esc(m.label)]);
+      });
+      var sourceLink = idx.dataset_id ? "https://data.ny.gov/d/" + idx.dataset_id : null;
+      results.innerHTML = note +
+        (sourceLink ? '<p class="fineprint"><a href="' + esc(sourceLink) + '">Source: NY Open Data</a>.</p>' : "") +
+        (trs.length ? "<p>Full matches: <strong>" + all + "</strong> of " + trs.length + " comparable records. Partial matches appear below.</p>" +
+          (trs.length > 5 ? "<details><summary>Show this date's draw comparisons</summary>" : "") +
+          tbl(["Draw", "Archived result", "Match"], trs) + (trs.length > 5 ? "</details>" : "") :
+          "<p>No comparable records were returned for this date. That does not prove that there was no draw.</p>") +
+        (unmatchedData ? '<p class="notice">' + unmatchedData + " record(s) could not be compared under this rule set.</p>" : "");
+    }).catch(function () {
+      results.innerHTML = note + '<p class="notice">The archive could not be loaded. Try again later; no result was inferred.</p>';
+    });
+  }
+
   function checkerTab(el, D) {
     var gs = games(D);
-    el.innerHTML = '<p class="muted">Enter a pick for any game. The checker validates it against the game\'s rules, gives its exact odds, and counts how often it came up in past draws. ' +
+    el.innerHTML = '<p class="muted">Choose a draw date to compare with archived results. Older Quick Draw lookups send only the selected date to NY Open Data. Leave the date blank for odds and history summaries.</p><p class="muted">Enter a pick for any game. The checker validates it against the game\'s rules, gives its exact odds, and counts how often it came up in past draws. ' +
       "It also flags patterns many other people play. It does <strong>not</strong> rate picks as better or worse: every valid combination has exactly the same odds.</p>" +
-      '<form class="calc" id="ck-form" onsubmit="return false"><label>Game<select id="ck-game">' + gs.map(function (g) {
+      '<form class="calc" id="ck-form"><label>Game<select id="ck-game">' + gs.map(function (g) {
         return '<option value="' + g + '">' + esc(D.games[g].label) + "</option>";
-      }).join("") + '</select></label><label id="ck-main-l">Your numbers<input id="ck-main" autocomplete="off"></label>' +
+      }).join("") + '</select></label><label>Draw date (optional)<input id="ck-date" type="date"></label><label id="ck-main-l">Your numbers<input id="ck-main" autocomplete="off"></label>' +
       '<label id="ck-sp-l">Special ball<input id="ck-sp" inputmode="numeric" autocomplete="off"></label>' +
       '<label id="ck-play-l">Play type<select id="ck-play"><option value="straight">Straight (exact order)</option><option value="box">Box (any order)</option></select></label>' +
       '<div><button type="submit" class="close" id="ck-go">Check</button></div></form><div id="ck-out" aria-live="polite"></div>';
     var q = function (c) { return el.querySelector(c); };
     function setup() {
-      var g = q("#ck-game").value, e = era(D, g);
+      var g = q("#ck-game").value, day = q("#ck-date").value, e = (day && eraOn(D.games[g], day)) || era(D, g);
       q("#ck-sp-l").hidden = !(e.kind === "lotto" && e.special_pool && !e.bonus);
       q("#ck-play-l").hidden = e.kind !== "digits";
       var hint = e.kind === "digits" ? e.white_drawn + " digits, e.g. " + "0123456789".slice(0, e.white_drawn)
@@ -369,7 +479,16 @@
       q("#ck-out").innerHTML = "";
     }
     q("#ck-game").addEventListener("change", setup);
-    q("#ck-go").addEventListener("click", function () { check(q("#ck-out"), D, q("#ck-game").value, q("#ck-main").value, q("#ck-sp").value, q("#ck-play").value); });
+    q("#ck-date").addEventListener("change", setup);
+    q("#ck-form").addEventListener("input", function () { q("#ck-out").replaceChildren(); });
+    q("#ck-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var args = [q("#ck-out"), D, q("#ck-game").value];
+      var input = [q("#ck-main").value, q("#ck-sp").value, q("#ck-play").value];
+      var day = q("#ck-date").value;
+      if (day) historicalCheck.apply(null, args.concat(day, input));
+      else check.apply(null, args.concat(input));
+    });
     setup();
   }
 
@@ -442,11 +561,12 @@
     var per = F ? "<p>Times each of your numbers was drawn in the current rules era (" + F.n_draws.toLocaleString("en-US") + " draws, expected " + F.expected.toFixed(1) + " each): " +
       nums.map(function (n) { return n + ": " + F.counts[n - 1]; }).join(", ") + ". These counts say nothing about the next draw.</p>" : "";
     var id = "ck-hist-" + Date.now();
-    Promise.all(idx.files.map(function (f) { return loadFile(f.file); })).then(function (parts) {
-      var hits = 0, total = 0, last = null, set = {};
-      nums.forEach(function (n) { set[n] = 1; });
+    var files = g === "quick_draw" ? idx.files.slice(-1) : idx.files;
+    Promise.all(files.map(function (f) { return loadFile(f.file); })).then(function (parts) {
+      var hits = 0, total = 0, last = null;
       parts.forEach(function (p) {
         p.rows.forEach(function (r) {
+          if (r[0] < e.first_draw || (e.last_draw && r[0] > e.last_draw)) return;
           total++;
           var all = nums.every(function (n) { return r[2].indexOf(n) >= 0; });
           var exact = e.kind === "keno" ? all : all && r[2].length === nums.length && (sp == null || r[3] === sp);
@@ -456,7 +576,10 @@
       var el = document.getElementById(id);
       if (el) el.innerHTML = (e.kind === "keno" ? "All your numbers were among the 20 drawn in " : "This exact combination was drawn in ") +
         "<strong>" + hits + "</strong> of " + total.toLocaleString("en-US") + " draws on file" + (last ? " (most recently " + last + ")" : "") + "." +
-        (idx.recent_only ? " Quick Draw: recent years only." : "");
+        (g === "quick_draw" ? " Quick Draw: newest bundled month only. Choose a date to check another draw." : " (Current or final rule era.)");
+    }).catch(function () {
+      var el = document.getElementById(id);
+      if (el) el.textContent = "Draw history could not be loaded. Try again later.";
     });
     return "<h3>History</h3>" + per + '<p id="' + id + '">Searching past draws…</p>';
   }
@@ -470,6 +593,9 @@
       parts.forEach(function (p) { p.rows.forEach(function (r) { total++; if (r[2] === str) straight++; if (r[2].split("").sort().join("") === key) box++; }); });
       var el = document.getElementById(id);
       if (el) el.innerHTML = str + " came up exactly <strong>" + straight + "</strong> times, and in any order <strong>" + box + "</strong> times, in " + total.toLocaleString("en-US") + " draws.";
+    }).catch(function () {
+      var el = document.getElementById(id);
+      if (el) el.textContent = "Draw history could not be loaded. Try again later.";
     });
     return "<h3>History</h3><p id=\"" + id + "\">Searching past draws…</p>";
   }
@@ -562,5 +688,5 @@
   }
 
   root.NYGames = { gamesTab: gamesTab, evTable: evTable, historyTab: historyTab, checkerTab: checkerTab, salesTab: salesTab,
-                   util: { quickDrawQuery: quickDrawQuery, quickDrawRows: quickDrawRows, esc: esc, dollars: dollars, money: money, oneIn: oneIn, tbl: tbl, era: era, matchText: matchText, loadFile: loadFile, UNV: UNV } };
+                   util: { eraOn: eraOn, daySource: daySource, dayPick: dayPick, dayMatch: dayMatch, quickDrawQuery: quickDrawQuery, quickDrawRows: quickDrawRows, esc: esc, dollars: dollars, money: money, oneIn: oneIn, tbl: tbl, era: era, matchText: matchText, loadFile: loadFile, UNV: UNV } };
 })(this);
