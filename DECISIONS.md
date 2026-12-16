@@ -11,3 +11,4 @@
 - LE-009 (2026-12-16): Generate sample picks for all current draw games. Keep ordered digit suggestions in straight format and match-all-spot odds separate from any-prize odds. Do not offer cash play or invent replay payouts for generator-only games.
 - LE-010 (2026-12-16): Keep reported NY business-period dollars separate from national modeled entries per draw. No model error without a matching complete benchmark, and no checkout or real-wager features.
 - LE-011 (2026-12-16): Treat the wallet as a bounded replay, not a checkout or game account. Free plays are separate from modeled cash; stop at unknown jackpots and never invent a payout to fund more draws.
+- LE-012 (2026-12-16): Lead the winnings view with published cash and advertised annuity values for the same NY ticket. Keep jurisdiction, withholding and final tax separate. Label and tuck away the fictional flat-rate spending model.
