@@ -40,7 +40,7 @@ def test_per_year_files_index_and_coverage(tmp_path):
     rows = json.loads((out / "take5/2020.json").read_text())["rows"]
     assert len(rows) == 5 and len(rows[0][2]) == 5
     pb = idx["powerball"]
-    assert "Earlier draws are not in this dataset" in pb["coverage"] and "unverified" in pb["coverage"]
+    assert "Earlier draws are not bundled here" in pb["coverage"] and "unverified" in pb["coverage"]
     assert not idx["pick10"]["available"] and "not been ingested" in idx["pick10"]["coverage"]
     assert set(json.loads((out / "index.json").read_text())["games"]) == set(rules.GAMES)
 
@@ -59,6 +59,8 @@ def test_quick_draw_recent_months_and_full_summary(tmp_path):
         ingest.write_tidy("quick_draw", pd.DataFrame(rows), data)
     idx = export.export_draws(data, out, qd_recent_years=2)["quick_draw"]
     assert idx["recent_years"] == [2025, 2026]
+    assert idx["first_draw"] == "2025-01-03"
+    assert idx["first_ingested_draw"] == "2013-01-03"
     assert {f["period"][:4] for f in idx["files"]} == {"2025", "2026"}
     assert len(idx["files"]) == 12  # one per month present
     summ = json.loads((out / idx["summary_file"]).read_text())["years"]
