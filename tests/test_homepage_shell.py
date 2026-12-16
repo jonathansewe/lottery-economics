@@ -28,3 +28,16 @@ def test_home_has_one_main_heading_and_unique_working_anchors():
     assert page.targets <= page.ids.keys()
     assert {"odds", "games", "money", "won", "calculator"} <= page.targets
     assert {"hero", "split-bar", "split-note", "panel", "map", "nyc-map", "calc-out", "won-result"} <= page.ids.keys()
+
+
+def test_tax_scenarios_disclose_assumptions_and_link_primary_guidance():
+    root = Path(__file__).resolve().parents[1]
+    html = (root / "docs/index.html").read_text()
+    script = (root / "docs/js/app.js").read_text()
+    assert "Illustrative top rates (default)" in html
+    assert "Estimated withholding at claim" in html
+    assert "gross prize for fixed payouts" in html
+    assert "https://www.irs.gov/instructions/iw2g" in html
+    assert "https://www.tax.ny.gov/pdf/publications/income/pub140w.pdf" in html
+    assert "Modeled loss:" in script and "Modeled gain:" in script
+    assert "Tax owed on every prize" not in html

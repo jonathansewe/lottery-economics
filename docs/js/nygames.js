@@ -112,7 +112,7 @@
       });
     });
     return "<h3>Every NY game, per $1</h3>" +
-      tbl(["Game", "Play", "Before tax", "After tax owed", "After withholding only"], rows, [false, false, true, true, true]) +
+      tbl(["Game", "Play", "Before tax", "At illustrative top rates", "After estimated withholding"], rows, [false, false, true, true, true]) +
       '<p class="fineprint">Pari-mutuel games (NY Lotto, Take 5) return their prize-pool share of sales on average, because rollovers only move money between draws. ' +
       "\"For life\" prizes are valued at the lump-sum cash option. Prizes marked" + UNV + " use amounts we could not confirm.</p>";
   }

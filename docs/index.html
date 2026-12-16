@@ -114,7 +114,7 @@
 
     <section class="wrap" aria-labelledby="calc-title" id="calculator">
       <h2 id="calc-title">EV calculator</h2>
-      <p class="muted">Type in an advertised jackpot to see what each $1 is expected to return. Assumes a New York City resident who takes the cash option.</p>
+      <p class="muted">Type in an advertised jackpot to see what each $1 is expected to return. The default is an illustrative NYC resident taking the cash option. The prefilled cash ratio and number of other tickets are assumptions, not live figures.</p>
       <form class="calc" id="calc-form" onsubmit="return false">
         <label>Game
           <select id="calc-game">
@@ -132,9 +132,9 @@
           <input id="calc-tickets" type="number" min="0" step="1000000" inputmode="numeric" value="100000000">
         </label>
         <fieldset>
-          <legend>Tax view</legend>
-          <label class="check"><input type="radio" name="tax-mode" value="owed" checked> Tax owed on every prize (default)</label>
-          <label class="check"><input type="radio" name="tax-mode" value="withholding"> Withholding only (prizes over $5,000; not your final bill)</label>
+          <legend>Tax scenario</legend>
+          <label class="check"><input type="radio" name="tax-mode" value="owed" checked> Illustrative top rates (default)</label>
+          <label class="check"><input type="radio" name="tax-mode" value="withholding"> Estimated withholding at claim</label>
         </fieldset>
         <fieldset>
           <legend>Which taxes apply</legend>
@@ -144,11 +144,16 @@
         </fieldset>
       </form>
       <div id="calc-out" class="calc-out" aria-live="polite"></div>
+      <details class="fineprint">
+        <summary>How the tax estimates work</summary>
+        <p>The top-rate scenario applies a single rate to each entire prize, including small prizes. It does not model tax brackets, deductions or your actual tax bill.</p>
+        <p>Withholding is an advance payment, not the final tax. The <a href="https://www.irs.gov/instructions/iw2g">IRS</a> generally uses winnings minus the wager for the federal lottery withholding threshold. <a href="https://www.tax.ny.gov/pdf/publications/income/pub140w.pdf">New York's lottery guidance</a> also ties withholding to proceeds and local residency. This model simplifies the threshold to the gross prize for fixed payouts, treats the jackpot as above the threshold, and does not estimate backup withholding or special cases.</p>
+      </details>
     </section>
 
     <section class="wrap won" aria-labelledby="won-title" id="won">
       <h2 id="won-title">You won. Now what?</h2>
-      <p class="muted">A role-play with real prize levels and real taxes. Make eight choices and watch what happens to the money over 30 years. Change any answer at any time.</p>
+      <p class="muted">A role-play with example prizes and simplified tax assumptions. Make eight choices and watch what happens to the money over 30 years. Change any answer at any time.</p>
       <div class="won-layout">
         <div id="won-steps" class="won-steps"></div>
         <div class="won-out"><div id="won-result" aria-live="polite"></div><p class="fineprint" id="won-assume"></p></div>

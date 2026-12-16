@@ -44,9 +44,9 @@
   function renderHero() {
     var ev = D.ev, h = ev.headline;
     var cards = [
-      { g: "powerball", v: h.powerball, sub: "at the " + bigMoney(ev.games.powerball.starting_jackpot) + " starting jackpot, cash option, after taxes" },
-      { g: "mega_millions", v: h.mega_millions, sub: "at the " + bigMoney(ev.games.mega_millions.starting_jackpot) + " starting jackpot, cash option, after taxes" },
-      { g: "ny_numbers", v: h.ny_numbers, sub: "straight play: fixed $500 prize on a 1-in-1,000 chance, after taxes" }
+      { g: "powerball", v: h.powerball, sub: "at the " + bigMoney(ev.games.powerball.starting_jackpot) + " starting jackpot, cash option, illustrative top rates" },
+      { g: "mega_millions", v: h.mega_millions, sub: "at the " + bigMoney(ev.games.mega_millions.starting_jackpot) + " starting jackpot, cash option, illustrative top rates" },
+      { g: "ny_numbers", v: h.ny_numbers, sub: "straight play: fixed $500 prize on a 1-in-1,000 chance, illustrative top rates" }
     ];
     document.getElementById("hero").innerHTML = cards.map(function (c) {
       return '<div class="hero-card"><p class="game">' + GAME[c.g] + '</p>' +
@@ -265,28 +265,26 @@
           charts.push([id, s, g]);
         });
         html += '<p class="muted">Break-even advertised jackpot (no splitting): <strong>' + bigMoney(G.break_even.cash_pre_tax) +
-          "</strong> before tax, <strong>" + bigMoney(G.break_even.cash_after_tax) + "</strong> after tax. Bigger jackpots sell more tickets, so splitting pushes the real break-even even higher. It may never be reached.</p>" +
+          "</strong> before tax, <strong>" + bigMoney(G.break_even.cash_after_tax) + "</strong> at illustrative top rates. Bigger jackpots sell more tickets, so splitting pushes the real break-even even higher. It may never be reached.</p>" +
           '<div class="table-scroll"><table><caption>' + GAME[g] + ": chance of sharing the jackpot (Poisson model)</caption><thead><tr><th>Other tickets sold</th><th class=\"num\">P(someone else also wins)</th><th class=\"num\">Expected share you keep</th></tr></thead><tbody>" +
           G.split_grid.map(function (r) {
             return "<tr><td>" + (r.tickets / 1e6) + ' million</td><td class="num">' + pct(r.p_shared) + '</td><td class="num">' + pct(r.expected_share) + "</td></tr>";
           }).join("") + "</tbody></table></div>";
       });
       html += "<h3>NY Numbers</h3><p class=\"muted\">Prizes are fixed, so the return never changes: </p><ul class=\"plain\">" +
-        E.numbers.map(function (n) { return "<li>" + esc(n.label) + ": <strong>" + money(n.ev_per_dollar) + "</strong> back per $1 before tax, " + money(n.after_tax_per_dollar) + " after tax owed</li>"; }).join("") + "</ul>" +
+        E.numbers.map(function (n) { return "<li>" + esc(n.label) + ": <strong>" + money(n.ev_per_dollar) + "</strong> back per $1 before tax, " + money(n.after_tax_per_dollar) + " at illustrative top rates</li>"; }).join("") + "</ul>" +
         "<h3>Tax assumptions</h3><div class=\"table-scroll\"><table><thead><tr><th>Tax</th><th class=\"num\">Rate</th><th>How it was checked</th></tr></thead><tbody>" +
         [["Federal (top bracket)", "federal", 1], ["New York State (top bracket)", "ny_state", 2], ["New York City (top bracket)", "nyc", 3]].map(function (t) {
           return "<tr><td>" + t[0] + '</td><td class="num">' + pct(E.tax[t[1]].rate, t[2]) + '</td><td class="fineprint" style="white-space:normal">' + esc(E.tax[t[1]].verified) + "</td></tr>";
         }).join("") + "</tbody></table></div>" +
-        '<p class="fineprint">All gambling winnings are taxable income, so every prize, even $4, is taxed here at the top marginal rates. That overstates tax for most people on small prizes. The calculator also has a <em>withholding only</em> view: ' +
-        pct(E.withholding.federal.rate, 0) + " federal + NYS + NYC withheld on prizes over $" + E.withholding_threshold.toLocaleString("en-US") +
-        ". That is what is taken when you claim, not what you finally owe.</p>";
+        '<p class="fineprint">The top-rate scenario applies flat rates to full prize amounts, not actual tax brackets. For the separate withholding scenario, see the assumptions below the EV calculator.</p>';
       el.innerHTML = html;
       charts.forEach(function (c) {
         var s = c[1];
         Charts.hbar(document.getElementById(c[0]), [
           { label: "Advertised", value: s.advertised.total_per_dollar, note: "annuity jackpot, no tax, no sharing" },
           { label: "Cash value", value: s.cash.total_per_dollar, note: "lump sum instead of 30-year annuity" },
-          { label: "After tax", value: s.after_tax.total_per_dollar, note: "federal + NY State + NYC" },
+          { label: "At top rates", value: s.after_tax.total_per_dollar, note: "illustrative federal + NY State + NYC scenario" },
           { label: "With splitting", value: s.with_split.total_per_dollar, note: "expected share of a shared jackpot" }
         ], { ref: 1, refLabel: "$1 break-even", ariaLabel: GAME[c[2]] + " expected return per dollar, step by step" });
       });
@@ -434,15 +432,18 @@
       var r = LotteryEV.evBreakdown(G, { jackpot: jackpot, cashRatio: cash, tickets: tickets, taxRate: rate, threshold: threshold });
       var be = LotteryEV.breakEvenJackpot(G, cash, rate, threshold);
       var v = r.with_split.total_per_dollar;
+      var result = v < 1 ? "Modeled loss: " + money(1 - v) + " per dollar." :
+        v > 1 ? "Modeled gain: " + money(v - 1) + " per dollar. This depends on the assumptions, not a betting recommendation." :
+          "This scenario breaks even.";
       out.innerHTML = '<p class="calc-big">' + money(v) + ' <small class="muted" style="font-size:1rem;font-weight:500">expected back per $1</small></p>' +
-        '<p class="muted">You lose ' + money(1 - v) + " per dollar on average" + (v >= 1 ? " (this scenario is above break-even, which in practice almost never holds once ticket sales are realistic)" : "") +
-        ". The chance another ticket also hits the jackpot is " + pct(r.p_shared) + ", so on average you'd keep " + pct(r.expected_share) +
-        " of it. Break-even jackpot with these settings, ignoring splitting: " + bigMoney(be) + ".</p>" +
+        '<p class="muted">' + result +
+        " The chance another ticket also hits the jackpot is " + pct(r.p_shared) + ", so on average you'd keep " + pct(r.expected_share) +
+        " of it. Break-even advertised jackpot with these settings, assuming no sharing: " + bigMoney(be) + ".</p>" +
         '<div class="chart" id="calc-chart"></div>';
       Charts.hbar(q("calc-chart"), [
         { label: "Advertised", value: r.advertised.total_per_dollar },
         { label: "Cash value", value: r.cash.total_per_dollar },
-        { label: "After tax", value: r.after_tax.total_per_dollar },
+        { label: mode() === "withholding" ? "After estimated withholding" : "At illustrative top rates", value: r.after_tax.total_per_dollar },
         { label: "With splitting", value: r.with_split.total_per_dollar }
       ], { ref: 1, refLabel: "$1", ariaLabel: "Expected return per dollar for the calculator's inputs" });
     }
