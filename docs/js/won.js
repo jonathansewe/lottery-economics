@@ -15,7 +15,7 @@
   var STEPS = [
     { key: "prize", title: "1. The ticket", ask: "Which prize did you hit?", opts: PRIZES.map(function (p) { return { v: p.v, label: p.label, note: p.note }; }), def: 2e7 },
     { key: "payout", title: "2. The first choice", ask: "Jackpots come as a lump sum now, or 30 yearly payments that rise 5% a year. Which?",
-      opts: [{ v: "lump", label: "Lump sum", note: "about 42% of the advertised figure, all taxed at once" },
+      opts: [{ v: "lump", label: "Lump sum", note: "one payment, using a sample cash amount" },
              { v: "annuity", label: "30 payments", note: "the full advertised figure, spread over 29 years" }], def: "lump", jackpotOnly: true },
     { key: "debt", title: "3. The bills", ask: "What do you pay off on day one?",
       opts: [{ v: 0, label: "Nothing owed" }, { v: 40000, label: "$40,000", note: "car loan and credit cards" },
@@ -62,7 +62,11 @@
       el.querySelectorAll('input[name="won-' + s.key + '"]').forEach(function (inp) {
         inp.addEventListener("change", function () {
           choice[s.key] = s.opts[+inp.value].v;
-          if (s.key === "prize") renderSteps();
+          if (s.key === "prize") {
+            var focused = document.activeElement === inp;
+            renderSteps();
+            if (focused) document.getElementById(inp.id).focus();
+          }
           renderResult();
         });
       });
@@ -87,7 +91,7 @@
     var lines = [
       ["Advertised prize", money(p.advertised)],
       [p.payout === "annuity" ? "30 payments, in today's dollars" : (isJackpot() ? "Cash option" : "Paid in cash"), money(r.gross)],
-      ["Tax (federal + NY State + NYC, top rates)", "−" + money(r.taxes).replace("$", "$")],
+      ["Illustrative tax (flat NYC combined top rate)", "−" + money(r.taxes)],
       ["Given to family and friends", "−" + money(r.gifts)],
       ["Debts and home, day one", "−" + money(r.upfront)],
       ["Living costs over 30 years", "−" + money(r.spent + r.homeCarry)]
@@ -101,7 +105,7 @@
   function drawChart(r) {
     var el = document.getElementById("won-chart");
     if (!root.d3) { el.innerHTML = '<p class="fineprint">Chart unavailable: the charting library did not load.</p>'; return; }
-    var w = Math.max(280, el.clientWidth), h = 220, m = { top: 12, right: 12, bottom: 28, left: 64 };
+    var w = Math.max(1, el.clientWidth), h = 220, m = { top: 12, right: 12, bottom: 28, left: 64 };
     var iw = w - m.left - m.right, ih = h - m.top - m.bottom;
     var svg = d3.select(el).append("svg").attr("width", w).attr("height", h).attr("role", "img")
       .attr("aria-label", "Money left each year for 30 years, in today's dollars");
@@ -118,18 +122,41 @@
   }
 
   function init() {
-    if (!document.getElementById("won-steps")) return;
-    fetch("data/ev.json").then(function (r) { return r.json(); }).then(function (ev) {
-      TAX = ev.combined_tax_rate; CASH = ev.games.powerball.cash_ratio;
-      document.getElementById("won-assume").textContent = "Assumptions: tax at the top combined rate for a New York City resident (" +
-        (TAX * 100).toFixed(1) + "%; smaller prizes would be taxed less), Powerball's cash option at " + Math.round(CASH * 100) +
-        "% of the advertised jackpot, " + (W.ASSUMPTIONS.inflation * 100) + "% inflation, and the after-inflation returns shown. " +
-        "Real returns vary year to year; these are long-run averages, not promises. Every combination of numbers has the same odds.";
-    }).catch(function () {}).then(function () { renderSteps(); renderResult(); });
-    var last = 0;
+    var exercise = document.getElementById("won-exercise"), started = false, last = 0;
+    if (!exercise || !document.getElementById("won-steps")) return;
+
+    function renderVisible() {
+      if (!exercise.open) return;
+      last = document.getElementById("won-result").clientWidth;
+      renderResult();
+    }
+    function loadWhenOpen() {
+      if (!exercise.open) return;
+      if (started) {
+        if (document.getElementById("won-chart")) renderVisible();
+        return;
+      }
+      started = true;
+      fetch("data/ev.json").then(function (r) { return r.json(); }).then(function (ev) {
+        TAX = ev.combined_tax_rate; CASH = ev.games.powerball.cash_ratio;
+      }).catch(function () { /* use the sample defaults */ }).then(function () {
+        document.getElementById("won-assume").textContent = "Model only: a flat " +
+          (TAX * 100).toFixed(1) + "% tax rate for every dollar (not withholding or actual tax), a sample Powerball cash value at " +
+          Math.round(CASH * 100) + "% of the advertised jackpot, and " + (W.ASSUMPTIONS.inflation * 100) +
+          "% inflation. Actual cash values and investment returns vary.";
+        renderSteps();
+        // If closed while loading, defer sizing the chart until it reopens.
+        if (exercise.open) renderVisible();
+      });
+    }
+    exercise.addEventListener("toggle", function () {
+      if (exercise.open && document.querySelector("#won-steps fieldset")) renderVisible();
+      else loadWhenOpen();
+    });
+    loadWhenOpen();
     window.addEventListener("resize", function () {
-      var el = document.getElementById("won-chart");
-      if (el && el.clientWidth !== last) { last = el.clientWidth; renderResult(); }
+      if (!exercise.open || !document.getElementById("won-chart")) return;
+      if (document.getElementById("won-result").clientWidth !== last) renderVisible();
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

@@ -283,3 +283,13 @@ dl.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; fon
   .feature { grid-template-columns:minmax(0,1fr); padding-block:0; }
   .feature h1 { max-width:16ch; }
 }
+
+/* The payout comparison reads as two short columns, not a second dashboard. */
+.payout-compare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 28px; margin:16px 0; border-block:1px solid var(--border); padding-block:12px; }
+.payout-compare h3,.payout-compare p { margin:0; }
+.payout-compare h3 { margin-bottom:4px; }
+.won-exercise { margin-top:16px; }
+.won-exercise[open] > summary,.won #won-residency[open] > summary { margin-bottom:12px; }
+@media (max-width:600px) {
+  .payout-compare { grid-template-columns:minmax(0,1fr); }
+}

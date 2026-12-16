@@ -72,3 +72,18 @@ def test_outcome_broke_and_ok():
     assert broke["kind"] == "broke" and broke["final"] < 0
     ok = run(f"w.outcome(w.simulate({json.dumps(BASE)}))")
     assert ok == {"kind": "ok", "brokeYear": None, "lastDebtYear": None, "final": ok["final"]}
+
+
+def test_published_powerball_example_rounding_and_disclosures():
+    html = (JS.parents[1] / "index.html").read_text()
+    # Published NY case: $256M annuity and $123.5M cash. Formerly, role-play
+    # assumed ~42% cash; this side-by-side must not confuse it with that model.
+    first = run("w.firstAnnuityPayment(256e6)")
+    assert f"${first / 1e6:.2f} million in the first payment" in html
+    assert f"${123.5 * 0.24:.2f} million under the example assumptions" in html
+    assert f"${round(first * 0.24, -3):,.0f} on the first payment alone" in html
+    assert "Withholding is a prepayment, not your final tax" in html
+    assert "tickets sold outside NY" in html
+    assert "Yonkers can have separate rules" in html
+    assert "Home-state tax and any credits depend on that state" in html
+    assert "not when a single installment exceeds that amount" in html

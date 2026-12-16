@@ -151,20 +151,46 @@
       </details>
     </section>
 
-    <section class="wrap won" aria-labelledby="won-title" id="won">
-      <h2 id="won-title">You won. Now what?</h2>
-      <p class="muted">A role-play with example prizes and simplified tax assumptions. Make eight choices and watch what happens to the money over 30 years. Change any answer at any time.</p>
-      <div class="won-layout">
-        <div id="won-steps" class="won-steps"></div>
-        <div class="won-out"><div id="won-result" aria-live="polite"></div><p class="fineprint" id="won-assume"></p></div>
+    <section class="wrap won section-rule" aria-labelledby="won-title" id="won">
+      <h2 id="won-title">A jackpot is not a take-home amount</h2>
+      <p class="muted">One New York Powerball jackpot advertised $256 million. The cash option was $123.5 million. Neither figure was after tax.</p>
+      <div class="payout-compare">
+        <div>
+          <h3>Cash: $123.5 million</h3>
+          <p>One payment. Federal withholding alone would be about $29.64 million under the example assumptions below.</p>
+        </div>
+        <div>
+          <h3>Annuity: $256 million total</h3>
+          <p>About $3.85 million in the first payment, then 29 annual payments, each 5% larger than the last. Federal withholding would be about $925,000 on the first payment alone.</p>
+        </div>
       </div>
+      <p><strong>Withholding is a prepayment, not your final tax.</strong> These rounded examples apply 2026 federal rules to published prize amounts, not to a real winner’s tax return. They exclude state and local withholding.</p>
+      <details class="source-details" id="won-residency">
+        <summary>How residence changes taxes on the same NY ticket</summary>
+        <p>For this large prize, New York State treats the winnings as New York income even if the winner lives elsewhere. Buying the ticket in New York City does not by itself make someone a city resident.</p>
+        <ul class="plain">
+          <li><strong>NYC resident:</strong> federal, New York State and New York City income taxes apply.</li>
+          <li><strong>NY State resident outside NYC:</strong> federal and New York State income taxes apply, not NYC resident tax. Yonkers can have separate rules.</li>
+          <li><strong>Resident of another U.S. state:</strong> federal and New York State income taxes apply to this NY prize, not NYC resident tax. Home-state tax and any credits depend on that state.</li>
+        </ul>
+        <p class="fineprint">For nonresidents, the NY lottery-source rule applies when total prize proceeds exceed $5,000 after the winning ticket cost, not when a single installment exceeds that amount. These examples assume full-year residence, a U.S. taxpayer subject to regular 24% federal withholding, and one winning share. They do not cover moves, tickets sold outside NY, or special tax status.</p>
+        <p class="fineprint">Sources: <a href="https://www.powerball.com/256-million-powerball-jackpot-won-in-new-york-ninth-powerball-jackpot-won-this-year">published prize</a>, <a href="https://www.powerball.com/faqs/">Powerball payment structure</a>, <a href="https://www.irs.gov/instructions/iw2g">IRS withholding</a>, <a href="https://www.tax.ny.gov/forms/html-instructions/2026/it/it203i-2026.htm">NY nonresident rules</a>, and <a href="https://www.tax.ny.gov/pdf/publications/income/pub140w.pdf">state and local lottery guidance</a>.</p>
+      </details>
+      <details class="map-disclosure won-exercise" id="won-exercise">
+        <summary>Try the 30-year spending role-play</summary>
+        <p class="muted">Make eight choices and see what happens over 30 years. This is a separate model with fictional prizes and a flat NYC top-rate assumption, not a withholding calculator.</p>
+        <div class="won-layout">
+          <div id="won-steps" class="won-steps"></div>
+          <div class="won-out"><div id="won-result" aria-live="polite"></div><p class="fineprint" id="won-assume"></p></div>
+        </div>
+      </details>
     </section>
 
     <section class="wrap" aria-labelledby="about-title">
       <h2 id="about-title">How to read this</h2>
       <ul class="plain">
         <li><strong>Expected value (EV) per $1</strong> is the average amount you get back for every dollar you spend, averaged over every possible draw. Anything under $1.00 loses money on average.</li>
-        <li>The <strong>advertised jackpot</strong> is paid out over 30 years as an annuity. The lump sum ("cash value") is lower and varies by draw. Actual taxes depend on the prize and the winner’s circumstances.</li>
+        <li>For Powerball, the <strong>advertised jackpot</strong> is the sum of 30 payments over 29 years. The lump sum ("cash value") is lower and varies by draw. Actual taxes depend on the prize and the winner’s circumstances.</li>
         <li>A <strong>bigger jackpot sells more tickets</strong>, which raises the chance you have to split it. The calculator models this with a Poisson distribution.</li>
         <li>The <strong>number generator</strong> will suggest picks, but no pick has better odds than any other. Every combination has exactly the same chance. A less popular combination might be shared with fewer winners if it wins; that depends on what others actually play.</li>
       </ul>
