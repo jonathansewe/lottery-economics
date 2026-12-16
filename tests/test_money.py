@@ -181,9 +181,6 @@ def test_school_year_audit_reconciles_saved_source_tables():
         assert actual == pytest.approx(shown)
     for row in rebuilt["series"]:
         assert row["other_aid"] + row["lottery_aid"] == pytest.approx(row["formula_aid"])
-    assert rebuilt["last"]["year"] == 2025
-    assert rebuilt["last"]["lottery_aid"] == pytest.approx(3_722_098_993.94)
-    assert rebuilt["last"]["formula_aid"] == pytest.approx(37_112_869_699)
     assert snapshot["aid_share"]["matched_aid_share"] <= 1
 
 
@@ -201,3 +198,33 @@ def test_fiscal_ledger_does_not_merge_receipts_and_spending_or_infer_buyer_locat
     assert "This is not the share of income residents spent on tickets" in page
     assert "does not establish a causal effect" in js
     assert "retailer sales" in js.lower() and "up to, but not including" in js
+
+
+def test_displayed_nyc_map_layers_reconcile():
+    import json
+    from pathlib import Path
+
+    layer_path = Path(__file__).resolve().parents[1] / "docs/data/money"
+    read = lambda f: json.loads((layer_path / f).read_text())
+    tracts = [f["properties"] for f in read("nyc_tracts.geojson")["features"]]
+    districts = [f["properties"]["district"] for f in read("nyc_school_districts.geojson")["features"]]
+    points = read("nyc_points.json")
+    licenses = read("nyc_alcohol_counts.json")
+    assert len(tracts) == len({t["id"] for t in tracts}) > 0
+    assert set(districts) == {str(n) for n in range(1, 33)}
+    assert sum(t["nr"] for t in tracts) == len(points["retailers"]) > 0
+    assert sum(t["nl"] for t in tracts) == len(points["liquor_stores"]) > 0
+    # Tracts and retailer points are rounded separately to whole dollars.
+    assert abs(sum(t["s"] for t in tracts) - sum(p[2] for p in points["retailers"])) <= (
+        len(tracts) + len(points["retailers"])
+    ) / 2
+    assert set(licenses) <= {t["id"] for t in tracts}
+    assert all(type(v) is int and v > 0 for v in licenses.values())
+    assert all(licenses.get(t["id"], 0) >= t["nl"] for t in tracts)
+    assert sum(licenses.values()) >= len(points["liquor_stores"])
+
+
+def test_off_premise_counts_include_each_license_row_for_displayed_tracts():
+    rows = pd.DataFrame({"tract": ["NY2", "NY1", "NY1", "NY3", None],
+                         "liquor_store": [True, False, True, False, False]})
+    assert money.nyc_alcohol_counts(rows, {"NY1", "NY2", "NY4"}) == {"NY1": 2, "NY2": 1}

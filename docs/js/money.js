@@ -77,24 +77,54 @@
     spa: { label: "Lottery sales per adult", fmt: function (v) { return usd(v); }, get: function (p) { return p.spa; } },
     share: { label: "Lottery retailers per 10,000 adults", fmt: function (v) { return v.toFixed(1); },
              get: function (p) { return p.ad >= 200 ? p.nr / p.ad * 1e4 : null; } },
-    pov: { label: "Poverty rate", fmt: function (v) { return pct(v, 0); }, get: function (p) { return p.pov; } },
+    pov: { label: "Poverty rate", fmt: function (v) { return pct(v, 1); }, get: function (p) { return p.pov; } },
     inc: { label: "Median household income", fmt: function (v) { return usd(v); }, get: function (p) { return p.inc; } },
-    home: { label: "Median home value (owner estimate)", fmt: function (v) { return usd(v); }, get: function (p) { return p.home; } }
+    home: { label: "Median home value (owner estimate)", fmt: function (v) { return usd(v); }, get: function (p) { return p.home; } },
+    alcohol: { label: "Off-premises alcohol licenses", fmt: function (v) { return v.toLocaleString("en-US"); },
+               get: function (p) { return mapData.alcohol ? (mapData.alcohol[p.id] || 0) : null; } }
   };
-  // On a phone the retailer dots would hide the colours, so they start switched off there.
-  var mapState = { metric: "spa", retailers: !(root.matchMedia && root.matchMedia("(max-width: 600px)").matches),
-                   liquor: false, districts: true, selected: null };
+  var mapState = { metric: "spa", retailers: false, liquor: false, districts: false, selected: null };
+  var tractLookup = new Map(), tractByBorough = new Map();
 
   function loadMap() {
     if (mapData) return Promise.resolve(mapData);
-    return Promise.all([getJSON("nyc_tracts.geojson"), getJSON("nyc_school_districts.geojson"), getJSON("nyc_points.json")])
-      .then(function (r) { mapData = { tracts: r[0], csd: r[1], points: r[2] }; return mapData; });
+    return Promise.all([getJSON("nyc_tracts.geojson"), getJSON("nyc_school_districts.geojson"),
+      getJSON("nyc_points.json"), getJSON("nyc_alcohol_counts.json").catch(function () { return null; })])
+      .then(function (r) { mapData = { tracts: r[0], csd: r[1], points: r[2], alcohol: r[3] }; return mapData; });
+  }
+
+  function chooseTract(id) {
+    mapState.selected = id;
+    var p = tractLookup.get(id);
+    if (p) {
+      if ($("nyc-borough").value !== p.b) {
+        $("nyc-borough").value = p.b;
+        listTracts();
+      }
+      $("nyc-tract").value = id;
+      showTract(p);
+    } else {
+      $("nyc-tract").value = "";
+      $("tract-info").textContent = "Select a tract on the map or in the list.";
+    }
+    document.querySelectorAll("#nyc-map path.tract").forEach(function (tract) {
+      tract.classList.toggle("sel", tract.getAttribute("data-tract-id") === id);
+    });
+  }
+
+  function listTracts() {
+    var borough = $("nyc-borough").value, options = tractByBorough.get(borough) || [];
+    var select = $("nyc-tract");
+    select.replaceChildren(new Option("Choose a tract", ""));
+    options.forEach(function (p) { select.add(new Option(p.n + " (" + p.id + ")", p.id)); });
+    select.disabled = !options.length;
   }
 
   function drawMap() {
     var el = $("nyc-map");
-    if (!hasD3()) { el.innerHTML = '<p class="fineprint">Map unavailable: the charting library did not load.</p>'; return; }
-    var w = Math.max(300, el.clientWidth), h = Math.round(Math.min(720, w * 0.95));
+    if (!mapData || !el.clientWidth) return;
+    if (!hasD3()) { el.innerHTML = '<p class="fineprint">Map drawing is unavailable, but you can still find and read tract figures in the list.</p>'; return; }
+    var w = el.clientWidth, h = Math.round(Math.max(240, Math.min(720, w * 0.95)));
     el.innerHTML = "";
     el.style.height = h + "px";
     var proj = d3.geoMercator().fitSize([w, h], mapData.tracts);
@@ -108,16 +138,16 @@
     var quant = d3.scaleQuantile().domain(pos).range(["#dbe9fb", "#b7d3f6", "#7fb0ec", "#3e85d8", "#1c5cab"]);
     var color = function (v) { return (pos !== vals && v === 0) ? ZERO : quant(v); };
     var svg = d3.select(el).append("svg").attr("width", w).attr("height", h).attr("class", "nycmap")
-      .attr("role", "img").attr("aria-label", "Map of New York City census tracts coloured by " + m.label + ". Data table above.");
+      .attr("role", "img").attr("aria-label", "Map of New York City census tracts coloured by " + m.label + ". Choose a census tract from the list for a keyboard-accessible equivalent.");
     svg.append("g").selectAll("path").data(mapData.tracts.features).enter().append("path")
-      .attr("class", "tract").attr("d", path)
+      .attr("class", "tract").attr("d", path).attr("data-tract-id", function (f) { return f.properties.id; })
       .attr("fill", function (f) { var v = m.get(f.properties); return v == null || !isFinite(v) ? "var(--map-none)" : color(v); })
       .on("mousemove", function (e, f) {
         var v = m.get(f.properties);
         Charts.showTip(e, "<strong>" + esc(f.properties.b) + ", tract " + esc(f.properties.n) + "</strong><br>" + esc(m.label) + ": " + esc(v == null ? "n/a" : m.fmt(v)));
       })
       .on("mouseleave", Charts.hideTip)
-      .on("click", function (e, f) { mapState.selected = f.properties.id; showTract(f.properties); svg.selectAll("path.tract").classed("sel", function (g) { return g.properties.id === mapState.selected; }); })
+      .on("click", function (e, f) { chooseTract(f.properties.id); })
       .classed("sel", function (f) { return f.properties.id === mapState.selected; });
     if (mapState.districts) {
       var dg = svg.append("g").attr("class", "csd");
@@ -127,7 +157,8 @@
         .text(function (f) { return f.properties.district; });
     }
     // dots on a canvas above the SVG (thousands of points), clicks pass through to the tracts
-    var cv = d3.select(el).append("canvas").attr("class", "dots").node();
+    if (mapState.retailers || mapState.liquor) {
+    var cv = d3.select(el).append("canvas").attr("class", "dots").attr("aria-hidden", "true").node();
     var dpr = window.devicePixelRatio || 1;
     cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
     var ctx = cv.getContext("2d");
@@ -142,6 +173,7 @@
     if (mapState.retailers) dots(mapData.points.retailers, cs.getPropertyValue("--series-2").trim() || "#eb6834",
       function (p) { return k * Math.max(0.8, Math.min(4, Math.sqrt(p[2] / 2e5))); });
     if (mapState.liquor) dots(mapData.points.liquor_stores, cs.getPropertyValue("--series-3").trim() || "#1baf7a", function () { return k * 1.8; });
+    }
     // legend
     var q = quant.quantiles(), lo = d3.min(pos), hi = d3.max(pos);
     var edges = [lo].concat(q).concat([hi]);
@@ -151,13 +183,15 @@
         return '<span><i class="swatch" style="background:' + c + '"></i>' + esc(m.fmt(edges[i])) + "–" + esc(m.fmt(edges[i + 1])) + "</span>";
       }).join("") + '<span><i class="swatch" style="background:var(--map-none)"></i>no estimate</span>' +
       (mapState.retailers ? '<span><i class="dot" style="background:var(--series-2)"></i>lottery retailer (size = sales)</span>' : "") +
-      (mapState.liquor ? '<span><i class="dot" style="background:var(--series-3)"></i>liquor or wine store</span>' : "");
+      (mapState.liquor ? '<span><i class="dot" style="background:var(--series-3)"></i>liquor or wine store</span>' : "") +
+      (mapState.districts ? '<span>Dashed lines: community school districts</span>' : "");
   }
 
   function showTract(p) {
     var rows = [["Adults", p.ad == null ? "n/a" : p.ad.toLocaleString("en-US")], ["Poverty rate", pct(p.pov, 1)],
-      ["Median household income", usd(p.inc)], ["Median home value", usd(p.home)],
+      ["Median household income", usd(p.inc)], ["Median home value (owner-occupied)", usd(p.home)],
       ["Lottery retailers", String(p.nr)], ["Liquor and wine stores", String(p.nl)],
+      ["Off-premises alcohol license records", mapData.alcohol ? String(mapData.alcohol[p.id] || 0) : "unavailable"],
       ["Lottery sales, last 12 months", usd(p.s)], ["…draw games", usd(p.dr)], ["…scratch-off packs settled", usd(p.ig)],
       ["Sales per adult", p.spa == null ? "n/a (too few residents)" : usd(p.spa)]];
     $("tract-info").innerHTML = "<h4>" + esc(p.b) + ", census tract " + esc(p.n) + '</h4><dl class="kv">' +
@@ -166,7 +200,8 @@
   }
 
   function setupMap() {
-    var sel = $("map-metric");
+    var details = $("nyc-map-disclosure"), sel = $("map-metric"), el = $("nyc-map");
+    var status = $("nyc-map-status"), retry = $("nyc-map-retry"), last = 0, loading = false;
     sel.innerHTML = Object.keys(METRICS).map(function (k) { return '<option value="' + k + '">' + esc(METRICS[k].label) + "</option>"; }).join("");
     sel.value = mapState.metric;
     sel.addEventListener("change", function () { mapState.metric = sel.value; drawMap(); });
@@ -175,17 +210,53 @@
       cb.checked = mapState[k];
       cb.addEventListener("change", function () { mapState[k] = cb.checked; drawMap(); });
     });
-    var el = $("nyc-map");
-    el.innerHTML = '<p class="fineprint">Loading map…</p>';
-    var start = function () {
-      loadMap().then(function () { drawMap(); var last = el.clientWidth;
-        window.addEventListener("resize", function () { if (el.clientWidth !== last) { last = el.clientWidth; drawMap(); } }); })
-        .catch(function () { el.innerHTML = '<p class="fineprint">Map data could not be loaded.</p>'; });
-    };
-    if ("IntersectionObserver" in window) {
-      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: "400px" });
-      io.observe(el);
-    } else start();
+    $("nyc-borough").addEventListener("change", function () { listTracts(); chooseTract(null); });
+    $("nyc-tract").addEventListener("change", function () { chooseTract($("nyc-tract").value || null); });
+
+    function drawVisible() {
+      if (details.open && mapData && el.clientWidth && el.clientWidth !== last) {
+        last = el.clientWidth;
+        drawMap();
+      }
+    }
+    function start() {
+      if (!details.open || loading) return;
+      if (mapData && tractLookup.size) { drawVisible(); return; }
+      loading = true;
+      status.textContent = "Loading NYC tract and layer data…";
+      retry.hidden = true;
+      loadMap().then(function () {
+        mapData.tracts.features.forEach(function (f) {
+          var p = f.properties;
+          tractLookup.set(p.id, p);
+          if (!tractByBorough.has(p.b)) tractByBorough.set(p.b, []);
+          tractByBorough.get(p.b).push(p);
+        });
+        Array.from(tractByBorough.keys()).sort().forEach(function (b) {
+          $("nyc-borough").add(new Option(b, b));
+          tractByBorough.get(b).sort(function (a, c) { return Number(a.n) - Number(c.n) || a.id.localeCompare(c.id); });
+        });
+        $("nyc-map-settings").disabled = !hasD3();
+        $("nyc-tract-settings").disabled = false;
+        sel.querySelector('option[value="alcohol"]').disabled = !mapData.alcohol;
+        var districts = new Set(mapData.csd.features.map(function (f) { return f.properties.district; }));
+        var alcohol = mapData.alcohol ? Object.values(mapData.alcohol).reduce(function (a, n) { return a + n; }, 0) : null;
+        status.textContent = tractLookup.size.toLocaleString("en-US") + " census tracts, " +
+          mapData.points.retailers.length.toLocaleString("en-US") + " mapped lottery retailers, " +
+          (alcohol == null ? "alcohol count layer unavailable, " : alcohol.toLocaleString("en-US") + " off-premises license records, ") +
+          "and " + districts.size + " community school districts.";
+        $("nyc-map-vintage").textContent = "Retail sales: " + S.meta.sales_window[0] + " to (not including) " +
+          S.meta.sales_window[1] + ". License snapshot: " + S.meta.downloaded + ". Census estimates: " + S.acs_vintage + ".";
+        drawVisible();
+      }).catch(function () {
+        status.textContent = "NYC map data could not be loaded.";
+        retry.hidden = false;
+      }).finally(function () { loading = false; });
+    }
+    retry.addEventListener("click", start);
+    details.addEventListener("toggle", start);
+    window.addEventListener("resize", drawVisible);
+    start();
   }
 
   // ------------------------------------------------------------------ audit
@@ -291,7 +362,7 @@
   function init() {
     getJSON("summary.json").catch(function () { return null; }).then(function (s) {
       if (!s) {
-        ["audit-lead", "flow-coverage", "who-note"].forEach(function (id) {
+        ["audit-lead", "flow-coverage", "who-note", "nyc-map-status"].forEach(function (id) {
           $(id).textContent = "This dataset is unavailable. The state's source links are still available above.";
         });
         return;

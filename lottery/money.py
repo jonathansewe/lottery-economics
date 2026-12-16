@@ -488,6 +488,7 @@ def _write_map_files(tracts, nyc_t, retailers, liquor, districts, flow):
                        "spa": r(p["total_sales"] / adults, 1) if adults >= MIN_ADULTS else None,
                        "nr": int(p.get("n_retailers") or 0), "nl": int(p.get("n_liquor_stores") or 0)}, g))
     _json(geo.to_geojson(feats, tolerance=0.00015, nd=5), OUT / "nyc_tracts.geojson")
+    _json(nyc_alcohol_counts(liquor, {f[0]["id"] for f in feats}), OUT / "nyc_alcohol_counts.json")
     csd = geo.nyc_community_districts()
     _json(geo.to_geojson(csd, tolerance=0.0003, nd=5), OUT / "nyc_school_districts.geojson")
     nyc_r = retailers[retailers["tract"].fillna("").str.slice(2, 5).isin(geo.NYC_COUNTIES)]   # non-local agents have no tract
@@ -497,6 +498,12 @@ def _write_map_files(tracts, nyc_t, retailers, liquor, districts, flow):
                          zip(nyc_r.lon, nyc_r.lat, nyc_r.total_sales, nyc_r.type.fillna(""), nyc_r.name.fillna(""))],
            "liquor_stores": [[round(x, 5), round(y, 5)] for x, y in zip(nyc_l.lon, nyc_l.lat)]},
           OUT / "nyc_points.json")
+
+
+def nyc_alcohol_counts(liquor: pd.DataFrame, tract_ids: set[str]) -> dict[str, int]:
+    """Licensed off-premises retail records located in the displayed tracts."""
+    counts = liquor.loc[liquor["tract"].isin(tract_ids), "tract"].value_counts()
+    return {k: int(counts[k]) for k in sorted(counts.index)}
 
 
 MONEY_START, MONEY_END = "<!-- money:start -->", "<!-- money:end -->"
@@ -511,11 +518,11 @@ def findings_markdown(s: dict) -> str:
     n = f["nyc"] or {}
     yr = lambda y: f"{y}–{str(y + 1)[2:]}"
     lines = [
-        f"- **Who buys.** Lottery sales take **{st[4]['share_of_income']:.2%}** of household income in the poorest fifth of "
-        f"New York census tracts vs **{st[0]['share_of_income']:.2%}** in the richest fifth "
+        f"- **Where tickets are sold.** Retailer sales divided by estimated aggregate household income are **{st[4]['share_of_income']:.2%}** in the highest-poverty fifth of "
+        f"eligible New York census tracts vs **{st[0]['share_of_income']:.2%}** in the lowest-poverty fifth "
         f"(NYC: {ny[4]['share_of_income']:.2%} vs {ny[0]['share_of_income']:.2%}). Per adult: ${st[4]['sales_per_adult']:,.0f} vs "
         f"${st[0]['sales_per_adult']:,.0f}. Sales window {s['meta']['sales_window'][0]} to {s['meta']['sales_window'][1]}; "
-        f"sales are counted where tickets are sold.",
+        f"sales are counted where tickets are sold, not where buyers live. This is not household spending.",
         f"- **Retailers vs liquor stores.** {st[4]['retailers_per_10k']:.1f} lottery retailers per 10,000 adults in the poorest "
         f"fifth vs {st[0]['retailers_per_10k']:.1f} in the richest; liquor stores {st[4]['liquor_per_10k']:.1f} vs "
         f"{st[0]['liquor_per_10k']:.1f}. {s['overlap']['any_alcohol']:.0%} of lottery retailers are within "
@@ -524,12 +531,12 @@ def findings_markdown(s: dict) -> str:
         f"${a['last']['lottery_aid'] / 1e9:.2f}B ({yr(a['last']['year'])}) while its share of formula aid fell from "
         f"{a['first']['share']:.1%} to {a['last']['share']:.1%}. In {up} of the {len(fell)} years lottery aid fell, the rest of "
         f"school aid rose anyway. Fitted offset: {'−' if fit['slope'] < 0 else '+'}${abs(fit['slope']):.2f} of other aid per $1 of "
-        f"lottery aid (95% CI {fit['slope_ci95'][0]:.2f} to {fit['slope_ci95'][1]:.2f}; −1 = pure substitution, 0 = pure addition).",
+        f"lottery aid (95% interval {fit['slope_ci95'][0]:.2f} to {fit['slope_ci95'][1]:.2f}). This is descriptive, not a causal effect.",
         f"- **Lottery aid is a slice of formula aid.** In {yr(sh['year'])} it was {sh['statewide_share']:.1%} of formula aid "
-        f"statewide and between {sh['quantiles']['0.25']:.1%} and {sh['quantiles']['0.75']:.1%} for half of all districts.",
-        f"- **Where it comes back.** Outside NYC, the poorest fifth of school districts receive ${fq[-1]['aid_per_edu_dollar']:.2f} "
-        f"of lottery aid per $1 of education money their own ticket sales raise; the richest fifth ${fq[0]['aid_per_edu_dollar']:.2f}. "
-        + (f"New York City: {n['share_of_adults']:.1%} of adults, {n['share_of_sales']:.1%} of sales, {n['share_of_aid']:.1%} of lottery aid."
+        f"statewide and between {sh['quantiles']['0.25']:.1%} and {sh['quantiles']['0.75']:.1%} for the middle half of matched districts.",
+        f"- **Allocations versus modeled sales revenue.** Outside NYC, the highest-poverty fifth of analyzed districts show ${fq[-1]['aid_per_edu_dollar']:.2f} "
+        f"of recorded lottery aid per $1 of modeled education revenue from local stores; the lowest-poverty fifth ${fq[0]['aid_per_edu_dollar']:.2f}. These amounts cover different periods and do not trace local dollars. "
+        + ("NYC is one unit for this state-aid comparison, not 32 community districts."
            if n else ""),
     ]
     return "\n".join(lines)

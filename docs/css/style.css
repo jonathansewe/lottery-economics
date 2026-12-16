@@ -214,7 +214,7 @@ h4 { margin: 1.2em 0 0.3em; font-size: 1rem; }
 .seg-toggle button[aria-pressed="true"] { background: var(--accent-ink); color: var(--surface); }  /* 6.6:1 light, 8:1+ dark (AA) */
 .chart-controls label.check { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
 .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
-.nyc-map { position: relative; width: 100%; min-height: 300px; }
+.nyc-map { position: relative; width: 100%; }
 .nyc-map svg, .nyc-map canvas { position: absolute; inset: 0; }
 .nyc-map canvas { pointer-events: none; }
 .nycmap path.tract { stroke: var(--surface); stroke-width: 0.3; cursor: pointer; }
@@ -292,4 +292,15 @@ dl.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; fon
 .won-exercise[open] > summary,.won #won-residency[open] > summary { margin-bottom:12px; }
 @media (max-width:600px) {
   .payout-compare { grid-template-columns:minmax(0,1fr); }
+}
+
+.map-settings { border:0; padding:0; margin:0 0 12px; min-width:0; }
+.map-settings legend { font-weight:650; }
+.map-settings select { max-width:100%; }
+.tract-info .map-settings label { display:grid; gap:4px; margin:8px 0; font-size:.9rem; }
+#nyc-map-disclosure[open] > summary { margin-bottom:12px; }
+#nyc-map-settings .chart-controls > label:first-child { min-width:0; max-width:100%; }
+@media (max-width:600px) {
+  #nyc-map-settings .chart-controls > label:first-child { flex:1 1 100%; display:grid; gap:4px; }
+  #map-metric { width:100%; min-width:0; margin-left:0; }
 }

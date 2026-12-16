@@ -117,7 +117,8 @@
   // ---------- panel routing ----------
   function select(abbr) {
     if (location.hash !== "#state=" + abbr) history.replaceState(null, "", "#state=" + abbr);
-    openPanel(abbr);
+    if (D.states) openPanel(abbr);
+    else document.getElementById("panel").textContent = "Loading New York game data…";
   }
   function openPanel(abbr) {
     var j = byAbbr[abbr];
@@ -134,7 +135,7 @@
     history.replaceState(null, "", location.pathname);
     if (window.d3) d3.selectAll(".map path.state").classed("selected", false);
     document.getElementById("panel").innerHTML =
-      '<div class="panel-placeholder muted">Select a state on the map, or <button class="linkish" data-open="NY">open the New York deep dive</button>.</div>';
+      '<div class="panel-placeholder muted">Select a state on the map, or <a href="#state=NY" class="linkish" data-open="NY">open the New York deep dive</a>.</div>';
   }
 
   function statePanel(j) {
@@ -479,7 +480,10 @@
       .catch(function (err) {
         console.error(err);
         var msg = '<p class="notice">Some data could not load (' + esc(err.message) + "). If you opened this file directly, serve the folder instead: <code>python -m http.server -d docs</code>.</p>";
-        if (!D.ev) document.getElementById("hero").innerHTML = msg;
+        if (!D.ev) {
+          document.getElementById("hero").innerHTML = msg;
+          if (location.hash === "#state=NY") document.getElementById("panel").textContent = "The New York game data could not load. Reload this page to retry.";
+        }
         else document.getElementById("map").innerHTML = msg;
       });
   }

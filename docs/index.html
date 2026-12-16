@@ -43,7 +43,7 @@
     <section class="wrap section-rule" aria-labelledby="map-title" id="games">
       <h2 id="map-title">Explore New York games</h2>
       <p class="muted">New York has the full deep dive: all ten games, draw history, a number checker, a number generator with a virtual wallet, and ticket sales. Every other state shows which of the two national games it sells, plus a link to its lottery's website.</p>
-      <p><button type="button" class="jump-game" data-open="NY">Open New York games</button></p>
+      <p><a href="#state=NY" class="primary-link" data-open="NY">Open New York games</a></p>
       <details class="map-disclosure"><summary>Explore the U.S. map</summary>
       <div class="legend" aria-hidden="true">
         <span><i class="swatch sw-deep"></i>Deep dive</span>
@@ -59,7 +59,7 @@
     </section>
 
     <section class="wrap" id="panel" aria-live="polite" tabindex="-1">
-      <div class="panel-placeholder muted">Select a state on the map, or <button class="linkish" data-open="NY">open the New York deep dive</button>.</div>
+      <div class="panel-placeholder muted">Select a state on the map, or <a href="#state=NY" class="linkish" data-open="NY">open the New York deep dive</a>.</div>
     </section>
 
     <section class="wrap money" aria-labelledby="money-title" id="money">
@@ -114,18 +114,34 @@
       <p id="who-note"></p>
       <details class="as-table"><summary>Show the numbers</summary><div class="table-scroll" id="who-table"></div></details>
 
-      <h3>New York City, tract by tract</h3>
-      <p class="muted">Colour shows the measure you pick. Dots are lottery retailers (bigger = more sales) and, if you switch them on, liquor and wine stores. Outlines are the 32 community school districts. Select a tract for its numbers.</p>
-      <div class="chart-controls">
-        <label>Colour by <select id="map-metric"></select></label>
-        <label class="check"><input type="checkbox" id="map-retailers"> Lottery retailers</label>
-        <label class="check"><input type="checkbox" id="map-liquor"> Liquor and wine stores</label>
-        <label class="check"><input type="checkbox" id="map-districts"> School districts</label>
-      </div>
-      <div class="map-layout">
-        <div><div id="nyc-map" class="nyc-map"></div><div id="nyc-legend" class="legend"></div></div>
-        <aside id="tract-info" class="tract-info" aria-live="polite"><p class="fineprint">Select a tract on the map to see its numbers.</p></aside>
-      </div>
+      <details class="map-disclosure" id="nyc-map-disclosure">
+        <summary>Explore the NYC neighborhood map</summary>
+        <p class="muted">Compare census tracts by store sales, poverty, household income, owner-estimated home values or off-premises alcohol licenses. Optional outlines show community school districts, not school assignment zones or allocations of state aid.</p>
+        <fieldset class="map-settings" id="nyc-map-settings" disabled>
+          <legend>Map layers</legend>
+          <div class="chart-controls">
+            <label>Color by <select id="map-metric"></select></label>
+            <label class="check"><input type="checkbox" id="map-retailers"> Lottery retailers</label>
+            <label class="check"><input type="checkbox" id="map-liquor"> Liquor and wine stores</label>
+            <label class="check"><input type="checkbox" id="map-districts"> Community school districts</label>
+          </div>
+        </fieldset>
+        <p id="nyc-map-status" class="fineprint" role="status"></p>
+        <button type="button" id="nyc-map-retry" hidden>Retry loading map</button>
+        <div class="map-layout">
+          <div><div id="nyc-map" class="nyc-map"></div><div id="nyc-legend" class="legend"></div></div>
+          <aside class="tract-info">
+            <fieldset class="map-settings" id="nyc-tract-settings" disabled>
+              <legend>Find a census tract</legend>
+              <label>Borough<select id="nyc-borough"><option value="">Choose a borough</option></select></label>
+              <label>Tract<select id="nyc-tract" disabled><option value="">Choose a tract</option></select></label>
+            </fieldset>
+            <div id="tract-info" aria-live="polite"><p class="fineprint">Select a tract on the map or in the list.</p></div>
+          </aside>
+        </div>
+        <p class="fineprint" id="nyc-map-vintage"></p>
+        <p class="fineprint">Sources: <a href="https://data.ny.gov/d/xyvi-fbb9">retailer sales</a>, <a href="https://data.ny.gov/d/9s3h-dpkz">active liquor authority licenses</a>, <a href="https://data.census.gov/table?q=B25077">Census home-value estimates</a>, and <a href="https://data.cityofnewyork.us/d/8ugf-3d8u">NYC school district boundaries</a>. Sales are where tickets were sold, not where buyers live. The home values describe owner-occupied units, not sale prices. Alcohol license counts cover selected off-premises retail classes (including grocery and drug store beer licenses), not bars or restaurants.</p>
+      </details>
 
       <p class="fineprint" id="money-sources"></p>
     </section>

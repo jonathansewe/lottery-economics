@@ -25,7 +25,9 @@ def test_home_has_one_main_heading_and_unique_working_anchors():
     page.feed((Path(__file__).resolve().parents[1] / "docs/index.html").read_text())
     assert page.tags["h1"] == 1
     assert all(count == 1 for count in page.ids.values())
-    assert page.targets <= page.ids.keys()
+    # The New York deep dive uses a state hash managed by app.js.
+    assert page.targets - {"state=NY"} <= page.ids.keys()
+    assert "state=NY" in page.targets
     assert {"odds", "games", "money", "won", "calculator"} <= page.targets
     assert {"hero", "split-bar", "split-note", "panel", "map", "nyc-map", "calc-out", "won-result"} <= page.ids.keys()
 
@@ -41,3 +43,13 @@ def test_tax_scenarios_disclose_assumptions_and_link_primary_guidance():
     assert "https://www.tax.ny.gov/pdf/publications/income/pub140w.pdf" in html
     assert "Modeled loss:" in script and "Modeled gain:" in script
     assert "Tax owed on every prize" not in html
+
+
+def test_nyc_map_disclosure_has_an_alternative_to_pointer_selection():
+    root = Path(__file__).resolve().parents[1]
+    page = (root / "docs/index.html").read_text()
+    assert '<details class="map-disclosure" id="nyc-map-disclosure">' in page
+    assert 'id="nyc-borough"' in page and 'id="nyc-tract"' in page
+    assert 'id="nyc-map-status"' in page and 'role="status"' in page
+    assert 'not school assignment zones or allocations of state aid' in page
+    assert 'not where buyers live' in page
