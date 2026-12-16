@@ -158,3 +158,33 @@ def test_top_prize_odds_are_the_same_for_every_ticket():
     # The page's core claim: every ticket's top-prize odds equal the number of possible tickets.
     for game, pool, drawn, sp in [("powerball", 69, 5, 26), ("take5", 39, 5, 1)]:
         assert tiers(game)[0]["one_in"] == pytest.approx(comb(pool, drawn) * sp)
+
+
+def test_generator_covers_current_games_without_retired_cash4life():
+    all_games = json.loads((ROOT / "docs" / "data" / "games.json").read_text())
+    expected = {g for g, config in all_games.items() if isinstance(config, dict) and not config["retired"]}
+    covered = run("P.GAMES.concat(P.SIMPLE_GAMES)")
+    assert len(covered) == len(expected)
+    assert set(covered) == expected
+
+
+def test_ordered_digit_picks_keep_repeats_and_leading_zeroes():
+    for g, k in [("ny_numbers", 3), ("win4", 4)]:
+        assert run(f"P.simplePick('{g}', {{white_pool:10, white_drawn:{k}}}, null, () => 0)") == {
+            "digits": "0" * k, "oneIn": 10**k,
+        }
+
+
+def test_keno_full_match_odds_and_spot_counts():
+    qd = run("""Array.from({length: 10}, (_, i) => P.simplePick('quick_draw',
+        {white_pool: 80, white_drawn: 20}, i+1, P.seeded(i+1)))""")
+    for k, pick in enumerate(qd, 1):
+        assert len(pick["numbers"]) == len(set(pick["numbers"])) == k
+        assert all(1 <= n <= 80 for n in pick["numbers"])
+        assert pick["oneIn"] == pytest.approx(comb(80, k) / comb(20, k))
+    p10 = run("P.simplePick('pick10', {white_pool:80, white_drawn:20}, null, P.seeded(2))")
+    assert len(p10["numbers"]) == 10 and p10["oneIn"] == qd[-1]["oneIn"]
+    assert run("""[0, 11, 2.5, null].every(s => {
+        try { P.simplePick('quick_draw', {white_pool:80, white_drawn:20}, s, P.seeded(2)); return false; }
+        catch { return true; }
+    })""")
