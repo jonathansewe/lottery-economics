@@ -26,12 +26,13 @@ are New York-only games.
 Inputs (fill these in once the official sites are reachable; see data/sales/README.md):
   data/sales/jackpots.csv        game,draw_date,jackpot_cash,jackpot_won,source_url
   data/sales/winners.csv         game,draw_date,scope,tier,winners,source_url
-  data/sales/official_sales.csv  game,period_start,period_end,scope,sales_dollars,source_url
+  data/sales/official_sales.csv  game,period_start,period_end,scope,sales_dollars,source_url,expected_draws,base_play_only
 """
 
 from __future__ import annotations
 
 import math
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -55,7 +56,7 @@ GAME_SCOPE = {"powerball": "national", "mega_millions": "national", "ny_lotto": 
 TEMPLATES = {
     "jackpots.csv": "game,draw_date,jackpot_cash,jackpot_won,source_url\n",
     "winners.csv": "game,draw_date,scope,tier,winners,source_url\n",
-    "official_sales.csv": "game,period_start,period_end,scope,sales_dollars,source_url\n",
+    "official_sales.csv": "game,period_start,period_end,scope,sales_dollars,source_url,expected_draws,base_play_only\n",
 }
 
 
@@ -64,8 +65,8 @@ def tier_key(white: int, special) -> str:
     return str(white) if special is None else f"{white}+{special}"
 
 
-def tier_probabilities(game: str) -> dict[str, float]:
-    era = rules.current_era(game)
+def tier_probabilities(game: str, era=None) -> dict[str, float]:
+    era = era or rules.current_era(game)
     return {tier_key(t.white, t.special): float(lm.tier_probability(era, t.white, t.special))
             for t in era.tiers}
 
@@ -112,11 +113,21 @@ def pooled_estimate(winners: dict[str, int], probs: dict[str, float]) -> tuple[f
 
 def from_winner_counts(game: str, winners: pd.DataFrame) -> pd.DataFrame:
     """One estimate per (draw, scope). Tiers not in the game's table raise."""
-    probs = tier_probabilities(game)
     cols = ["game", "draw_date", "method", "scope", "tickets", "ci_low", "ci_high"]
     w = winners[winners["game"] == game]
     out = []
     for (d, scope), part in w.groupby(["draw_date", "scope"]):
+        try:
+            era = rules.era_for(game, date.fromisoformat(d))
+        except ValueError:
+            era = None
+        if era is None or not era.tiers:
+            continue
+        probs = tier_probabilities(game, era)
+        if part["tier"].astype(str).duplicated().any() or any(
+            not math.isfinite(n) or n < 0 or int(n) != n for n in part["winners"]
+        ):
+            raise ValueError(f"{game}: duplicate tier or invalid winner count on {d}")
         counts = {str(r.tier): int(r.winners) for r in part.itertuples()}
         unknown = set(counts) - set(probs)
         if unknown:
@@ -125,23 +136,33 @@ def from_winner_counts(game: str, winners: pd.DataFrame) -> pd.DataFrame:
             continue
         n, lo, hi = pooled_estimate(counts, probs)
         out.append({"game": game, "draw_date": d, "method": "winner_counts", "scope": scope,
-                    "tickets": n, "ci_low": lo, "ci_high": hi})
-    return pd.DataFrame(out, columns=cols)
+                    "tickets": n, "ci_low": lo, "ci_high": hi,
+                    "source_url": part["source_url"].iloc[0] if "source_url" in part and part["source_url"].nunique() == 1 else None})
+    return pd.DataFrame(out, columns=cols + ["source_url"])
 
 
 # ---------------------------------------------------------------------------
 # comparison with official figures
 # ---------------------------------------------------------------------------
 def compare_with_official(estimates: pd.DataFrame, official: pd.DataFrame) -> pd.DataFrame:
-    """Sum per-draw estimates inside each official period (same game, scope and
-    method) and report the error against official sales converted to tickets."""
+    """Compare only equal scope and full periods with independent draw coverage,
+    a single known base price, and a benchmark explicitly excluding add-ons."""
     rows = []
     for o in official.itertuples():
-        price = rules.current_era(o.game).price
-        official_tickets = o.sales_dollars / price
+        if not _truthy(getattr(o, "base_play_only", None)) or not math.isfinite(o.sales_dollars) or o.sales_dollars <= 0:
+            continue
+        era = rules.era_for(o.game, date.fromisoformat(o.period_start))
+        if era is None or not era.contains(date.fromisoformat(o.period_end)):
+            continue
+        expected = getattr(o, "expected_draws", None)
+        if expected is None or not math.isfinite(expected) or expected < 1 or int(expected) != expected:
+            continue
+        official_tickets = o.sales_dollars / era.price
         mask = ((estimates["game"] == o.game) & (estimates["scope"] == o.scope)
                 & (estimates["draw_date"] >= o.period_start) & (estimates["draw_date"] <= o.period_end))
         for method, part in estimates[mask].groupby("method"):
+            if len(part) != expected or part["draw_date"].nunique() != expected:
+                continue
             est = part["tickets"].sum()
             rows.append({"game": o.game, "scope": o.scope, "method": method,
                          "period_start": o.period_start, "period_end": o.period_end,

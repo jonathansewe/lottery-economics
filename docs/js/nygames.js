@@ -613,7 +613,7 @@
     var L = N.last12, src = '<a href="' + esc(N.source.url) + '">NY Open Data, ' + esc(N.source.title) + "</a>";
     var html = "<h3>New York's actual sales</h3>" +
       '<p class="muted">Every lottery retailer in the state reports its sales by game every day; these are those reports added up (' + src + "). " +
-      "They are real figures, not estimates, and they are <strong>New York's sales only</strong>: Powerball and Mega Millions are also sold in other states. " +
+      "These are <strong>reported New York sales dollars by business date</strong>, not national volumes or per-draw totals. " +
       "\"Plays\" are counted only where one play has one price.</p>" +
       '<p class="calc-big">' + bigUsd(L.total) + ' <small class="muted" style="font-size:1rem;font-weight:500">of draw-game tickets in New York, ' + mLabel(L.from) + " – " + mLabel(L.to) + "</small></p>";
     var rows = L.rows.map(function (r) {
@@ -625,7 +625,7 @@
       "and the Instant Win games sold with Numbers, Win 4 and Take 5. Plays for Numbers, Win 4 and Quick Draw are not shown because " + esc(N.games.ny_numbers.why_no_plays) +
       ". NY Lotto is $1 for two plays. Mega Millions plays are priced by the draw they were bought for ($2 until the 2025-04-04 draw, $5 from 2025-04-08).</p>";
     var F = N.facts, facts = [];
-    if (F.powerball_top_month) facts.push("Powerball sales follow the jackpot, not the calendar: New York's biggest month was " + mLabel(F.powerball_top_month) + " at " + bigUsd(F.powerball_top_sales) +
+    if (F.powerball_top_month) facts.push("The highest Powerball sales month in this New York dataset was " + mLabel(F.powerball_top_month) + " at " + bigUsd(F.powerball_top_sales) +
       ", against " + bigUsd(F.powerball_median_month) + " in a typical (median) month.");
     var M = F.mega_millions_price_change;
     if (M) facts.push("When Mega Millions went from $2 to $5 a play in April 2025, New York plays fell from " + bigNum(M.plays_before) + " to " + bigNum(M.plays_after) + " a month (" +
@@ -657,34 +657,29 @@
   function salesTab(el, D) {
     var S = D.sales, N = S.ny;
     var top = N && N.available ? nySales(N, D) : "";
-    var shares = tbl(["Game", "Share of sales funding the jackpot", "Scope"], Object.keys(S.shares).map(function (g) {
-      var s = S.shares[g];
-      return [esc(D.games[g].label), s.share == null ? "not found: method (a) off" : pct(s.share, 0) + (s.verified ? "" : UNV), S.scope[g] === "national" ? "national (all states)" : "New York only"];
-    }));
-    var intro = "<h3>Estimated tickets per draw</h3>" +
-      '<p class="muted">Two independent estimates of tickets sold per draw: <strong>(a)</strong> how much the cash jackpot grew, divided by the share of sales that funds it; ' +
-      "<strong>(b)</strong> how many people won each prize tier, divided by that tier's odds. " +
-      "<strong>Powerball and Mega Millions estimates are national</strong> (all participating states), not New York's sales.</p>";
-    if (!S.available) {
-      el.innerHTML = top + intro + '<div class="notice"><strong>No estimator inputs yet.</strong> The estimates need jackpot amounts and winner counts per draw from the official sites, ' +
-        "which were unreachable when this was built. The input files are <code>data/sales/*.csv</code>; see <code>data/sales/README.md</code>." +
-        (top ? " New York's actual sales above don't depend on them." : "") + "</div>" + shares;
-      if (top) drawNySales(el, N);
-      return;
-    }
-    var series = {};
-    S.estimates.forEach(function (r) {
-      var key = D.games[r.game].label + " · " + (r.method === "winner_counts" ? "winners" : "jackpot growth") + " · " + r.scope;
-      (series[key] = series[key] || []).push({ x: new Date(r.draw_date), y: r.tickets });
-    });
-    el.innerHTML = top + intro + '<div class="chart" id="sales-chart"></div>' +
-      (S.comparisons.length ? "<h3>Against official sales</h3>" + tbl(["Game", "Method", "Period", "Official tickets", "Estimated", "Error"], S.comparisons.map(function (c) {
-        return [esc(D.games[c.game].label), esc(c.method), c.period_start + " – " + c.period_end, Math.round(c.official_tickets).toLocaleString("en-US"),
-                Math.round(c.estimated_tickets).toLocaleString("en-US"), (c.error_pct >= 0 ? "+" : "") + c.error_pct.toFixed(1) + "%"];
-      }), [false, false, false, true, true, true]) : '<p class="fineprint">No official sales figures loaded, so the error can\'t be reported yet.</p>') + shares;
+    var intro = "<h3>Estimated plays per draw</h3>" +
+      '<p class="muted">These are <strong>modeled entries into a draw, not tickets counted at checkout</strong>. ' +
+      "The winner-count method divides the total winning plays in the included tiers by the sum of those tiers’ probabilities. " +
+      "Powerball’s sample uses all participating jurisdictions and includes Power Play winners as entries in the base draw, not as extra plays. " +
+      "A physical ticket can contain several plays. Popular number combinations can distort estimates in either direction.</p>";
+    var examples = S.available ? tbl(["Game", "Draw date", "Scope", "Modeled plays", "Input"], S.estimates.map(function (r) {
+      var src = typeof r.source_url === "string" && /^https:\/\/www\.powerball\.com\/draw-result\?/.test(r.source_url)
+        ? '<a href="' + esc(r.source_url) + '">Official prize counts</a>' : "—";
+      return [esc(D.games[r.game].label), esc(r.draw_date), r.scope === "national" ? "All participating jurisdictions" : "New York",
+        bigNum(r.tickets), src];
+    }), [false, false, false, true, false]) : '<p class="notice">No modeled draw estimates are available.</p>';
+    var comparison = S.comparisons.length ? "<h4>Same-scope validation</h4>" +
+      tbl(["Game", "Scope", "Period", "Reported base plays", "Modeled plays", "Error"], S.comparisons.map(function (c) {
+        return [esc(D.games[c.game].label), esc(c.scope), esc(c.period_start + " – " + c.period_end),
+          bigNum(c.official_tickets), bigNum(c.estimated_tickets), (c.error_pct >= 0 ? "+" : "") + c.error_pct.toFixed(1) + "%"];
+      }), [false, false, false, true, true, true]) :
+      '<p class="fineprint">No matching reported national per-draw sales are available here, so the model’s real-world error is unknown. ' +
+      "Do not compare these selected national draws with the New York business-month totals above.</p>";
+    el.innerHTML = top + intro + examples + comparison +
+      '<details><summary>Why no cash-jackpot-growth estimate for Powerball or Mega Millions?</summary>' +
+      '<p>Cash jackpot growth also depends on sales projections, rounding and the share allocated to the jackpot. ' +
+      'A reliable input for that share was not verified for these estimates. Nothing here predicts future sales.</p></details>';
     if (top) drawNySales(el, N);
-    Charts.lines(el.querySelector("#sales-chart"), Object.keys(series).slice(0, 3).map(function (k) { return { name: k, points: series[k] }; }),
-      { ariaLabel: "Estimated tickets sold per draw", yFormat: window.d3 && d3.format(".2s") });
   }
 
   root.NYGames = { gamesTab: gamesTab, evTable: evTable, historyTab: historyTab, checkerTab: checkerTab, salesTab: salesTab,
