@@ -10,25 +10,41 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <div class="wrap">
-      <p class="eyebrow">Lottery Economics</p>
-      <h1>What a $1 lottery ticket really returns, worked out from exact odds and real draw data.</h1>
-      <p class="lede">Every number has the same odds. "Hot numbers" are noise. Below is the math, then the evidence.</p>
+    <div class="wrap masthead">
+      <a class="wordmark" href="#main">Lottery Economics</a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#odds">Odds</a><a href="#games">NY games</a><a href="#money">Schools &amp; maps</a><a href="#won">Winnings</a>
+      </nav>
     </div>
   </header>
 
   <main id="main">
-    <section class="wrap" aria-labelledby="headline-title">
-      <h2 id="headline-title" class="visually-hidden">Return per dollar</h2>
-      <div class="hero-grid" id="hero" aria-live="polite">
-        <p class="muted">Loading…</p>
+    <section class="wrap feature" aria-labelledby="headline-title" id="odds">
+      <div class="feature-intro">
+        <p class="eyebrow">New York · Public data</p>
+        <h1 id="headline-title">Where does your lottery dollar go?</h1>
+        <p class="lede">See what a ticket returns on average, then follow the money from the store to the school district.</p>
+        <div class="feature-actions"><a class="primary-link" href="#calculator">See the odds</a><a class="plain-link" href="#money">Follow the money</a></div>
       </div>
-      <p class="fineprint" id="hero-note"></p>
+      <div class="feature-dollar">
+        <h2>How New York splits $1</h2>
+        <p class="fineprint feature-caption">Statewide ticket sales, not the payout on an individual ticket.</p>
+        <div id="split-bar" aria-live="polite"><p class="muted">Loading the breakdown…</p></div>
+        <details class="source-details" id="split-source"><summary>Source and coverage</summary><p class="fineprint" id="split-note"></p></details>
+      </div>
+    </section>
+    <section class="wrap section-rule" aria-labelledby="example-title">
+      <h2 id="example-title">What players get back</h2>
+      <p class="muted">Three examples from the odds model. Averages are not predictions.</p>
+      <div class="hero-grid" id="hero" aria-live="polite"><p class="muted">Loading…</p></div>
+      <details class="source-details"><summary>See the assumptions</summary><p class="fineprint" id="hero-note"></p></details>
     </section>
 
-    <section class="wrap" aria-labelledby="map-title">
-      <h2 id="map-title">Explore by state</h2>
+    <section class="wrap section-rule" aria-labelledby="map-title" id="games">
+      <h2 id="map-title">Explore New York games</h2>
       <p class="muted">New York has the full deep dive: all ten games, draw history, a number checker, a number generator with a virtual wallet, and ticket sales. Every other state shows which of the two national games it sells, plus a link to its lottery's website.</p>
+      <p><button type="button" class="jump-game" data-open="NY">Open New York games</button></p>
+      <details class="map-disclosure"><summary>Explore the U.S. map</summary>
       <div class="legend" aria-hidden="true">
         <span><i class="swatch sw-deep"></i>Deep dive</span>
         <span><i class="swatch sw-sells"></i>Sells Powerball / Mega Millions</span>
@@ -39,6 +55,7 @@
         <summary>All jurisdictions as a list (includes Puerto Rico and the U.S. Virgin Islands)</summary>
         <ul id="state-buttons"></ul>
       </details>
+      </details>
     </section>
 
     <section class="wrap" id="panel" aria-live="polite" tabindex="-1">
@@ -47,16 +64,13 @@
 
     <section class="wrap money" aria-labelledby="money-title" id="money">
       <h2 id="money-title">Where the money goes</h2>
-      <p class="muted">New York sells about $7.8 billion of lottery tickets a year. Who buys them, and do the schools the lottery is meant to fund actually come out ahead? Every number below is computed from the state's own data.</p>
+      <p class="muted">Compare ticket sales by neighborhood with what schools receive. Sales are recorded where tickets are sold; they do not identify where buyers live.</p>
       <div class="hero-grid" id="money-cards" aria-live="polite"><p class="muted">Loading…</p></div>
 
-      <h3>Where each $1 goes</h3>
-      <div id="split-bar"></div>
-      <p class="fineprint" id="split-note"></p>
-      <h4>Cents per $1 that go to schools, by game</h4>
+      <h3>Cents per $1 that go to schools, by game</h3>
       <div id="edu-by-game" class="mbars"></div>
 
-      <h3>Who buys the tickets</h3>
+      <h3>Where tickets are sold</h3>
       <p class="muted">Every census tract in the state, grouped into fifths from least to most poverty. Bars show lottery sales as a share of the neighbourhood's total household income.</p>
       <div class="seg-toggle" role="group" aria-label="Area">
         <button type="button" data-who="state" aria-pressed="true">New York State</button>
@@ -82,12 +96,12 @@
       <h3>Does lottery money add to school aid?</h3>
       <p id="audit-lead"></p>
       <div id="audit-chart" class="chart"></div>
-      <p>The Lottery's own annual report says its money "is distributed to local school districts by the same statutory formula used to distribute other state aid to education." So the question is not whether lottery money reaches schools (it does), but whether schools get more in total because of it. If lottery money were extra, total aid would dip when lottery aid dips. It doesn't:</p>
+      <p>The Lottery's own annual report says its money "is distributed to local school districts by the same statutory formula used to distribute other state aid to education." So the question is not whether lottery money reaches schools (it does), but whether schools get more in total because of it. Comparing years when lottery aid fell shows what happened to total aid, but cannot establish what would have happened without the lottery:</p>
       <div class="table-scroll" id="fell-table"></div>
       <p id="audit-fit"></p>
       <div id="share-hist" class="chart"></div>
       <p id="share-note"></p>
-      <p class="notice"><strong>What this means.</strong> The legislature decides how much school aid each district gets. Lottery profits then pay for part of that amount, and the general fund pays the rest. In effect, a lottery dollar replaces a tax dollar rather than adding one. In 1998 the State Comptroller reached the same conclusion. The year-to-year data above can't prove it on their own, but nothing in them points the other way.</p>
+      <p class="notice"><strong>What this means.</strong> The legislature decides how much school aid each district gets. Lottery profits then pay for part of that amount, and the general fund pays the rest. The results are consistent with one source of aid replacing another, but they do not show what the state would have spent without the lottery.</p>
 
       <h3>Where the money comes back</h3>
       <p class="muted">For each school district: the education money its own ticket sales raised (each game's sales × that game's share for schools), against the lottery aid it received. Poorer districts get more back, because the aid formula favours them.</p>
@@ -145,9 +159,9 @@
       <h2 id="about-title">How to read this</h2>
       <ul class="plain">
         <li><strong>Expected value (EV) per $1</strong> is the average amount you get back for every dollar you spend, averaged over every possible draw. Anything under $1.00 loses money on average.</li>
-        <li>The <strong>advertised jackpot</strong> is paid out over 30 years as an annuity. The lump sum ("cash value") is less than half of it. Taxes then take more than half of that.</li>
+        <li>The <strong>advertised jackpot</strong> is paid out over 30 years as an annuity. The lump sum ("cash value") is lower and varies by draw. Actual taxes depend on the prize and the winner’s circumstances.</li>
         <li>A <strong>bigger jackpot sells more tickets</strong>, which raises the chance you have to split it. The calculator models this with a Poisson distribution.</li>
-        <li>The <strong>number generator</strong> will suggest picks, but no pick has better odds than any other. Every combination has exactly the same chance. Avoiding popular patterns only means fewer people would split a shared prize with you.</li>
+        <li>The <strong>number generator</strong> will suggest picks, but no pick has better odds than any other. Every combination has exactly the same chance. A less popular combination might be shared with fewer winners if it wins; that depends on what others actually play.</li>
       </ul>
       <p class="fineprint" id="sources"></p>
     </section>
