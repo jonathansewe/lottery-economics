@@ -7,3 +7,4 @@
 - LE-005 (2026-12-16): Separate the before-tax return, illustrative top-rate scenario, and estimated withholding at claim. Retain the existing numerical model in this pass and disclose its approximation where results are used; do not label any result as actual tax owed.
 - LE-006 (2026-12-16): Treat the June 2026 NYSGC rules as evidence for the modeled current base tables, not provenance for archived payouts. Keep Take 5's 50% maximum cash pool separate from actual returns and free plays.
 - LE-007 (2026-12-16): Keep recent Quick Draw bundled by month; older data is optional and fetched one date at a time from NY Open Data. Do not download the full state archive into a visitor's browser or assume date coverage means completeness.
+- LE-008 (2026-12-16): Date-specific checks use one modeled rule era and saved draws for the exact day. A number match is educational only, not ticket validation, prize determination or proof of complete archives.
