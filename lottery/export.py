@@ -99,12 +99,12 @@ def coverage_note(game: str, first_draw: str | None) -> str:
         return "Draw data has not been ingested yet."
     first = date.fromisoformat(first_draw)
     if launch is None:
-        return f"NY Open Data starts {first}. The game's launch date was not verified, so earlier draws may exist."
+        return f"This site's archive starts {first}. The game's launch date was not verified, so earlier draws may exist."
     if first > launch:
         tag = "" if verified else " (unverified)"
-        return (f"NY Open Data starts {first}, but the game began {launch}{tag}: {note}. "
-                "Earlier draws are not in this dataset and are not shown or estimated.")
-    return f"NY Open Data covers the game from its start ({first})."
+        return (f"This site's archive starts {first}, but the game began {launch}{tag}: {note}. "
+                "Earlier draws are not bundled here and are not estimated.")
+    return f"This site's first archived draw is {first}. Dates alone do not establish complete coverage."
 
 
 def _quick_draw_summary(data_dir: Path) -> dict:
@@ -159,10 +159,11 @@ def export_draws(data_dir: Path = ingest.DATA_DIR, out_dir: Path = OUT,
                      coverage=coverage_note(game, first))
         if game == "quick_draw" and entry.get("all_years"):
             first_qd = str(load_tidy(game, data_dir, {entry["all_years"][0]})["draw_date"].min())
-            entry["first_draw"] = first_qd
-            entry["coverage"] = (coverage_note(game, first_qd)
-                                 + f" Every draw is listed for {', '.join(map(str, entry['recent_years']))};"
-                                 " earlier years are summarised as per-number counts.")
+            entry["first_ingested_draw"] = first_qd
+            entry["first_draw"] = first
+            entry["coverage"] = (f"Bundled draw records span {first} to {entry['last_draw']}. "
+                                 f"Earlier ingested years ({first_qd} onward) are summarised as per-number counts. "
+                                 "This range does not guarantee that every scheduled draw is present.")
         index[game] = entry
     _write_json(out_dir / "index.json", {"games": index})
     return index

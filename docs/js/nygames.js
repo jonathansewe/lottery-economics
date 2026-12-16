@@ -139,6 +139,38 @@
     historyGame(el.querySelector("#hist-body"), D, gs[0]);
   }
 
+  // Fetch only a date the visitor requests; no API requests on page/tab load.
+  var QD_SOURCE = "https://data.ny.gov/resource/7sqk-ycpk.json";
+  var QD_FIRST = "2013-01-01";
+  var QD_LIMIT = 500;
+
+  function quickDrawQuery(day, last) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < QD_FIRST || day >= last) return null;
+    var date = new Date(day + "T00:00:00Z");
+    if (!Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== day) return null;
+    var u = new URL(QD_SOURCE);
+    u.searchParams.set("$select", "draw_date,draw_time,draw_number,winning_numbers");
+    u.searchParams.set("$where", "draw_date = '" + day + "T00:00:00.000'");
+    u.searchParams.set("$order", "draw_number ASC");
+    u.searchParams.set("$limit", String(QD_LIMIT));
+    return u.toString();
+  }
+
+  function quickDrawRows(data, day) {
+    if (!Array.isArray(data) || data.length >= QD_LIMIT) throw new Error("Incomplete or invalid state response.");
+    var seen = new Set();
+    return data.map(function (r) {
+      if (!r || r.draw_date !== day + "T00:00:00.000" || !/^\d{1,2}:\d{2}(?::\d{2})?$/.test(r.draw_time) ||
+          !/^\d+$/.test(r.draw_number) || typeof r.winning_numbers !== "string") throw new Error("Invalid draw in state response.");
+      var numbers = r.winning_numbers.trim().split(/\s+/).map(Number);
+      var id = Number(r.draw_number);
+      if (!Number.isSafeInteger(id) || id < 1 || seen.has(id) || numbers.length !== 20 || new Set(numbers).size !== 20 ||
+          !numbers.every(function (n) { return Number.isInteger(n) && n >= 1 && n <= 80; })) throw new Error("Invalid draw in state response.");
+      seen.add(id);
+      return [day, r.draw_time, numbers, null, null, id];
+    });
+  }
+
   function historyGame(el, D, g) {
     var idx = D.draws && D.draws.games[g];
     var G = D.games[g];
@@ -149,23 +181,80 @@
       return;
     }
     var periods = idx.files.map(function (f) { return f.period; }).reverse();
+    var cutoff = g === "quick_draw" && periods.length ? periods[periods.length - 1] + "-01" : null;
+    var hasOlder = cutoff && cutoff > QD_FIRST;
     el.innerHTML = '<p class="fineprint">' + esc(idx.coverage) + (idx.largest_gap_days > 7 ? " Longest gap between draws: " + idx.largest_gap_days + " days (shown as-is, never filled in)." : "") + "</p>" +
-      '<div class="chart-controls"><label>Period<select class="h-period"><option value="__all">All' + (idx.recent_only ? " recent" : "") + " (" + idx.files.length + " files)</option>" +
+      (idx.dataset_id ? '<p class="fineprint">Source: <a href="https://data.ny.gov/d/' + esc(idx.dataset_id) + '">NY Open Data</a>. Bundled records: ' + idx.rows.toLocaleString("en-US") + ".</p>" : "") +
+      '<div class="chart-controls"><label>Period<select class="h-period">' +
+      (g === "quick_draw" ? "" : '<option value="__all">All (' + idx.files.length + " files)</option>") +
+      (hasOlder ? '<option value="__source">Older date (NY Open Data)</option>' : "") +
       periods.map(function (p, i) { return '<option value="' + p + '"' + (i === 0 ? " selected" : "") + ">" + p + "</option>"; }).join("") + "</select></label>" +
       '<label>Date starts with<input class="h-date" placeholder="2024-05" size="10"></label>' +
       '<label>Contains number<input class="h-num" inputmode="numeric" size="6"></label>' +
-      '<button type="button" class="close h-csv">Download CSV</button></div><div class="h-table" aria-live="polite"></div>';
+      '<button type="button" class="close h-csv">Download CSV</button></div>' +
+      (hasOlder ? '<div class="h-source" hidden><p class="fineprint">Pick a date from 2013-01-01 to before ' + cutoff +
+        '. Loading sends only the date query to NY Open Data. Source availability can vary.</p><label>Older draw date <input class="h-source-date" type="date" min="' + QD_FIRST + '"></label> ' +
+        '<button type="button" class="close h-source-load">Load older draws</button></div>' : "") +
+      '<div class="h-table" aria-live="polite"></div>';
     var st = { rows: [], sortDir: -1, page: 0 };
     var q = function (c) { return el.querySelector(c); };
+    var table = q(".h-table"), request = 0, busy = false, currentDay = null;
+    function current(token) { return token === request && table === q(".h-table"); }
     function load() {
+      var token = ++request;
       var p = q(".h-period").value;
+      if (hasOlder) q(".h-source").hidden = p !== "__source";
+      st.rows = []; currentDay = null; busy = true;
+      q(".h-csv").disabled = true;
+      if (p === "__source") {
+        q(".h-table").innerHTML = '<p class="muted">Select an older draw date and choose Load older draws.</p>';
+        return;
+      }
       var files = idx.files.filter(function (f) { return p === "__all" || f.period === p; });
       q(".h-table").innerHTML = '<p class="muted">Loading…</p>';
       Promise.all(files.map(function (f) { return loadFile(f.file); })).then(function (parts) {
-        st.rows = [].concat.apply([], parts.map(function (x) { return x.rows; }));
-        st.page = 0;
-        render();
-      }).catch(function (e) { q(".h-table").innerHTML = '<p class="notice">Could not load ' + esc(e.message) + "</p>"; });
+        if (!current(token)) return;
+        finish([].concat.apply([], parts.map(function (x) { return x.rows; })));
+      }).catch(function (e) {
+        if (current(token)) q(".h-table").innerHTML = '<p class="notice">Could not load ' + esc(e.message) + "</p>";
+      });
+    }
+    function finish(rows) {
+      busy = false;
+      st.rows = rows;
+      st.page = 0;
+      q(".h-csv").disabled = !rows.length;
+      render();
+    }
+    if (hasOlder) {
+      q(".h-source-date").addEventListener("input", load);
+      q(".h-source-load").addEventListener("click", function () {
+        var day = q(".h-source-date").value, url = quickDrawQuery(day, cutoff);
+        var token = ++request;
+        st.rows = []; currentDay = null; busy = true;
+        q(".h-csv").disabled = true;
+        if (!url) {
+          q(".h-table").textContent = "Choose a valid date from " + QD_FIRST + " to before " + cutoff + ".";
+          return;
+        }
+        q(".h-table").textContent = "Loading from NY Open Data…";
+        fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(12000) }).then(function (res) {
+          if (!res.ok) throw new Error("NY Open Data is unavailable.");
+          return res.json();
+        }).then(function (data) {
+          if (!current(token)) return;
+          var rows = quickDrawRows(data, day);
+          currentDay = day;
+          if (!rows.length) {
+            q(".h-table").textContent = "NY Open Data returned no records for " + day + ". That does not mean no drawings took place.";
+            return;
+          }
+          q(".h-date").value = "";
+          finish(rows);
+        }).catch(function () {
+          if (current(token)) q(".h-table").textContent = "Could not verify records from NY Open Data right now. Try again later.";
+        });
+      });
     }
     function filtered() {
       var d = q(".h-date").value.trim(), n = q(".h-num").value.trim();
@@ -185,6 +274,7 @@
     var hasSpecial = function () { return st.rows.some(function (r) { return r[3] != null; }); };
     var hasMult = function () { return st.rows.some(function (r) { return r[4] != null; }); };
     function render() {
+      if (busy) return;
       var rows = filtered(), pages = Math.max(1, Math.ceil(rows.length / PAGE));
       st.page = Math.min(st.page, pages - 1);
       var slice = rows.slice(st.page * PAGE, st.page * PAGE + PAGE);
@@ -220,7 +310,7 @@
       }));
       var a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/csv" }));
-      a.download = g + "-" + q(".h-period").value.replace("__all", "all") + ".csv";
+      a.download = g + "-" + (currentDay || q(".h-period").value.replace("__all", "all")) + ".csv";
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -472,5 +562,5 @@
   }
 
   root.NYGames = { gamesTab: gamesTab, evTable: evTable, historyTab: historyTab, checkerTab: checkerTab, salesTab: salesTab,
-                   util: { esc: esc, dollars: dollars, money: money, oneIn: oneIn, tbl: tbl, era: era, matchText: matchText, loadFile: loadFile, UNV: UNV } };
+                   util: { quickDrawQuery: quickDrawQuery, quickDrawRows: quickDrawRows, esc: esc, dollars: dollars, money: money, oneIn: oneIn, tbl: tbl, era: era, matchText: matchText, loadFile: loadFile, UNV: UNV } };
 })(this);
