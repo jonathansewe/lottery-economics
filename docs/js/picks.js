@@ -10,6 +10,27 @@
 
   // Games the generator covers: pick-k-numbers games with a current rules era.
   var GAMES = ["powerball", "mega_millions", "ny_lotto", "take5", "millionaire_for_life"];
+  var SIMPLE_GAMES = ["ny_numbers", "win4", "pick10", "quick_draw"];
+
+  function choose(n, k) {
+    var r = 1;
+    for (var j = 1; j <= k; j++) r = r * (n - j + 1) / j;
+    return Math.round(r);
+  }
+
+  // Ordered digits repeat and preserve zeros. Keno matches an unordered selection
+  // against a larger draw, so the chance of matching all spots is C(20,k)/C(80,k).
+  function simplePick(game, era, spots, rand) {
+    if (SIMPLE_GAMES.indexOf(game) < 0 || !era) throw new Error("Unsupported game.");
+    if (game === "ny_numbers" || game === "win4") {
+      var digits = "";
+      for (var i = 0; i < era.white_drawn; i++) digits += Math.floor(rand() * era.white_pool);
+      return { digits: digits, oneIn: Math.pow(era.white_pool, era.white_drawn) };
+    }
+    var k = game === "pick10" ? 10 : spots;
+    if (!Number.isInteger(k) || k < 1 || k > 10) throw new Error("Select 1 to 10 spots.");
+    return { numbers: sample(era.white_pool, k, rand), oneIn: choose(era.white_pool, k) / choose(era.white_drawn, k) };
+  }
 
   /* Seeded PRNG for tests and reproducible runs (mulberry32). Returns floats in [0, 1). */
   function seeded(seed) {
@@ -200,7 +221,7 @@
       .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.time === "midday" ? -1 : b.time === "midday" ? 1 : 0); });
   }
 
-  var api = { GAMES: GAMES, seeded: seeded, sample: sample, popularPatterns: popularPatterns, ballCounts: ballCounts,
+  var api = { GAMES: GAMES, SIMPLE_GAMES: SIMPLE_GAMES, simplePick: simplePick, seeded: seeded, sample: sample, popularPatterns: popularPatterns, ballCounts: ballCounts,
               extremes: extremes, suggest: suggest, match: match, tierFor: tierFor, prizeValue: prizeValue, meanMultiplier: meanMultiplier,
               replay: replay, pastVsTrue: pastVsTrue, walkForward: walkForward, fromRows: fromRows };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

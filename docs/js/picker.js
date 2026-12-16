@@ -39,24 +39,27 @@
 
   function tab(el, D) {
     var U = root.NYGames.util, esc = U.esc;
-    var gs = P.GAMES.filter(function (g) { return D.games[g] && D.draws && D.draws.games[g] && D.draws.games[g].available; });
-    el.innerHTML = '<p class="muted">Get a suggested pick, then see what playing it every draw would really have done, using New York\'s actual winning numbers. ' +
-      "<strong>No pick method changes your chance of winning.</strong> Every combination is exactly as likely as every other one. The tests below check that on the real draws.</p>" +
-      '<form class="calc" id="pk-form" onsubmit="return false">' +
+    var gs = P.GAMES.concat(P.SIMPLE_GAMES).filter(function (g) { return D.games[g] && !D.games[g].retired; });
+    el.innerHTML = '<p class="muted">Generate a sample pick for current New York draw games. No pick method improves your odds. Compare like-for-like plays in the same game and play type. No tickets are purchased.</p>' +
+      '<form class="calc" id="pk-form">' +
       '<label>Game<select id="pk-game">' + gs.map(function (g) { return '<option value="' + g + '">' + esc(D.games[g].label) + "</option>"; }).join("") + "</select></label>" +
-      '<label>How to pick<select id="pk-strat">' + STRATS.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + "</option>"; }).join("") + "</select></label>" +
+      '<label id="pk-spots-l" hidden>Quick Draw spots<select id="pk-spots">' + Array.from({length: 10}, function (_, i) { return '<option' + (i === 4 ? ' selected' : '') + '>' + (i + 1) + '</option>'; }).join('') + '</select></label>' +
+      '<label id="pk-strat-l">How to pick<select id="pk-strat">' + STRATS.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + "</option>"; }).join("") + "</select></label>" +
       '<label id="pk-mine-l" hidden>Your numbers<input id="pk-mine" autocomplete="off"></label>' +
       '<label id="pk-sp-l" hidden>Special ball<input id="pk-sp" inputmode="numeric" autocomplete="off"></label>' +
-      '<label>Play every draw in<select id="pk-period">' + PERIODS.map(function (p, i) { return '<option value="' + p[0] + '"' + (i === 1 ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select></label>" +
-      '<label>Virtual wallet ($)<input id="pk-budget" type="number" min="1" step="1" value="100" inputmode="numeric"></label>' +
-      '<label class="check"><input type="checkbox" id="pk-unlimited"> No limit: keep buying even when the wallet is empty</label>' +
+      '<label id="pk-period-l">Play every draw in<select id="pk-period">' + PERIODS.map(function (p, i) { return '<option value="' + p[0] + '"' + (i === 1 ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select></label>" +
+      '<label id="pk-budget-l">Virtual wallet ($)<input id="pk-budget" type="number" min="1" step="1" value="100" inputmode="numeric"></label>' +
+      '<label id="pk-unlimited-l" class="check"><input type="checkbox" id="pk-unlimited"> No limit: keep buying even when the wallet is empty</label>' +
       '<div><button type="submit" class="close" id="pk-go">Suggest numbers</button></div></form>' +
       '<div id="pk-ticket" aria-live="polite"></div><div id="pk-wallet"></div><div class="chart" id="pk-chart"></div><div id="pk-odds"></div><div id="pk-test"></div>';
     var q = function (c) { return el.querySelector(c); };
-    var ticket = null, ticketKey = null;
+    var ticket = null, ticketKey = null, attempt = 0;
 
     function setup() {
-      var e = U.era(D, q("#pk-game").value), mine = q("#pk-strat").value === "mine";
+      var g = q("#pk-game").value, e = U.era(D, g), simple = P.SIMPLE_GAMES.indexOf(g) >= 0;
+      var mine = !simple && q("#pk-strat").value === "mine";
+      ["strat", "period", "budget", "unlimited"].forEach(function (id) { q("#pk-" + id + "-l").hidden = simple; });
+      q("#pk-spots-l").hidden = g !== "quick_draw";
       q("#pk-mine-l").hidden = !mine;
       q("#pk-sp-l").hidden = !(mine && e.special_pool && !e.bonus);
       q("#pk-mine").placeholder = e.white_drawn + " numbers from 1–" + e.white_pool;
@@ -67,16 +70,32 @@
     }
 
     function load(g) {
-      var idx = D.draws.games[g];
+      var idx = D.draws && D.draws.games[g];
+      if (!idx || !idx.available) return Promise.resolve([]);
       return Promise.all(idx.files.map(function (f) { return U.loadFile(f.file); }))
         .then(function (parts) { return [].concat.apply([], parts.map(function (p) { return p.rows; })); });
     }
 
+    function showSimple(g) {
+      var e = U.era(D, g), pick = P.simplePick(g, e, +q("#pk-spots").value, rand);
+      var example = pick.digits !== undefined ? pick.digits : pick.numbers.join(" · ");
+      q("#pk-ticket").innerHTML = '<h3>Sample pick</h3><p class="pk-balls"><strong>' + esc(example) + "</strong></p><p>" +
+        (pick.digits !== undefined ? "Straight (exact order), including any leading zero. Chance of an exact match: " :
+          "Chance all selected numbers match in one draw: ") + "<strong>" + U.oneIn(pick.oneIn) +
+        "</strong>. Every pick of this type has the same chance.</p><p>Historical wallet replay isn’t available for this game here.</p>";
+    }
+
     function run(fresh) {
-      var g = q("#pk-game").value, strat = q("#pk-strat").value, period = q("#pk-period").value;
+      var token = ++attempt;
+      clear();
+      var g = q("#pk-game").value;
+      if (P.SIMPLE_GAMES.indexOf(g) >= 0) { showSimple(g); return; }
+      var target = q("#pk-ticket");
+      var strat = q("#pk-strat").value, period = q("#pk-period").value;
       var G = D.games[g], e = U.era(D, g), S = spec(e), O = G.odds[G.current_era];
       q("#pk-ticket").innerHTML = '<p class="muted">Loading draws…</p>';
       load(g).then(function (rows) {
+        if (token !== attempt || target !== q("#pk-ticket")) return;
         var draws = P.fromRows(rows, e.first_draw);
         if (!draws.length) { q("#pk-ticket").innerHTML = '<p class="notice">No draws on file for the current rules.</p>'; return; }
         var last = draws[draws.length - 1].date;
@@ -105,6 +124,7 @@
         q("#pk-odds").innerHTML = oddsHtml(g, e, ticket, history, start);
         q("#pk-test").innerHTML = testHtml(G, S, draws);
       }).catch(function (err) {
+        if (token !== attempt || target !== q("#pk-ticket")) return;
         q("#pk-ticket").innerHTML = '<p class="notice">Could not load the draws (' + esc(err.message) + ").</p>";
       });
     }
@@ -227,14 +247,18 @@
         " matches per draw. \"Within luck\" means within two standard errors (±" + (2 * hot.se).toFixed(3) + "). Ties between equal counts are broken at random, so the figures move slightly each time.</p>";
     }
 
-    q("#pk-game").addEventListener("change", function () { setup(); run(true); });
+    q("#pk-game").addEventListener("change", function () {
+      setup();
+      if (P.SIMPLE_GAMES.indexOf(q("#pk-game").value) < 0) run(true);
+      else { attempt++; clear(); q("#pk-ticket").replaceChildren(); }
+    });
+    q("#pk-spots").addEventListener("change", function () { q("#pk-ticket").replaceChildren(); });
     q("#pk-strat").addEventListener("change", function () { setup(); run(true); });
     q("#pk-period").addEventListener("change", function () { run(false); });
     q("#pk-budget").addEventListener("change", function () { run(false); });
     q("#pk-unlimited").addEventListener("change", function () { setup(); run(false); });
-    q("#pk-go").addEventListener("click", function () { run(true); });
+    q("#pk-form").addEventListener("submit", function (event) { event.preventDefault(); run(true); });
     setup();
-    run(true);
   }
 
   root.Picker = { tab: tab };

@@ -8,3 +8,4 @@
 - LE-006 (2026-12-16): Treat the June 2026 NYSGC rules as evidence for the modeled current base tables, not provenance for archived payouts. Keep Take 5's 50% maximum cash pool separate from actual returns and free plays.
 - LE-007 (2026-12-16): Keep recent Quick Draw bundled by month; older data is optional and fetched one date at a time from NY Open Data. Do not download the full state archive into a visitor's browser or assume date coverage means completeness.
 - LE-008 (2026-12-16): Date-specific checks use one modeled rule era and saved draws for the exact day. A number match is educational only, not ticket validation, prize determination or proof of complete archives.
+- LE-009 (2026-12-16): Generate sample picks for all current draw games. Keep ordered digit suggestions in straight format and match-all-spot odds separate from any-prize odds. Do not offer cash play or invent replay payouts for generator-only games.
