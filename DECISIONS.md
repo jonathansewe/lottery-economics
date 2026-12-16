@@ -5,3 +5,4 @@
 - LE-003 (2026-12-16): Do not hard-code revised figures to meet the redesign; reuse generated annual-report figures and distinguish them from model scenarios and neighborhood sales.
 - LE-004 (2026-12-16): Preserve educational, virtual-only play. Suggested numbers are allowed, never presented as improving draw odds. No accounts, sales, transactions or cloud progress.
 - LE-005 (2026-12-16): Separate the before-tax return, illustrative top-rate scenario, and estimated withholding at claim. Retain the existing numerical model in this pass and disclose its approximation where results are used; do not label any result as actual tax owed.
+- LE-006 (2026-12-16): Treat the June 2026 NYSGC rules as evidence for the modeled current base tables, not provenance for archived payouts. Keep Take 5's 50% maximum cash pool separate from actual returns and free plays.
