@@ -93,7 +93,7 @@ def test_win4_odds_and_ev():
     evs = {r["play"]: r["pre_tax"] for r in lm.game_ev(era, "none")}
     assert evs == pytest.approx({"straight": 0.5, "box_24way": 0.48, "box_12way": 0.48,
                                  "box_6way": 0.48, "box_4way": 0.48})
-    assert not any(r["verified"] for r in lm.game_ev(era))  # payouts unverified -> flagged
+    assert all(r["verified"] for r in lm.game_ev(era))  # June 2026 base table
 
 
 def test_numbers_era_is_digits_kind_and_matches_old_function():
@@ -133,11 +133,12 @@ def test_keno_probabilities_sum_to_one():
         assert sum(lm.keno_probability(era, spots, k) for k in range(spots + 1)) == 1
 
 
-def test_quick_draw_ev_below_one_and_unverified_flagged():
+def test_quick_draw_ev_below_one_and_base_prizes_verified():
     era = rules.ERAS["qd_2013"]
     evs = {r["play"]: r for r in lm.game_ev(era, "none")}
     assert all(0.4 < r["pre_tax"] < 0.7 for r in evs.values()), evs
-    assert evs["8-spot"]["verified"] and not evs["10-spot"]["verified"]
+    assert all(r["verified"] for r in evs.values())
+    assert "historical payout continuity" in era.unverified
 
 
 # --- Cash4Life / Millionaire for Life ---------------------------------------------
@@ -172,3 +173,15 @@ def test_every_game_has_ev_under_one_dollar():
             continue  # depends on the jackpot; covered in test_math
         for row in lm.game_ev(era, "none"):
             assert row["pre_tax"] < 1, (game, row)
+
+
+
+def test_commission_win4_and_take5_base_prize_scope():
+    win4 = rules.current_era("win4")
+    assert [x["prize"] for x in win4.plays] == [5000, 200, 400, 800, 1200]
+    assert [x["official_odds"] for x in win4.plays] == [10000, 416.6667, 833.3333, 1666.6667, 2500]
+    assert all(x["verified"] for x in lm.odds_rows(win4)["plays"])
+    take5 = rules.current_era("take5")
+    assert [t.pool_share for t in take5.tiers] == [0.20, 0.30, 0.50, None]
+    assert round(float(1 / lm.overall_probability(take5)), 4) == take5.official_overall_odds
+    assert "historical pool and schedule continuity" in take5.unverified

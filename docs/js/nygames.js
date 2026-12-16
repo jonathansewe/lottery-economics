@@ -24,7 +24,7 @@
   function comb(n, k) { var c = 1; for (var i = 0; i < k; i++) c = c * (n - i) / (i + 1); return Math.round(c); }
 
   function prizeText(r) {
-    if (r.prize === "PARIMUTUEL") return esc(r.label || "Pari-mutuel") + (r.typical_prize ? " · typically " + dollars(r.typical_prize) : "");
+    if (r.prize === "PARIMUTUEL") return esc(r.label || "Pari-mutuel") + (r.typical_prize ? " · modeled " + dollars(r.typical_prize) : "");
     if (r.prize === "FREE_PLAY") return esc(r.label || "Free play");
     if (r.prize === "JACKPOT") return "Jackpot";
     return (r.label ? esc(r.label) : dollars(r.prize));
@@ -44,9 +44,9 @@
     var head = "<h3>" + esc(G.label) + "</h3>" +
       '<div class="facts"><div class="fact">Price<strong>' + money(e.price) + (e.plays_per_dollar > 1 ? " per play ($1 buys " + e.plays_per_dollar + ")" : "") + "</strong></div>" +
       '<div class="fact">Draw<strong>' + esc(e.matrix) + "</strong></div>" +
-      '<div class="fact">Rules since<strong>' + e.first_draw + (e.unverified.indexOf("first_draw") >= 0 ? UNV : "") + "</strong></div>" +
+      '<div class="fact">Rule-era start<strong>' + e.first_draw + (e.unverified.indexOf("first_draw") >= 0 ? UNV : "") + "</strong></div>" +
       (e.last_draw ? '<div class="fact">Last draw<strong>' + e.last_draw + " (retired)</strong></div>" : "") +
-      (e.prize_pool_fraction ? '<div class="fact">Paid out as prizes<strong>' + pct(e.prize_pool_fraction, 0) + " of sales</strong></div>" : "") + "</div>";
+      (e.prize_pool_fraction ? '<div class="fact">Modeled prize pool<strong>' + (g === "take5" ? "up to " : "") + pct(e.prize_pool_fraction, 0) + " of sales</strong></div>" : "") + "</div>";
     var cov = D.draws && D.draws.games[g] ? '<p class="fineprint">Data coverage: ' + esc(D.draws.games[g].coverage) + "</p>" : "";
     var body;
     if (O.tiers) {
@@ -112,8 +112,8 @@
       });
     });
     return "<h3>Every NY game, per $1</h3>" +
-      tbl(["Game", "Play", "Before tax", "After tax owed", "After withholding only"], rows, [false, false, true, true, true]) +
-      '<p class="fineprint">Pari-mutuel games (NY Lotto, Take 5) return their prize-pool share of sales on average, because rollovers only move money between draws. ' +
+      tbl(["Game", "Play", "Before tax", "At illustrative top rates", "After estimated withholding"], rows, [false, false, true, true, true]) +
+      '<p class="fineprint">The NY Lotto and Take 5 rows use modeled cash-pool shares, not a payout prediction. Take 5 uses the 50% cap as an assumption and excludes free plays from cash return. ' +
       "\"For life\" prizes are valued at the lump-sum cash option. Prizes marked" + UNV + " use amounts we could not confirm.</p>";
   }
 

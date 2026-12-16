@@ -122,7 +122,7 @@ def test_mega_millions_builtin_multiplier_uses_its_average():
 def test_parimutuel_and_free_play_values():
     t5 = tiers("take5")
     vals = run(f"{json.dumps(t5)}.map(t => P.prizeValue(t, 1))")
-    assert [v["value"] for v in vals] == [pytest.approx(t5[0]["typical_prize"]), 500, 25, 1]
+    assert [v["value"] for v in vals] == [*[pytest.approx(t["typical_prize"]) for t in t5[:3]], 1]
     assert vals[3]["approx"] is False and all(v["approx"] for v in vals[:3])
 
 
