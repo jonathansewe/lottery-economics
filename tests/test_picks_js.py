@@ -122,7 +122,7 @@ def test_mega_millions_builtin_multiplier_uses_its_average():
 def test_parimutuel_and_free_play_values():
     t5 = tiers("take5")
     vals = run(f"{json.dumps(t5)}.map(t => P.prizeValue(t, 1))")
-    assert [v["value"] for v in vals] == [*[pytest.approx(t["typical_prize"]) for t in t5[:3]], 1]
+    assert [v["value"] for v in vals] == [*[pytest.approx(t["typical_prize"]) for t in t5[:3]], 0]
     assert vals[3]["approx"] is False and all(v["approx"] for v in vals[:3])
 
 
@@ -188,3 +188,25 @@ def test_keno_full_match_odds_and_spot_counts():
         try { P.simplePick('quick_draw', {white_pool:80, white_drawn:20}, s, P.seeded(2)); return false; }
         catch { return true; }
     })""")
+
+
+def test_wallet_zero_budget_and_free_plays_never_become_cash():
+    t = tiers("take5")
+    ticket = {"numbers": [1, 2, 3, 4, 5], "special": None}
+    draws = [{"date": d, "numbers": [1, 2, 20, 21, 22], "special": None}
+             for d in ["2026-01-01", "2026-01-02"]]
+    base = f"{json.dumps(ticket)}, {json.dumps(draws)}, {json.dumps(TAKE5)}, {json.dumps(t)}"
+    result = run(f"P.replay({base}, {{price: 1, budget: 1}})")
+    assert result["freePlays"] == 1 and result["wins"] == {"2": 1}
+    assert result["won"] == 0 and result["balance"] == 0 and result["brokeOn"] == "2026-01-02"
+    zero = run(f"P.replay({base}, {{price: 1, budget: 0}})")
+    assert zero["plays"] == 0 and zero["balance"] == 0 and zero["brokeOn"] == "2026-01-01"
+
+
+def test_wallet_stops_at_unknown_jackpot_without_inventing_cash():
+    t = tiers("powerball")
+    pick = {"numbers": [1, 2, 3, 4, 5], "special": 7}
+    draws = [pick | {"date": "2026-05-01"}, pick | {"date": "2026-05-04"}]
+    r = run(f"P.replay({json.dumps(pick)}, {json.dumps(draws)}, {json.dumps(PB)}, {json.dumps(t)}, {{price: 2, budget: 50}})")
+    assert r["jackpotOn"] == "2026-05-01"
+    assert r["jackpots"] == r["plays"] == 1 and r["won"] == 0 and r["balance"] == 48

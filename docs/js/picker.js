@@ -48,8 +48,7 @@
       '<label id="pk-mine-l" hidden>Your numbers<input id="pk-mine" autocomplete="off"></label>' +
       '<label id="pk-sp-l" hidden>Special ball<input id="pk-sp" inputmode="numeric" autocomplete="off"></label>' +
       '<label id="pk-period-l">Play every draw in<select id="pk-period">' + PERIODS.map(function (p, i) { return '<option value="' + p[0] + '"' + (i === 1 ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select></label>" +
-      '<label id="pk-budget-l">Virtual wallet ($)<input id="pk-budget" type="number" min="1" step="1" value="100" inputmode="numeric"></label>' +
-      '<label id="pk-unlimited-l" class="check"><input type="checkbox" id="pk-unlimited"> No limit: keep buying even when the wallet is empty</label>' +
+      '<label id="pk-budget-l">Simulated budget ($)<input id="pk-budget" type="number" min="0" max="1000000" step="0.01" value="100" inputmode="decimal"></label>' +
       '<div><button type="submit" class="close" id="pk-go">Suggest numbers</button></div></form>' +
       '<div id="pk-ticket" aria-live="polite"></div><div id="pk-wallet"></div><div class="chart" id="pk-chart"></div><div id="pk-odds"></div><div id="pk-test"></div>';
     var q = function (c) { return el.querySelector(c); };
@@ -58,7 +57,7 @@
     function setup() {
       var g = q("#pk-game").value, e = U.era(D, g), simple = P.SIMPLE_GAMES.indexOf(g) >= 0;
       var mine = !simple && q("#pk-strat").value === "mine";
-      ["strat", "period", "budget", "unlimited"].forEach(function (id) { q("#pk-" + id + "-l").hidden = simple; });
+      ["strat", "period", "budget"].forEach(function (id) { q("#pk-" + id + "-l").hidden = simple; });
       q("#pk-spots-l").hidden = g !== "quick_draw";
       q("#pk-mine-l").hidden = !mine;
       q("#pk-sp-l").hidden = !(mine && e.special_pool && !e.bonus);
@@ -66,7 +65,7 @@
       q("#pk-mine-l").firstChild.textContent = "Your numbers (" + e.white_drawn + " from 1–" + e.white_pool + ")";
       q("#pk-sp").placeholder = e.special_pool ? "1–" + e.special_pool : "";
       q("#pk-go").textContent = mine ? "Replay my numbers" : "Suggest numbers";
-      q("#pk-budget").disabled = q("#pk-unlimited").checked;
+      q("#pk-budget").disabled = simple;
     }
 
     function load(g) {
@@ -93,6 +92,12 @@
       var target = q("#pk-ticket");
       var strat = q("#pk-strat").value, period = q("#pk-period").value;
       var G = D.games[g], e = U.era(D, g), S = spec(e), O = G.odds[G.current_era];
+      var amount = q("#pk-budget");
+      if (amount.value === "" || !amount.validity.valid) {
+        target.innerHTML = '<p class="notice">Enter a simulated budget from $0 to $1,000,000, in dollars and cents.</p>';
+        return;
+      }
+      var budget = Number(amount.value);
       q("#pk-ticket").innerHTML = '<p class="muted">Loading draws…</p>';
       load(g).then(function (rows) {
         if (token !== attempt || target !== q("#pk-ticket")) return;
@@ -107,7 +112,7 @@
         var key = [g, strat, period].join("|");
         if (strat === "mine") {
           if (!q("#pk-mine").value.trim()) { q("#pk-ticket").innerHTML = '<p class="muted">Type your numbers above, then press Replay my numbers.</p>'; clear(); return; }
-          var t = parseMine(q("#pk-mine").value, q("#pk-sp").value, e);
+          var t = parseMine(g, q("#pk-mine").value, q("#pk-sp").value, e);
           if (t.error) { q("#pk-ticket").innerHTML = '<div class="notice"><strong>Not a valid ' + esc(G.label) + " pick:</strong> " + t.error + "</div>"; clear(); return; }
           ticket = t; ticketKey = key;
         } else if (fresh || !ticket || ticketKey !== key) {
@@ -115,12 +120,10 @@
         }
 
         q("#pk-ticket").innerHTML = ticketHtml(g, G, e, O, ticket, strat, history, start);
-        var unlimited = q("#pk-unlimited").checked, budget = Math.max(1, +q("#pk-budget").value || 100);
         var mult = P.meanMultiplier(O.multiplier);
-        var r = P.replay(ticket, play, S, O.tiers, { price: e.price, budget: unlimited ? null : budget, multiplier: mult });
-        var all = unlimited ? r : P.replay(ticket, play, S, O.tiers, { price: e.price, budget: null, multiplier: mult });
-        q("#pk-wallet").innerHTML = walletHtml(g, G, e, O, r, all, play, unlimited, budget, mult);
-        chart(q("#pk-chart"), r, unlimited);
+        var r = P.replay(ticket, play, S, O.tiers, { price: e.price, budget: budget, multiplier: mult });
+        q("#pk-wallet").innerHTML = walletHtml(g, G, e, O, r, play, budget, mult);
+        chart(q("#pk-chart"), r);
         q("#pk-odds").innerHTML = oddsHtml(g, e, ticket, history, start);
         q("#pk-test").innerHTML = testHtml(G, S, draws);
       }).catch(function (err) {
@@ -130,17 +133,11 @@
     }
     function clear() { ["#pk-wallet", "#pk-chart", "#pk-odds", "#pk-test"].forEach(function (c) { q(c).innerHTML = ""; }); }
 
-    function parseMine(mainStr, spStr, e) {
-      var nums = (mainStr.match(/\d+/g) || []).map(Number);
-      if (nums.length !== e.white_drawn) return { error: "enter exactly " + e.white_drawn + " numbers." };
-      if (nums.some(function (x, i) { return nums.indexOf(x) !== i; })) return { error: "each number can be used only once." };
-      if (nums.some(function (x) { return x < 1 || x > e.white_pool; })) return { error: "numbers must be between 1 and " + e.white_pool + "." };
-      var sp = null;
-      if (e.special_pool && !e.bonus) {
-        sp = parseInt(spStr, 10);
-        if (!(sp >= 1 && sp <= e.special_pool)) return { error: "the special ball must be between 1 and " + e.special_pool + "." };
-      }
-      return { numbers: nums.sort(function (a, b) { return a - b; }), special: sp, strategy: "mine" };
+    function parseMine(g, mainStr, spStr, e) {
+      try {
+        var pick = U.dayPick(e, g, mainStr, spStr, "straight");
+        return { numbers: pick.nums.sort(function (a, b) { return a - b; }), special: pick.special, strategy: "mine" };
+      } catch (error) { return { error: esc(error.message) }; }
     }
 
     function ticketHtml(g, G, e, O, t, strat, history, start) {
@@ -165,32 +162,30 @@
           (SHARED[g] ? ", so a shared prize would likely be split more ways." : ". Fixed prizes, so it doesn't matter here.") + "</p>" : "");
     }
 
-    function walletHtml(g, G, e, O, r, all, play, unlimited, budget, mult) {
+    function walletHtml(g, G, e, O, r, play, budget, mult) {
       if (!play.length) return '<p class="notice">No draws in this period.</p>';
       var span = play[0].date + " to " + play[play.length - 1].date;
-      var head = "<h3>Virtual wallet</h3><p class=\"muted\">One " + usd(e.price) + " play in every " + esc(G.label) + " draw from " + span +
-        " (" + n0(play.length) + " draws), checked against the real winning numbers. Prizes go back into the wallet.</p>";
+      var head = "<h3>Virtual wallet</h3><p class=\"muted\">No real money. This replay tests one " + usd(e.price) + " base play per archived " +
+        esc(G.label) + " draw, " + span + " (" + n0(play.length) + " available draws). It stops when virtual funds cannot cover the next play.</p>";
       var facts = '<div class="facts">' +
-        (unlimited ? "" : '<div class="fact">Started with<strong>' + usd(budget) + "</strong></div>") +
-        '<div class="fact">Plays bought<strong>' + n0(r.plays) + "</strong></div>" +
-        '<div class="fact">Spent<strong>' + usd(r.spent) + "</strong></div>" +
-        '<div class="fact">Won back<strong>' + usd(r.won) + "</strong></div>" +
-        '<div class="fact">Back per $1<strong>' + (r.perDollar == null ? "—" : usd(r.perDollar)) + "</strong></div>" +
-        (unlimited ? '<div class="fact">Net<strong>' + (r.net < 0 ? "−" : "+") + usd(Math.abs(r.net)) + "</strong></div>"
-          : '<div class="fact">' + (r.brokeOn ? "Wallet ran out on<strong>" + r.brokeOn : "Wallet at the end<strong>" + usd(r.balance)) + "</strong></div>") +
-        "</div>";
+        '<div class="fact">Starting budget<strong>' + usd(budget) + "</strong></div>" +
+        '<div class="fact">Simulated plays<strong>' + n0(r.plays) + "</strong></div>" +
+        '<div class="fact">Simulated spend<strong>' + usd(r.spent) + "</strong></div>" +
+        '<div class="fact">Modeled cash credited<strong>' + usd(r.won) + "</strong></div>" +
+        '<div class="fact">Modeled balance<strong>' + usd(r.balance) + "</strong></div>" +
+        '<div class="fact">Free plays (not cash)<strong>' + n0(r.freePlays) + "</strong></div></div>";
+      if (r.brokeOn) facts += "<p>Stopped on " + r.brokeOn + ": not enough in the budget for the next play.</p>";
+      if (r.jackpotOn) facts += "<p>Stopped on " + r.jackpotOn + ": the jackpot matched, but its payout is unavailable. All totals exclude it.</p>";
       var rows = O.tiers.map(function (t) {
         var k = t.white + (t.special == null ? "" : "+" + t.special);
-        return [U.matchText(g, t, e), prizeLabel(t, e, mult), n0(all.wins[k] || 0), (all.plays * t.probability).toFixed(all.plays * t.probability < 10 ? 2 : 0)];
+        return [U.matchText(g, t, e), prizeLabel(t, e, mult), n0(r.wins[k] || 0)];
       });
-      var table = "<h4>Every win, if you never stopped" + (unlimited ? "" : " (all " + n0(all.plays) + " draws)") + "</h4>" +
-        U.tbl(["Match", "Prize", "Times won", "Expected by the odds"], rows, [false, true, true, true]);
-      var notes = [];
-      if (all.approx) notes.push("Amounts marked ≈ are typical, not exact: pari-mutuel prizes change every draw" + (mult !== 1 ? ", and Mega Millions' built-in multiplier (2× to 10×) isn't in the draw data, so its average (" + mult.toFixed(1) + "×) is used" : "") + ".");
-      if (O.tiers[0].prize === "JACKPOT") notes.push("A jackpot win would be counted, but not added in dollars: its size changes every draw and isn't in the data. In " + n0(all.plays) + " plays the chance of hitting it even once was about 1 in " + n0(1 / (all.plays * O.tiers[0].probability)) + ".");
-      if (e.plays_per_dollar > 1) notes.push("NY Lotto is sold two plays for $1; one play per draw is shown here.");
-      notes.push("Base play only. Add-ons such as Power Play aren't included.");
-      return head + facts + table + '<p class="fineprint">' + notes.join(" ") + "</p>";
+      var notes = ["This is an illustration, not actual historical payouts. Balances are before tax. Free plays aren’t cashed out or replayed. No paid add-ons."];
+      if (O.tiers.some(function (t) { return t.prize === "PARIMUTUEL"; })) notes.push("Shared prizes use modeled typical amounts, not the amounts paid on those dates.");
+      if (mult !== 1) notes.push("When a play-specific Mega Millions multiplier is unavailable, the model uses the average (" + mult.toFixed(1) + "×).");
+      if (e.plays_per_dollar > 1) notes.push("NY Lotto is sold two plays for $1; this model prices one play at $0.50.");
+      return head + facts + '<p class="fineprint">' + notes.join(" ") + "</p>" +
+        "<details><summary>Prize tiers for the plays simulated</summary>" + U.tbl(["Match", "Modeled prize", "Matches"], rows, [false, true, true]) + "</details>";
     }
 
     function prizeLabel(t, e, mult) {
@@ -198,19 +193,17 @@
       var v = P.prizeValue(t, e.price), approx = v.approx;
       var x = v.value;
       if (mult !== 1 && typeof t.prize === "number") { x *= mult; approx = true; }
-      return (t.prize === "FREE_PLAY" ? "Free play (" + usd(x) + ")" : (approx ? "≈ " : "") + usd(x));
+      return (t.prize === "FREE_PLAY" ? "Free play (not cash)" : (approx ? "≈ " : "") + usd(x));
     }
 
-    function chart(box, r, unlimited) {
+    function chart(box, r) {
       box.innerHTML = "";
       if (!r.series.length || !root.Charts) return;
       var step = Math.max(1, Math.ceil(r.series.length / 120));
       var pts = r.series.filter(function (p, i) { return i % step === 0 || i === r.series.length - 1; });
       var mk = function (f) { return pts.map(function (p) { return { x: new Date(p.date + "T12:00:00Z"), y: f(p), label: p.date }; }); };
-      var series = unlimited
-        ? [{ name: "Spent", points: mk(function (p) { return p.spent; }) }, { name: "Won back", points: mk(function (p) { return p.won; }) }]
-        : [{ name: "Wallet balance", points: mk(function (p) { return p.balance; }) }];
-      root.Charts.lines(box, series, { ariaLabel: unlimited ? "Money spent and won back over time" : "Virtual wallet balance over time",
+      var series = [{ name: "Modeled balance", points: mk(function (p) { return p.balance; }) }];
+      root.Charts.lines(box, series, { ariaLabel: "Simulated cash balance over time",
         yFormat: function (v) { return "$" + root.d3.format(",.0f")(v); }, tipValue: usd });
     }
 
@@ -256,7 +249,6 @@
     q("#pk-strat").addEventListener("change", function () { setup(); run(true); });
     q("#pk-period").addEventListener("change", function () { run(false); });
     q("#pk-budget").addEventListener("change", function () { run(false); });
-    q("#pk-unlimited").addEventListener("change", function () { setup(); run(false); });
     q("#pk-form").addEventListener("submit", function (event) { event.preventDefault(); run(true); });
     setup();
   }

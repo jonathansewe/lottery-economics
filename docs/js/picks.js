@@ -133,7 +133,7 @@
    * every draw and isn't in the data, so it is flagged rather than given a made-up amount. */
   function prizeValue(t, price) {
     if (t.prize === "JACKPOT") return { value: 0, approx: false, jackpot: true };
-    if (t.prize === "FREE_PLAY") return { value: price, approx: false, jackpot: false };
+    if (t.prize === "FREE_PLAY") return { value: 0, approx: false, jackpot: false, freePlay: true };
     if (t.prize === "PARIMUTUEL") {
       if (t.typical_prize != null) return { value: t.typical_prize, approx: true, jackpot: false };
       var m = /~\$([\d,]+)/.exec(t.label || "");
@@ -156,7 +156,7 @@
   function replay(ticket, draws, spec, tiers, opts) {
     var price = opts.price, mult = opts.multiplier || 1, budget = opts.budget == null ? null : Number(opts.budget);
     var balance = budget == null ? 0 : budget, spent = 0, won = 0, plays = 0, jackpots = 0, approx = false;
-    var wins = {}, best = null, brokeOn = null, series = [];
+    var wins = {}, best = null, brokeOn = null, jackpotOn = null, freePlays = 0, series = [];
     for (var i = 0; i < draws.length; i++) {
       var d = draws[i];
       if (budget != null && balance + 1e-9 < price) { brokeOn = d.date; break; }
@@ -165,7 +165,8 @@
       if (t) {
         var v = prizeValue(t, price), key = t.white + (t.special == null ? "" : "+" + t.special);
         wins[key] = (wins[key] || 0) + 1;
-        if (v.jackpot) jackpots++;
+        if (v.jackpot) { jackpots++; jackpotOn = d.date; }
+        if (v.freePlay) freePlays++;
         if (mult !== 1 && !v.jackpot && typeof t.prize === "number") {
           if (d.multiplier) v.value *= d.multiplier;
           else { v.value *= mult; v.approx = true; }
@@ -175,9 +176,10 @@
         if (!best || v.value > best.value) best = { value: v.value, date: d.date, tier: key, jackpot: v.jackpot };
       }
       series.push({ date: d.date, balance: balance, spent: spent, won: won });
+      if (jackpotOn) break; // no invented amount to fund later plays
     }
     return { plays: plays, spent: spent, won: won, net: won - spent, perDollar: spent ? won / spent : null,
-             wins: wins, jackpots: jackpots, best: best, approx: approx, brokeOn: brokeOn,
+             wins: wins, jackpots: jackpots, jackpotOn: jackpotOn, freePlays: freePlays, best: best, approx: approx, brokeOn: brokeOn,
              balance: balance, series: series };
   }
 
