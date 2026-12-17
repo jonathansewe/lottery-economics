@@ -27,6 +27,14 @@ PARIMUTUEL = "PARIMUTUEL"    # prize = a share of the draw's prize pool (NY Lott
 FREE_PLAY = "FREE_PLAY"      # prize is a free ticket worth the play price (Take 5 match 2)
 
 
+# NYS Gaming Commission consolidation, updated June 2026. This source verifies
+# the listed base rules in that publication, not their entire draw-history span.
+NYSGC_JUNE_2026 = (
+    "https://gaming.ny.gov/system/files/documents/2026/06/"
+    "new-york-state-gaming-commission-rules-chapter-iii-lottery-updated-2026-06.pdf"
+)
+
+
 @dataclass(frozen=True)
 class Tier:
     white: int            # white balls (or keno numbers) matched
@@ -266,24 +274,22 @@ NUMBERS_PLAYS = (
 # ---------------------------------------------------------------------------
 # Win 4 (4 digits, with replacement). Same NY Open Data dataset as Numbers.
 # ---------------------------------------------------------------------------
-# No official Win 4 odds/prize sheet was found by search: payouts are UNVERIFIED
-# (general knowledge). The odds themselves are exact counting and need no source.
 WIN4_PLAYS = (
-    {"play": "straight", "label": "Straight (exact order)", "ways": 1, "prize": 5000, "official_odds": None, "verified": False},
-    {"play": "box_24way", "label": "24-way box (four different digits)", "ways": 24, "prize": 200, "official_odds": None, "verified": False},
-    {"play": "box_12way", "label": "12-way box (one pair)", "ways": 12, "prize": 400, "official_odds": None, "verified": False},
-    {"play": "box_6way", "label": "6-way box (two pairs)", "ways": 6, "prize": 800, "official_odds": None, "verified": False},
-    {"play": "box_4way", "label": "4-way box (three alike)", "ways": 4, "prize": 1200, "official_odds": None, "verified": False},
+    {"play": "straight", "label": "Straight (exact order)", "ways": 1, "prize": 5000, "official_odds": 10000},
+    {"play": "box_24way", "label": "24-way box (four different digits)", "ways": 24, "prize": 200, "official_odds": 416.6667},
+    {"play": "box_12way", "label": "12-way box (one pair)", "ways": 12, "prize": 400, "official_odds": 833.3333},
+    {"play": "box_6way", "label": "6-way box (two pairs)", "ways": 6, "prize": 800, "official_odds": 1666.6667},
+    {"play": "box_4way", "label": "4-way box (three alike)", "ways": 4, "prize": 1200, "official_odds": 2500},
 )
 WIN4_ERA = Era(
     game="win4", era_id="win4_1980", label="Win 4 0000-9999",
     first_draw=date(1980, 9, 2), last_draw=None,
     white_pool=10, white_drawn=4, special_pool=None, price=1.0, kind="digits", plays=WIN4_PLAYS,
-    sources=("https://nylottery.ny.gov/draw-games/?game=win4",),
-    verified="game listed on nylottery.ny.gov; payouts NOT verified",
-    unverified=("first_draw", "prizes"),
+    sources=(NYSGC_JUNE_2026, "https://nylottery.ny.gov/draw-game/?game=win4"),
+    verified="June 2026 NYSGC § 5010.4(a): straight and four box payouts/odds for $1 plays.",
+    unverified=("first_draw", "historical payout continuity"),
     notes="Era start is the dataset start (Numbers/Win-4 share one dataset); Win 4's own "
-          "launch date was not verified. $0.50 plays pay half.",
+          "launch date was not verified. $0.50 straight and box plays pay half. Other play types are not modeled.",
 )
 NUMBERS_ERA = Era(**{**NUMBERS_ERA.__dict__, "kind": "digits", "plays": NUMBERS_PLAYS})
 
@@ -330,17 +336,20 @@ TAKE5_ERA = Era(
     white_pool=39, white_drawn=5, special_pool=None, price=1.0, prize_pool_fraction=0.50,
     tiers=(
         Tier(5, None, PARIMUTUEL, 575_757, label="Jackpot (pari-mutuel)", pool_share=0.20),
-        Tier(4, None, PARIMUTUEL, 3_386.81, label="2nd prize (pari-mutuel, ~$500)"),
-        Tier(3, None, PARIMUTUEL, 102.63, label="3rd prize (pari-mutuel, ~$25)"),
-        Tier(2, None, FREE_PLAY, 9.62, label="Free Quick Pick ($1)"),
+        Tier(4, None, PARIMUTUEL, 3_386.8059, label="2nd prize (pari-mutuel)", pool_share=0.30),
+        Tier(3, None, PARIMUTUEL, 102.6305, label="3rd prize (pari-mutuel)", pool_share=0.50),
+        Tier(2, None, FREE_PLAY, 9.6216, label="Free play (not cash)"),
     ),
-    official_overall_odds=None,
-    sources=("https://nylottery.ny.gov/draw-game/?game=take5",
+    official_overall_odds=8.7740,
+    sources=(NYSGC_JUNE_2026,
+             "https://nylottery.ny.gov/draw-game/?game=take5",
              "https://edit.nylottery.ny.gov/sites/default/files/2020-01/Take5_Odds_and_Prizes.pdf"),
-    verified="search-snippet: 50% prize pool, jackpot 20% of pool, odds per tier, free play for 2.",
-    unverified=("first_draw", "pool shares of 2nd/3rd prizes", "draw times"),
-    notes="NY's page gives overall odds 1 in 8.7; exact counting gives 1 in 8.77 (reported). "
-          "The 1-39 matrix is assumed for the whole dataset; ingest rejects any draw outside it.",
+    verified="June 2026 NYSGC §§ 5012.2–5012.4: matrix, price, base odds, pool shares and free play.",
+    unverified=("first_draw", "historical pool and schedule continuity"),
+    notes="The cash pool is up to 50% of gross sales, not a guaranteed 50% per draw. "
+          "A vacant first or second tier flows down within the same draw. Two matches award a free play, not cash. "
+          "The model uses the maximum cash-pool fraction and excludes the free play from its cash return. "
+          "The 1–39 matrix is assumed for earlier draws, not proof of historical payouts.",
 )
 
 # ---------------------------------------------------------------------------
@@ -368,19 +377,16 @@ PICK10_ERA = Era(
 # ---------------------------------------------------------------------------
 # Quick Draw (keno): 20 of 80 every few minutes; player picks 1-10 spots. $1 base play.
 # ---------------------------------------------------------------------------
-# https://edit.nylottery.ny.gov/sites/default/files/2020-03/QuickDraw_Odds_and_Prizes_0.pdf
-# https://test.nylottery.ny.gov/quick-draw   (test subdomain; same figures)
-_u = dict(verified=False)
 QUICKDRAW_ERA = Era(
     game="quick_draw", era_id="qd_2013", label="Quick Draw (20 of 80 drawn)",
     first_draw=date(2013, 1, 1), last_draw=None,
     white_pool=80, white_drawn=20, special_pool=None, price=1.0, kind="keno",
     spot_tables={
         10: (Tier(10, None, 100_000, None), Tier(9, None, 5_000, None), Tier(8, None, 300, None),
-             Tier(7, None, 45, None, **_u), Tier(6, None, 10, None, **_u), Tier(5, None, 2, None, **_u),
+             Tier(7, None, 45, None), Tier(6, None, 10, None), Tier(5, None, 2, None),
              Tier(0, None, 5, None)),
-        9: (Tier(9, None, 30_000, None), Tier(8, None, 3_000, None), Tier(7, None, 125, None, **_u),
-            Tier(6, None, 20, None, **_u), Tier(5, None, 5, None, **_u), Tier(0, None, 2, None)),
+        9: (Tier(9, None, 30_000, None), Tier(8, None, 3_000, None), Tier(7, None, 125, None),
+            Tier(6, None, 20, None), Tier(5, None, 5, None), Tier(0, None, 2, None)),
         8: (Tier(8, None, 10_000, None), Tier(7, None, 550, None), Tier(6, None, 75, None),
             Tier(5, None, 6, None), Tier(0, None, 2, None)),
         7: (Tier(7, None, 5_000, None), Tier(6, None, 100, None), Tier(5, None, 20, None),
@@ -388,18 +394,17 @@ QUICKDRAW_ERA = Era(
         6: (Tier(6, None, 1_000, None), Tier(5, None, 55, None), Tier(4, None, 6, None), Tier(3, None, 1, None)),
         5: (Tier(5, None, 300, None), Tier(4, None, 20, None), Tier(3, None, 2, None)),
         4: (Tier(4, None, 55, None), Tier(3, None, 5, None), Tier(2, None, 1, None)),
-        3: (Tier(3, None, 23, None, **_u), Tier(2, None, 2, None, **_u)),
-        2: (Tier(2, None, 10, None, **_u),),
-        1: (Tier(1, None, 2, None, **_u),),
+        3: (Tier(3, None, 23, None), Tier(2, None, 2, None)),
+        2: (Tier(2, None, 10, None),),
+        1: (Tier(1, None, 2, None),),
     },
     spot_overall={10: 9.05, 9: 9.74, 8: 9.17, 7: 5.46, 6: 6.19, 5: 10.34, 4: 3.86, 3: 6.55, 2: 16.63, 1: 4.00},
-    sources=("https://edit.nylottery.ny.gov/sites/default/files/2020-03/QuickDraw_Odds_and_Prizes_0.pdf",
-             "https://test.nylottery.ny.gov/quick-draw"),
-    verified="search-snippet: overall odds for all 10 spot games; prizes for 4-8 spots and the "
-             "10/9/8/0 tiers of 10-spot and 9/8/0 of 9-spot. Others unverified (marked per tier).",
-    unverified=("first_draw", "some prize amounts (per tier)"),
-    notes="Era starts at the NY Open Data coverage (2013); Quick Draw itself is older. "
-          "Extra, Money Dots and Bullseye add-ons are out of scope. Prize table as of the 2020 sheet.",
+    sources=(NYSGC_JUNE_2026, "https://nylottery.ny.gov/draw-game/?game=quickdraw"),
+    verified="June 2026 NYSGC § 5013.4(a)(1): all 1–10 spot base payout tables and overall odds.",
+    unverified=("first_draw", "historical payout continuity"),
+    notes="2013 is the archive-era boundary, not the game's launch. The modeled 10-spot top prize "
+          "does not apply the shared $5 million base-play cap when more than 50 equivalent $1 plays win it. "
+          "Extra, Money Dots and Bullseye are not modeled. Current table is not proof of historical payouts.",
 )
 
 # ---------------------------------------------------------------------------

@@ -19,23 +19,6 @@
   function cents(x) { return Math.round(x * 100) + "¢"; }
   var hasD3 = function () { return !!root.d3; };
 
-  // ------------------------------------------------------------------ cards
-  function renderCards() {
-    var st = S.who_buys.state.quintiles, fq = S.flow.quintiles, a = S.audit;
-    var fell = a.lottery_fell, otherUp = fell.filter(function (d) { return d.d_other > 0; }).length;
-    var cards = [
-      { big: pct(st[4].share_of_income, 2) + " vs " + pct(st[0].share_of_income, 2),
-        sub: "of household income spent on lottery tickets: poorest fifth of New York neighbourhoods vs richest fifth (sales where tickets are sold, last 12 months)." },
-      { big: usd(fq[4].aid_per_edu_dollar, 2) + " vs " + usd(fq[0].aid_per_edu_dollar, 2),
-        sub: "of lottery school aid paid back per $1 of education money a district's own ticket sales raise: poorest fifth of school districts vs richest fifth (outside New York City)." },
-      { big: otherUp + " of " + fell.length,
-        sub: "years in which lottery aid fell but the rest of state school aid rose anyway. Total aid is set by formula; lottery money is one way of paying for it." }
-    ];
-    $("money-cards").innerHTML = cards.map(function (c) {
-      return '<div class="hero-card"><p class="big money-big">' + esc(c.big) + '</p><p class="sub">' + esc(c.sub) + "</p></div>";
-    }).join("");
-  }
-
   // ------------------------------------------------------------------ split
   function renderSplit() {
     var ar = S.annual_report, cls = ["prizes", "education", "retailers", "contractors", "operations"];
@@ -66,7 +49,7 @@
   function renderWho() {
     var w = S.who_buys[whoScope], q = w.quintiles;
     var maxShare = Math.max.apply(null, q.map(function (r) { return r.share_of_income; }));
-    var label = ["Richest fifth", "2nd", "Middle", "4th", "Poorest fifth"];
+    var label = ["Lowest-poverty fifth", "2nd", "Middle", "4th", "Highest-poverty fifth"];
     $("who-chart").innerHTML = q.map(function (r, i) {
       return '<div class="mrow"><span class="mlabel">' + label[i] + ' <span class="fineprint">(' + pct(r.poverty_rate, 0) + ' in poverty)</span></span>' +
         '<span class="mtrack"><span class="mfill' + (i === 4 ? " hot" : "") + '" style="width:' + (r.share_of_income / maxShare * 100) + '%"></span></span>' +
@@ -78,14 +61,14 @@
         '</td><td class="num">' + pct(r.share_of_income, 2) + '</td><td class="num">' + r.retailers_per_10k.toFixed(1) + '</td><td class="num">' +
         r.liquor_per_10k.toFixed(1) + '</td><td class="num">' + r.tracts.toLocaleString("en-US") + "</td></tr>";
     }).join("");
-    $("who-table").innerHTML = '<table><caption>' + esc(w.label) + ": census tracts grouped so each fifth holds the same number of adults</caption><thead><tr><th>Neighbourhoods</th>" +
+    $("who-table").innerHTML = '<table><caption>' + esc(w.label) + ": eligible census tracts grouped by poverty into roughly equal adult populations</caption><thead><tr><th>Neighbourhoods</th>" +
       '<th class="num">Poverty rate</th><th class="num">Sales per adult</th><th class="num">Draw games</th><th class="num">Scratch-offs</th>' +
-      '<th class="num">Share of income</th><th class="num">Lottery retailers per 10k adults</th><th class="num">Liquor stores per 10k adults</th><th class="num">Tracts</th></tr></thead><tbody>' + rows + "</tbody></table>";
+      '<th class="num">Store sales ÷ estimated household income</th><th class="num">Lottery retailers per 10k adults</th><th class="num">Liquor stores per 10k adults</th><th class="num">Tracts</th></tr></thead><tbody>' + rows + "</tbody></table>";
     var o = S.overlap;
-    $("who-note").textContent = "Per adult, the poorest fifth buys " + w.ratio_top_to_bottom.toFixed(2) + "× as much as the richest fifth, out of much smaller incomes. " +
-      "Lottery retailers are denser in poorer areas (" + q[4].retailers_per_10k.toFixed(1) + " vs " + q[0].retailers_per_10k.toFixed(1) +
-      " per 10,000 adults); liquor stores are not (" + q[4].liquor_per_10k.toFixed(1) + " vs " + q[0].liquor_per_10k.toFixed(1) + "). " +
-      pct(o.any_alcohol, 0) + " of lottery retailers stand within " + o.radius_m + " m of an off-premises alcohol licence (mostly delis and groceries selling beer); " +
+    $("who-note").textContent = "Retailer sales per adult in the highest-poverty fifth are " + w.ratio_top_to_bottom.toFixed(2) + "× the lowest-poverty fifth. This does not measure what residents buy. " +
+      "The highest- vs lowest-poverty groups have " + q[4].retailers_per_10k.toFixed(1) + " vs " + q[0].retailers_per_10k.toFixed(1) +
+      " lottery retailers per 10,000 adults and " + q[4].liquor_per_10k.toFixed(1) + " vs " + q[0].liquor_per_10k.toFixed(1) + " liquor stores per 10,000 adults. " +
+      "Across New York State, " + pct(o.any_alcohol, 0) + " of mapped lottery retailers are within " + o.radius_m + " m of an off-premises alcohol licence (mostly delis and groceries selling beer); " +
       pct(o.liquor_store, 0) + " are at or next to a liquor store.";
   }
 
@@ -94,24 +77,54 @@
     spa: { label: "Lottery sales per adult", fmt: function (v) { return usd(v); }, get: function (p) { return p.spa; } },
     share: { label: "Lottery retailers per 10,000 adults", fmt: function (v) { return v.toFixed(1); },
              get: function (p) { return p.ad >= 200 ? p.nr / p.ad * 1e4 : null; } },
-    pov: { label: "Poverty rate", fmt: function (v) { return pct(v, 0); }, get: function (p) { return p.pov; } },
+    pov: { label: "Poverty rate", fmt: function (v) { return pct(v, 1); }, get: function (p) { return p.pov; } },
     inc: { label: "Median household income", fmt: function (v) { return usd(v); }, get: function (p) { return p.inc; } },
-    home: { label: "Median home value (owner estimate)", fmt: function (v) { return usd(v); }, get: function (p) { return p.home; } }
+    home: { label: "Median home value (owner estimate)", fmt: function (v) { return usd(v); }, get: function (p) { return p.home; } },
+    alcohol: { label: "Off-premises alcohol licenses", fmt: function (v) { return v.toLocaleString("en-US"); },
+               get: function (p) { return mapData.alcohol ? (mapData.alcohol[p.id] || 0) : null; } }
   };
-  // On a phone the retailer dots would hide the colours, so they start switched off there.
-  var mapState = { metric: "spa", retailers: !(root.matchMedia && root.matchMedia("(max-width: 600px)").matches),
-                   liquor: false, districts: true, selected: null };
+  var mapState = { metric: "spa", retailers: false, liquor: false, districts: false, selected: null };
+  var tractLookup = new Map(), tractByBorough = new Map();
 
   function loadMap() {
     if (mapData) return Promise.resolve(mapData);
-    return Promise.all([getJSON("nyc_tracts.geojson"), getJSON("nyc_school_districts.geojson"), getJSON("nyc_points.json")])
-      .then(function (r) { mapData = { tracts: r[0], csd: r[1], points: r[2] }; return mapData; });
+    return Promise.all([getJSON("nyc_tracts.geojson"), getJSON("nyc_school_districts.geojson"),
+      getJSON("nyc_points.json"), getJSON("nyc_alcohol_counts.json").catch(function () { return null; })])
+      .then(function (r) { mapData = { tracts: r[0], csd: r[1], points: r[2], alcohol: r[3] }; return mapData; });
+  }
+
+  function chooseTract(id) {
+    mapState.selected = id;
+    var p = tractLookup.get(id);
+    if (p) {
+      if ($("nyc-borough").value !== p.b) {
+        $("nyc-borough").value = p.b;
+        listTracts();
+      }
+      $("nyc-tract").value = id;
+      showTract(p);
+    } else {
+      $("nyc-tract").value = "";
+      $("tract-info").textContent = "Select a tract on the map or in the list.";
+    }
+    document.querySelectorAll("#nyc-map path.tract").forEach(function (tract) {
+      tract.classList.toggle("sel", tract.getAttribute("data-tract-id") === id);
+    });
+  }
+
+  function listTracts() {
+    var borough = $("nyc-borough").value, options = tractByBorough.get(borough) || [];
+    var select = $("nyc-tract");
+    select.replaceChildren(new Option("Choose a tract", ""));
+    options.forEach(function (p) { select.add(new Option(p.n + " (" + p.id + ")", p.id)); });
+    select.disabled = !options.length;
   }
 
   function drawMap() {
     var el = $("nyc-map");
-    if (!hasD3()) { el.innerHTML = '<p class="fineprint">Map unavailable: the charting library did not load.</p>'; return; }
-    var w = Math.max(300, el.clientWidth), h = Math.round(Math.min(720, w * 0.95));
+    if (!mapData || !el.clientWidth) return;
+    if (!hasD3()) { el.innerHTML = '<p class="fineprint">Map drawing is unavailable, but you can still find and read tract figures in the list.</p>'; return; }
+    var w = el.clientWidth, h = Math.round(Math.max(240, Math.min(720, w * 0.95)));
     el.innerHTML = "";
     el.style.height = h + "px";
     var proj = d3.geoMercator().fitSize([w, h], mapData.tracts);
@@ -125,16 +138,16 @@
     var quant = d3.scaleQuantile().domain(pos).range(["#dbe9fb", "#b7d3f6", "#7fb0ec", "#3e85d8", "#1c5cab"]);
     var color = function (v) { return (pos !== vals && v === 0) ? ZERO : quant(v); };
     var svg = d3.select(el).append("svg").attr("width", w).attr("height", h).attr("class", "nycmap")
-      .attr("role", "img").attr("aria-label", "Map of New York City census tracts coloured by " + m.label + ". Data table above.");
+      .attr("role", "img").attr("aria-label", "Map of New York City census tracts coloured by " + m.label + ". Choose a census tract from the list for a keyboard-accessible equivalent.");
     svg.append("g").selectAll("path").data(mapData.tracts.features).enter().append("path")
-      .attr("class", "tract").attr("d", path)
+      .attr("class", "tract").attr("d", path).attr("data-tract-id", function (f) { return f.properties.id; })
       .attr("fill", function (f) { var v = m.get(f.properties); return v == null || !isFinite(v) ? "var(--map-none)" : color(v); })
       .on("mousemove", function (e, f) {
         var v = m.get(f.properties);
         Charts.showTip(e, "<strong>" + esc(f.properties.b) + ", tract " + esc(f.properties.n) + "</strong><br>" + esc(m.label) + ": " + esc(v == null ? "n/a" : m.fmt(v)));
       })
       .on("mouseleave", Charts.hideTip)
-      .on("click", function (e, f) { mapState.selected = f.properties.id; showTract(f.properties); svg.selectAll("path.tract").classed("sel", function (g) { return g.properties.id === mapState.selected; }); })
+      .on("click", function (e, f) { chooseTract(f.properties.id); })
       .classed("sel", function (f) { return f.properties.id === mapState.selected; });
     if (mapState.districts) {
       var dg = svg.append("g").attr("class", "csd");
@@ -144,7 +157,8 @@
         .text(function (f) { return f.properties.district; });
     }
     // dots on a canvas above the SVG (thousands of points), clicks pass through to the tracts
-    var cv = d3.select(el).append("canvas").attr("class", "dots").node();
+    if (mapState.retailers || mapState.liquor) {
+    var cv = d3.select(el).append("canvas").attr("class", "dots").attr("aria-hidden", "true").node();
     var dpr = window.devicePixelRatio || 1;
     cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
     var ctx = cv.getContext("2d");
@@ -159,6 +173,7 @@
     if (mapState.retailers) dots(mapData.points.retailers, cs.getPropertyValue("--series-2").trim() || "#eb6834",
       function (p) { return k * Math.max(0.8, Math.min(4, Math.sqrt(p[2] / 2e5))); });
     if (mapState.liquor) dots(mapData.points.liquor_stores, cs.getPropertyValue("--series-3").trim() || "#1baf7a", function () { return k * 1.8; });
+    }
     // legend
     var q = quant.quantiles(), lo = d3.min(pos), hi = d3.max(pos);
     var edges = [lo].concat(q).concat([hi]);
@@ -168,13 +183,15 @@
         return '<span><i class="swatch" style="background:' + c + '"></i>' + esc(m.fmt(edges[i])) + "–" + esc(m.fmt(edges[i + 1])) + "</span>";
       }).join("") + '<span><i class="swatch" style="background:var(--map-none)"></i>no estimate</span>' +
       (mapState.retailers ? '<span><i class="dot" style="background:var(--series-2)"></i>lottery retailer (size = sales)</span>' : "") +
-      (mapState.liquor ? '<span><i class="dot" style="background:var(--series-3)"></i>liquor or wine store</span>' : "");
+      (mapState.liquor ? '<span><i class="dot" style="background:var(--series-3)"></i>liquor or wine store</span>' : "") +
+      (mapState.districts ? '<span>Dashed lines: community school districts</span>' : "");
   }
 
   function showTract(p) {
     var rows = [["Adults", p.ad == null ? "n/a" : p.ad.toLocaleString("en-US")], ["Poverty rate", pct(p.pov, 1)],
-      ["Median household income", usd(p.inc)], ["Median home value", usd(p.home)],
+      ["Median household income", usd(p.inc)], ["Median home value (owner-occupied)", usd(p.home)],
       ["Lottery retailers", String(p.nr)], ["Liquor and wine stores", String(p.nl)],
+      ["Off-premises alcohol license records", mapData.alcohol ? String(mapData.alcohol[p.id] || 0) : "unavailable"],
       ["Lottery sales, last 12 months", usd(p.s)], ["…draw games", usd(p.dr)], ["…scratch-off packs settled", usd(p.ig)],
       ["Sales per adult", p.spa == null ? "n/a (too few residents)" : usd(p.spa)]];
     $("tract-info").innerHTML = "<h4>" + esc(p.b) + ", census tract " + esc(p.n) + '</h4><dl class="kv">' +
@@ -183,7 +200,8 @@
   }
 
   function setupMap() {
-    var sel = $("map-metric");
+    var details = $("nyc-map-disclosure"), sel = $("map-metric"), el = $("nyc-map");
+    var status = $("nyc-map-status"), retry = $("nyc-map-retry"), last = 0, loading = false;
     sel.innerHTML = Object.keys(METRICS).map(function (k) { return '<option value="' + k + '">' + esc(METRICS[k].label) + "</option>"; }).join("");
     sel.value = mapState.metric;
     sel.addEventListener("change", function () { mapState.metric = sel.value; drawMap(); });
@@ -192,17 +210,53 @@
       cb.checked = mapState[k];
       cb.addEventListener("change", function () { mapState[k] = cb.checked; drawMap(); });
     });
-    var el = $("nyc-map");
-    el.innerHTML = '<p class="fineprint">Loading map…</p>';
-    var start = function () {
-      loadMap().then(function () { drawMap(); var last = el.clientWidth;
-        window.addEventListener("resize", function () { if (el.clientWidth !== last) { last = el.clientWidth; drawMap(); } }); })
-        .catch(function () { el.innerHTML = '<p class="fineprint">Map data could not be loaded.</p>'; });
-    };
-    if ("IntersectionObserver" in window) {
-      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: "400px" });
-      io.observe(el);
-    } else start();
+    $("nyc-borough").addEventListener("change", function () { listTracts(); chooseTract(null); });
+    $("nyc-tract").addEventListener("change", function () { chooseTract($("nyc-tract").value || null); });
+
+    function drawVisible() {
+      if (details.open && mapData && el.clientWidth && el.clientWidth !== last) {
+        last = el.clientWidth;
+        drawMap();
+      }
+    }
+    function start() {
+      if (!details.open || loading) return;
+      if (mapData && tractLookup.size) { drawVisible(); return; }
+      loading = true;
+      status.textContent = "Loading NYC tract and layer data…";
+      retry.hidden = true;
+      loadMap().then(function () {
+        mapData.tracts.features.forEach(function (f) {
+          var p = f.properties;
+          tractLookup.set(p.id, p);
+          if (!tractByBorough.has(p.b)) tractByBorough.set(p.b, []);
+          tractByBorough.get(p.b).push(p);
+        });
+        Array.from(tractByBorough.keys()).sort().forEach(function (b) {
+          $("nyc-borough").add(new Option(b, b));
+          tractByBorough.get(b).sort(function (a, c) { return Number(a.n) - Number(c.n) || a.id.localeCompare(c.id); });
+        });
+        $("nyc-map-settings").disabled = !hasD3();
+        $("nyc-tract-settings").disabled = false;
+        sel.querySelector('option[value="alcohol"]').disabled = !mapData.alcohol;
+        var districts = new Set(mapData.csd.features.map(function (f) { return f.properties.district; }));
+        var alcohol = mapData.alcohol ? Object.values(mapData.alcohol).reduce(function (a, n) { return a + n; }, 0) : null;
+        status.textContent = tractLookup.size.toLocaleString("en-US") + " census tracts, " +
+          mapData.points.retailers.length.toLocaleString("en-US") + " mapped lottery retailers, " +
+          (alcohol == null ? "alcohol count layer unavailable, " : alcohol.toLocaleString("en-US") + " off-premises license records, ") +
+          "and " + districts.size + " community school districts.";
+        $("nyc-map-vintage").textContent = "Retail sales: " + S.meta.sales_window[0] + " to (not including) " +
+          S.meta.sales_window[1] + ". License snapshot: " + S.meta.downloaded + ". Census estimates: " + S.acs_vintage + ".";
+        drawVisible();
+      }).catch(function () {
+        status.textContent = "NYC map data could not be loaded.";
+        retry.hidden = false;
+      }).finally(function () { loading = false; });
+    }
+    retry.addEventListener("click", start);
+    details.addEventListener("toggle", start);
+    window.addEventListener("resize", drawVisible);
+    start();
   }
 
   // ------------------------------------------------------------------ audit
@@ -210,7 +264,7 @@
     var a = S.audit, sh = S.aid_share;
     if (hasD3()) {
       Charts.lines($("audit-chart"), [
-        { name: "All other formula aid", points: a.series.map(function (r) { return { x: new Date(r.year, 6, 1), y: r.other_aid / 1e9, label: r.year + "–" + String(r.year + 1).slice(2) }; }) },
+        { name: "Remaining formula aid", points: a.series.map(function (r) { return { x: new Date(r.year, 6, 1), y: r.other_aid / 1e9, label: r.year + "–" + String(r.year + 1).slice(2) }; }) },
         { name: "Lottery aid to education", points: a.series.map(function (r) { return { x: new Date(r.year, 6, 1), y: r.lottery_aid / 1e9, label: r.year + "–" + String(r.year + 1).slice(2) }; }) }
       ], { ariaLabel: "State school aid by school year, lottery and other, in billions of dollars",
            yFormat: function (v) { return "$" + v + "B"; }, tipValue: function (v) { return "$" + v.toFixed(2) + " billion"; } });
@@ -229,11 +283,11 @@
     $("audit-fit").textContent = "Across the " + fit.n + " consecutive pairs of years, each extra $1 of lottery aid came with " +
       (fit.slope < 0 ? "$" + Math.abs(fit.slope).toFixed(2) + " less" : "$" + fit.slope.toFixed(2) + " more") +
       " of other aid (95% interval " + fit.slope_ci95[0].toFixed(2) + " to " + fit.slope_ci95[1].toFixed(2) +
-      "). Pure substitution would be −1, pure addition 0. The interval includes both, so the year-to-year data alone cannot settle it.";
+      "). This is a descriptive association. Other aid is calculated as total formula aid minus lottery aid, so this comparison does not establish a causal effect.";
     var qq = sh.quantiles;
     $("share-note").textContent = "In " + sh.year + "–" + String(sh.year + 1).slice(2) + ", lottery aid was " + pct(sh.statewide_share) + " of formula aid statewide. " +
-      "For half of all districts it was between " + pct(qq["0.25"]) + " and " + pct(qq["0.75"]) + ": lottery money arrives as a slice of the same formula aid, not as a separate grant. " +
-      "(" + sh.n + " districts matched; " + pct(sh.matched_aid_share) + " of lottery aid dollars.)";
+      "For the middle half of matched districts it was between " + pct(qq["0.25"]) + " and " + pct(qq["0.75"]) + ": lottery money arrives as a slice of the same formula aid, not as a separate grant. " +
+      "(" + sh.n + " districts matched; " + pct(sh.matched_aid_share) + " of lottery aid dollars in that school-year dataset matched.)";
     if (hasD3()) {
       Charts.histogram($("share-hist"), { counts: sh.hist, x0: 0, binWidth: 0.01, xmin: 0, xmax: 0.3, fmt: d3.format(".0%"),
         xLabel: "lottery aid as a share of the district's formula aid", unit: "districts",
@@ -245,23 +299,26 @@
   // ------------------------------------------------------------------ flow scatter
   function renderFlow() {
     var F = S.flow, el = $("flow-chart");
-    var label = ["Richest fifth", "2nd", "Middle", "4th", "Poorest fifth"];
-    $("flow-table").innerHTML = "<table><caption>School districts outside New York City, grouped by poverty, each fifth holding the same number of adults (" + F.year + "–" + String(F.year + 1).slice(2) +
-      " aid)</caption><thead><tr><th>Districts</th><th class=\"num\">Poverty</th><th class=\"num\">Ticket sales per adult</th><th class=\"num\">Lottery aid per adult</th><th class=\"num\">Aid per $1 of education money raised</th><th class=\"num\">Districts</th></tr></thead><tbody>" +
+    var label = ["Lowest-poverty fifth", "2nd", "Middle", "4th", "Highest-poverty fifth"];
+    $("flow-table").innerHTML = "<table><caption>School districts outside NYC, grouped by poverty into roughly equal adult populations (" + F.year + "–" + String(F.year + 1).slice(2) +
+      " aid)</caption><thead><tr><th>Districts</th><th class=\"num\">Poverty</th><th class=\"num\">Ticket sales per adult</th><th class=\"num\">Lottery aid per adult</th><th class=\"num\">Aid per $1 of modeled education revenue</th><th class=\"num\">Districts</th></tr></thead><tbody>" +
       F.quintiles.map(function (r, i) {
         return "<tr><td>" + label[i] + '</td><td class="num">' + pct(r.poverty_rate, 1) + '</td><td class="num">' + usd(r.sales_per_adult) +
           '</td><td class="num">' + usd(r.aid_per_adult) + '</td><td class="num">' + usd(r.aid_per_edu_dollar, 2) + '</td><td class="num">' + r.districts + "</td></tr>";
       }).join("") + "</tbody></table>";
     var n = F.nyc;
-    if (n) $("flow-nyc").textContent = "New York City is one school district for state aid. It has " + pct(n.share_of_adults) + " of the state's adults, makes " +
-      pct(n.share_of_sales) + " of lottery ticket sales, and receives " + pct(n.share_of_aid) + " of lottery aid.";
+    $("flow-coverage").textContent = F.n + " districts have usable figures (including NYC). Retailer sales: " +
+      S.meta.sales_window[0] + " up to, but not including, " + S.meta.sales_window[1] +
+      ". NY lottery aid allocations: school year " + F.year + "–" + String(F.year + 1).slice(2) + ".";
+    if (n) $("flow-nyc").textContent = "NYC's statewide-aid district shows " + bn(n.lottery_aid) +
+      " in recorded lottery aid and " + bn(n.education_generated) + " in modeled education revenue from stores. Different periods and measures; not a reimbursement ratio.";
     if (!hasD3()) { el.innerHTML = '<p class="fineprint">Chart unavailable: the charting library did not load.</p>'; return; }
     var pts = F.districts.filter(function (d) { return d.aid_per_edu_dollar > 0 && d.poverty_rate != null; });
     function draw() {
-      var w = Math.max(300, el.clientWidth), h = 340, m = { top: 12, right: 16, bottom: 40, left: 56 };
+      var w = Math.max(1, el.clientWidth), h = 340, m = { top: 12, right: 16, bottom: 40, left: 56 };
       el.innerHTML = "";
       var svg = d3.select(el).append("svg").attr("width", w).attr("height", h).attr("role", "img")
-        .attr("aria-label", "Scatter plot: each school district's poverty rate against lottery aid received per dollar of education money its ticket sales raised. Table above.");
+        .attr("aria-label", "Scatter plot: school district poverty rate versus lottery aid per dollar of modeled education revenue. Group figures in the table.");
       var g = svg.append("g").attr("transform", "translate(" + m.left + "," + m.top + ")");
       var iw = w - m.left - m.right, ih = h - m.top - m.bottom;
       var x = d3.scaleLinear().domain([0, Math.min(0.5, d3.max(pts, function (d) { return d.poverty_rate; }) * 1.05)]).range([0, iw]);
@@ -271,7 +328,7 @@
       g.append("g").attr("class", "axis").attr("transform", "translate(0," + ih + ")").call(d3.axisBottom(x).ticks(w < 520 ? 4 : 6).tickFormat(d3.format(".0%")));
       g.append("g").attr("class", "axis").call(d3.axisLeft(y).tickValues([0.25, 0.5, 1, 2, 5, 10, 25]).tickFormat(function (v) { return "$" + v; }));
       g.append("line").attr("class", "ref").attr("x1", 0).attr("x2", iw).attr("y1", y(1)).attr("y2", y(1));
-      g.append("text").attr("class", "label muted").attr("x", iw).attr("y", y(1) - 6).attr("text-anchor", "end").text("$1 back per $1 raised");
+      g.append("text").attr("class", "label muted").attr("x", iw).attr("y", y(1) - 6).attr("text-anchor", "end").text("$1 of aid per modeled $1");
       g.append("text").attr("class", "label muted").attr("x", iw / 2).attr("y", ih + 34).attr("text-anchor", "middle").text("district poverty rate");
       g.selectAll("circle").data(pts.slice().sort(function (a, b) { return b.adults - a.adults; })).enter().append("circle")
         .attr("cx", function (d) { return x(d.poverty_rate); }).attr("cy", function (d) { return y(d.aid_per_edu_dollar); })
@@ -279,13 +336,15 @@
         .attr("class", function (d) { return d.geoid === "3620580" ? "pt nyc" : "pt"; })
         .on("mousemove", function (e, d) {
           Charts.showTip(e, "<strong>" + esc(d.name) + "</strong><br>Poverty " + pct(d.poverty_rate, 1) + "<br>Sales per adult " + usd(d.sales_per_adult) +
-            "<br>Lottery aid " + usd(d.lottery_aid) + "<br>" + usd(d.aid_per_edu_dollar, 2) + " back per $1 raised");
+            "<br>Lottery aid " + usd(d.lottery_aid) + "<br>" + usd(d.aid_per_edu_dollar, 2) + " of aid per modeled $1");
         })
         .on("mouseleave", Charts.hideTip);
     }
     draw();
     var last = el.clientWidth;
-    window.addEventListener("resize", function () { if (el.clientWidth !== last) { last = el.clientWidth; draw(); } });
+    function refresh() { if (el.clientWidth && el.clientWidth !== last) { last = el.clientWidth; draw(); } }
+    window.addEventListener("resize", refresh);
+    $("school-aid-districts").addEventListener("toggle", refresh);
   }
 
   function renderSources() {
@@ -303,13 +362,26 @@
   function init() {
     getJSON("summary.json").catch(function () { return null; }).then(function (s) {
       if (!s) {
-        $("money-cards").innerHTML = '<p class="notice">The money data has not been built yet. Run <code>python -m lottery.retail</code> then <code>python -m lottery.money</code>.</p>';
+        ["audit-lead", "flow-coverage", "who-note", "nyc-map-status"].forEach(function (id) {
+          $(id).textContent = "This dataset is unavailable. The state's source links are still available above.";
+        });
         return;
       }
       S = s;
       // Each part renders on its own, so one failure cannot blank the rest.
-      [renderCards, renderSplit, renderWho, renderAudit, renderFlow, renderSources, setupMap].forEach(function (fn) {
+      [renderSplit, renderWho, renderSources, setupMap].forEach(function (fn) {
         try { fn(); } catch (err) { if (root.console) console.error("money.js " + fn.name + ":", err); }
+      });
+      [["school-aid-history", renderAudit], ["school-aid-districts", renderFlow]].forEach(function (pair) {
+        var el = $(pair[0]), loaded = false;
+        function show() {
+          if (!el.open) return;
+          if (loaded) { if (hasD3()) Charts.redrawWithin(el); return; }
+          pair[1]();
+          loaded = true;
+        }
+        el.addEventListener("toggle", show);
+        show();
       });
       document.querySelectorAll("[data-who]").forEach(function (b) {
         b.addEventListener("click", function () {

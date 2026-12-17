@@ -1,5 +1,7 @@
 """Sales estimator tests on synthetic draws where the true ticket count is known."""
 
+from datetime import date, timedelta
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -19,7 +21,7 @@ def test_winner_count_estimator_is_unbiased_and_ci_covers():
     true_n = 12_000_000
     rows = []
     for i in range(400):
-        d = f"2024-{1 + i // 31 % 12:02d}-{1 + i % 28:02d}-{i}"  # unique fake keys
+        d = (date(2024, 1, 1) + timedelta(days=i)).isoformat()
         for tier, p in probs.items():
             rows.append({"game": "powerball", "draw_date": d, "scope": "national",
                          "tier": tier, "winners": rng.poisson(true_n * p)})
@@ -67,11 +69,30 @@ def test_comparison_and_mape():
         {"game": "take5", "draw_date": "2024-02-01", "method": "winner_counts", "scope": "NY", "tickets": 1.0e6},
     ])
     off = pd.DataFrame([{"game": "take5", "period_start": "2024-01-01", "period_end": "2024-01-31",
-                         "scope": "NY", "sales_dollars": 2.5e6}])
+                         "scope": "NY", "sales_dollars": 2.5e6, "expected_draws": 2, "base_play_only": "yes"}])
     comp = sales.compare_with_official(est, off)
     assert comp.iloc[0]["draws_estimated"] == 2
     assert comp.iloc[0]["error_pct"] == pytest.approx(-20.0)
     assert sales.mape(comp) == {"take5/winner_counts": pytest.approx(20.0)}
+    assert sales.compare_with_official(est, off.assign(expected_draws=3)).empty
+    assert sales.compare_with_official(est, off.assign(scope="national")).empty
+    assert sales.compare_with_official(est, off.assign(base_play_only="no")).empty
+    cross_era = off.assign(game="mega_millions", scope="national",
+                           period_start="2025-04-04", period_end="2025-04-08")
+    cross_est = est.iloc[:2].assign(game="mega_millions", scope="national",
+                                   draw_date=["2025-04-04", "2025-04-08"])
+    assert sales.compare_with_official(cross_est, cross_era).empty
+
+
+def test_published_powerball_examples_remain_national_not_ny_sales():
+    report = sales.report(ny_daily=sales.SALES_DIR / "missing.csv")
+    rows = report["estimates"]
+    assert [r["draw_date"] for r in rows] == ["2026-10-26", "2026-10-28", "2026-10-31"]
+    assert all(r["scope"] == "national" and r["method"] == "winner_counts" for r in rows)
+    assert rows[0]["tickets"] == pytest.approx(634542 / sum(sales.tier_probabilities("powerball").values()))
+    assert all(r["draw_date"] in r["source_url"] for r in rows)
+    assert report["comparisons"] == []
+
 
 
 def test_report_on_empty_templates(tmp_path):

@@ -17,7 +17,7 @@
     return -Math.expm1(-pJackpot * otherTickets);
   }
 
-  // threshold 0 = tax owed on every prize; 5000 = the "withholding only" view
+  // threshold 0 = illustrative top rates on the whole prize; 5000 = the "withholding only" view
   function taxed(amount, rate, threshold) {
     return amount <= threshold ? amount : amount * (1 - rate);
   }

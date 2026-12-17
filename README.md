@@ -106,11 +106,11 @@ Computed by `python -m lottery.money` from the state's own datasets (sources bel
 every build.
 
 <!-- money:start -->
-- **Who buys.** Lottery sales take **1.44%** of household income in the poorest fifth of New York census tracts vs **0.47%** in the richest fifth (NYC: 1.54% vs 0.38%). Per adult: $546 vs $418. Sales window 2025-12-01 to 2026-12-01; sales are counted where tickets are sold.
+- **Where tickets are sold.** Retailer sales divided by estimated aggregate household income are **1.44%** in the highest-poverty fifth of eligible New York census tracts vs **0.47%** in the lowest-poverty fifth (NYC: 1.54% vs 0.38%). Per adult: $546 vs $418. Sales window 2025-12-01 to 2026-12-01; sales are counted where tickets are sold, not where buyers live. This is not household spending.
 - **Retailers vs liquor stores.** 11.8 lottery retailers per 10,000 adults in the poorest fifth vs 8.9 in the richest; liquor stores 2.3 vs 2.0. 70% of lottery retailers are within 25 m of an off-premises alcohol licence.
-- **School-funding audit.** Lottery aid rose from $1.84B (2002–03) to $3.72B (2025–26) while its share of formula aid fell from 13.2% to 10.0%. In 7 of the 9 years lottery aid fell, the rest of school aid rose anyway. Fitted offset: −$1.18 of other aid per $1 of lottery aid (95% CI -2.69 to 0.33; −1 = pure substitution, 0 = pure addition).
-- **Lottery aid is a slice of formula aid.** In 2025–26 it was 10.0% of formula aid statewide and between 8.2% and 11.1% for half of all districts.
-- **Where it comes back.** Outside NYC, the poorest fifth of school districts receive $2.41 of lottery aid per $1 of education money their own ticket sales raise; the richest fifth $1.29. New York City: 43.3% of adults, 42.8% of sales, 37.9% of lottery aid.
+- **School-funding audit.** Lottery aid rose from $1.84B (2002–03) to $3.72B (2025–26) while its share of formula aid fell from 13.2% to 10.0%. In 7 of the 9 years lottery aid fell, the rest of school aid rose anyway. Fitted offset: −$1.18 of other aid per $1 of lottery aid (95% interval -2.69 to 0.33). This is descriptive, not a causal effect.
+- **Lottery aid is a slice of formula aid.** In 2025–26 it was 10.0% of formula aid statewide and between 8.2% and 11.1% for the middle half of matched districts.
+- **Allocations versus modeled sales revenue.** Outside NYC, the highest-poverty fifth of analyzed districts show $2.41 of recorded lottery aid per $1 of modeled education revenue from local stores; the lowest-poverty fifth $1.29. These amounts cover different periods and do not trace local dollars. NYC is one unit for this state-aid comparison, not 32 community districts.
 <!-- money:end -->
 
 What the audit does and does not show: the Lottery's annual report says lottery revenue is
@@ -133,7 +133,7 @@ cd lottery-economics
 python -m venv .venv && source .venv/bin/activate   # isolated environment (Windows: .venv\Scripts\activate)
 pip install -r requirements.txt                     # pandas, numpy, scipy, requests, pytest (+ notebook tools)
 
-python -m pytest                                    # 159 tests: odds vs official, EV, ingest, export, stats, sales, money, JS parity
+python -m pytest                                    # odds vs official, EV, ingest, export, stats, sales, money, JS parity
 python -m lottery.build --ingest                    # download draws from data.ny.gov -> data/*.csv,
                                                     # then write docs/data/*.json and refresh the README findings
 python -m http.server 8000 -d docs                  # serve the site; open http://localhost:8000
@@ -173,7 +173,7 @@ lottery/
   geo.py      v3: Census TIGER tracts and school districts, point-in-polygon, GeoJSON for the site
   acs.py      v3: American Community Survey 5-year estimates (keyless table-based summary file)
   money.py    v3: who buys, school-funding audit, money flow per district, payout split
-tests/        pytest suite (182 tests)
+tests/        pytest suite
 data/sales/   hand-filled inputs for the sales estimator (empty templates + README)
 notebooks/analysis.ipynb
 docs/         the website (GitHub Pages root): index.html, css/, js/{ev,charts,nygames,picks,picker,app}.js, data/*.json, data/draws/

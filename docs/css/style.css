@@ -214,7 +214,7 @@ h4 { margin: 1.2em 0 0.3em; font-size: 1rem; }
 .seg-toggle button[aria-pressed="true"] { background: var(--accent-ink); color: var(--surface); }  /* 6.6:1 light, 8:1+ dark (AA) */
 .chart-controls label.check { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
 .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
-.nyc-map { position: relative; width: 100%; min-height: 300px; }
+.nyc-map { position: relative; width: 100%; }
 .nyc-map svg, .nyc-map canvas { position: absolute; inset: 0; }
 .nyc-map canvas { pointer-events: none; }
 .nycmap path.tract { stroke: var(--surface); stroke-width: 0.3; cursor: pointer; }
@@ -252,4 +252,55 @@ dl.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; fon
 @media (max-width: 600px) {
   .mrow { grid-template-columns: minmax(0, 1fr) 4.5rem; }
   .mrow .mtrack { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Editorial front door: lead with one question and the dollar breakdown. */
+.site-header { padding: 0; }
+.masthead { display:flex; align-items:center; justify-content:space-between; min-height:64px; gap:12px 24px; flex-wrap:wrap; }
+.wordmark { font-family:Georgia,serif; color:var(--text); font-size:1.25rem; font-weight:bold; text-decoration:none; }
+.site-nav { display:flex; align-items:center; gap:0 16px; flex-wrap:wrap; }
+.site-nav a { display:inline-flex; align-items:center; min-height:44px; font-size:.92rem; color:var(--text-2); text-decoration:none; }
+.site-nav a:hover,.plain-link:hover { text-decoration:underline; }
+.feature { display:grid; grid-template-columns:1.08fr 1fr; align-items:center; gap:clamp(1.25rem,5vw,4.5rem); padding-block:16px 26px; }
+.feature h1 { font-family:Georgia,"Times New Roman",serif; font-weight:600; font-size:clamp(2.65rem,6.1vw,5.15rem); max-width:13ch; line-height:1.01; letter-spacing:-.052em; margin:.22em 0; }
+.feature .eyebrow { color:var(--accent-ink); font-size:.77rem; letter-spacing:.13em; }
+.feature .lede { max-width:37ch; font-size:1.06rem; }
+.feature-actions { display:flex; align-items:center; gap:8px 18px; flex-wrap:wrap; margin-top:20px; }
+.primary-link,.jump-game { display:inline-flex; align-items:center; min-height:44px; border:0; border-radius:6px; padding:8px 14px; background:var(--accent-ink); color:var(--surface); text-decoration:none; font:inherit; font-weight:700; cursor:pointer; }
+.plain-link { display:inline-flex; align-items:center; min-height:44px; font-weight:650; text-decoration:none; }
+.feature-dollar { background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:clamp(16px,3vw,26px); min-width:0; }
+.feature-dollar h2 { font-family:Georgia,serif; font-size:clamp(1.4rem,2.7vw,1.8rem); }
+.feature-caption { margin-bottom:.8rem; }
+.source-details summary,.map-disclosure summary { display:list-item; cursor:pointer; color:var(--accent-ink); font-weight:650; }
+.source-details { margin-top:12px; }
+.source-details > summary { font-size:.92rem; }
+.section-rule { border-top:1px solid var(--border); padding-top:24px; }
+.map-disclosure { border-block:1px solid var(--border); padding:12px 0; }
+@media (max-width:690px) {
+  .masthead { gap:0; padding-block:10px 2px; }
+  .site-nav { width:100%; gap:0 13px; }
+  .site-nav a { font-size:.9rem; }
+  .feature { grid-template-columns:minmax(0,1fr); padding-block:0; }
+  .feature h1 { max-width:16ch; }
+}
+
+/* The payout comparison reads as two short columns, not a second dashboard. */
+.payout-compare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 28px; margin:16px 0; border-block:1px solid var(--border); padding-block:12px; }
+.payout-compare h3,.payout-compare p { margin:0; }
+.payout-compare h3 { margin-bottom:4px; }
+.won-exercise { margin-top:16px; }
+.won-exercise[open] > summary,.won #won-residency[open] > summary { margin-bottom:12px; }
+@media (max-width:600px) {
+  .payout-compare { grid-template-columns:minmax(0,1fr); }
+}
+
+.map-settings { border:0; padding:0; margin:0 0 12px; min-width:0; }
+.map-settings legend { font-weight:650; }
+.map-settings select { max-width:100%; }
+.tract-info .map-settings label { display:grid; gap:4px; margin:8px 0; font-size:.9rem; }
+#nyc-map-disclosure[open] > summary { margin-bottom:12px; }
+#nyc-map-settings .chart-controls > label:first-child { min-width:0; max-width:100%; }
+@media (max-width:600px) {
+  #nyc-map-settings .chart-controls > label:first-child { flex:1 1 100%; display:grid; gap:4px; }
+  #map-metric { width:100%; min-width:0; margin-left:0; }
 }

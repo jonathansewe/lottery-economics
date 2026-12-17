@@ -24,7 +24,7 @@
   function comb(n, k) { var c = 1; for (var i = 0; i < k; i++) c = c * (n - i) / (i + 1); return Math.round(c); }
 
   function prizeText(r) {
-    if (r.prize === "PARIMUTUEL") return esc(r.label || "Pari-mutuel") + (r.typical_prize ? " · typically " + dollars(r.typical_prize) : "");
+    if (r.prize === "PARIMUTUEL") return esc(r.label || "Pari-mutuel") + (r.typical_prize ? " · modeled " + dollars(r.typical_prize) : "");
     if (r.prize === "FREE_PLAY") return esc(r.label || "Free play");
     if (r.prize === "JACKPOT") return "Jackpot";
     return (r.label ? esc(r.label) : dollars(r.prize));
@@ -44,9 +44,9 @@
     var head = "<h3>" + esc(G.label) + "</h3>" +
       '<div class="facts"><div class="fact">Price<strong>' + money(e.price) + (e.plays_per_dollar > 1 ? " per play ($1 buys " + e.plays_per_dollar + ")" : "") + "</strong></div>" +
       '<div class="fact">Draw<strong>' + esc(e.matrix) + "</strong></div>" +
-      '<div class="fact">Rules since<strong>' + e.first_draw + (e.unverified.indexOf("first_draw") >= 0 ? UNV : "") + "</strong></div>" +
+      '<div class="fact">Rule-era start<strong>' + e.first_draw + (e.unverified.indexOf("first_draw") >= 0 ? UNV : "") + "</strong></div>" +
       (e.last_draw ? '<div class="fact">Last draw<strong>' + e.last_draw + " (retired)</strong></div>" : "") +
-      (e.prize_pool_fraction ? '<div class="fact">Paid out as prizes<strong>' + pct(e.prize_pool_fraction, 0) + " of sales</strong></div>" : "") + "</div>";
+      (e.prize_pool_fraction ? '<div class="fact">Modeled prize pool<strong>' + (g === "take5" ? "up to " : "") + pct(e.prize_pool_fraction, 0) + " of sales</strong></div>" : "") + "</div>";
     var cov = D.draws && D.draws.games[g] ? '<p class="fineprint">Data coverage: ' + esc(D.draws.games[g].coverage) + "</p>" : "";
     var body;
     if (O.tiers) {
@@ -112,15 +112,15 @@
       });
     });
     return "<h3>Every NY game, per $1</h3>" +
-      tbl(["Game", "Play", "Before tax", "After tax owed", "After withholding only"], rows, [false, false, true, true, true]) +
-      '<p class="fineprint">Pari-mutuel games (NY Lotto, Take 5) return their prize-pool share of sales on average, because rollovers only move money between draws. ' +
+      tbl(["Game", "Play", "Before tax", "At illustrative top rates", "After estimated withholding"], rows, [false, false, true, true, true]) +
+      '<p class="fineprint">The NY Lotto and Take 5 rows use modeled cash-pool shares, not a payout prediction. Take 5 uses the 50% cap as an assumption and excludes free plays from cash return. ' +
       "\"For life\" prizes are valued at the lump-sum cash option. Prizes marked" + UNV + " use amounts we could not confirm.</p>";
   }
 
   // ---------------------------------------------------------------- draw history
   var cache = {};
   function loadFile(f) {
-    if (!cache[f]) cache[f] = fetch("data/draws/" + f).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); });
+    if (!cache[f]) cache[f] = fetch("data/draws/" + f).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); }).catch(function (err) { delete cache[f]; throw err; });
     return cache[f];
   }
 
@@ -139,6 +139,38 @@
     historyGame(el.querySelector("#hist-body"), D, gs[0]);
   }
 
+  // Fetch only a date the visitor requests; no API requests on page/tab load.
+  var QD_SOURCE = "https://data.ny.gov/resource/7sqk-ycpk.json";
+  var QD_FIRST = "2013-01-01";
+  var QD_LIMIT = 500;
+
+  function quickDrawQuery(day, last) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < QD_FIRST || day >= last) return null;
+    var date = new Date(day + "T00:00:00Z");
+    if (!Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== day) return null;
+    var u = new URL(QD_SOURCE);
+    u.searchParams.set("$select", "draw_date,draw_time,draw_number,winning_numbers");
+    u.searchParams.set("$where", "draw_date = '" + day + "T00:00:00.000'");
+    u.searchParams.set("$order", "draw_number ASC");
+    u.searchParams.set("$limit", String(QD_LIMIT));
+    return u.toString();
+  }
+
+  function quickDrawRows(data, day) {
+    if (!Array.isArray(data) || data.length >= QD_LIMIT) throw new Error("Incomplete or invalid state response.");
+    var seen = new Set();
+    return data.map(function (r) {
+      if (!r || r.draw_date !== day + "T00:00:00.000" || !/^\d{1,2}:\d{2}(?::\d{2})?$/.test(r.draw_time) ||
+          !/^\d+$/.test(r.draw_number) || typeof r.winning_numbers !== "string") throw new Error("Invalid draw in state response.");
+      var numbers = r.winning_numbers.trim().split(/\s+/).map(Number);
+      var id = Number(r.draw_number);
+      if (!Number.isSafeInteger(id) || id < 1 || seen.has(id) || numbers.length !== 20 || new Set(numbers).size !== 20 ||
+          !numbers.every(function (n) { return Number.isInteger(n) && n >= 1 && n <= 80; })) throw new Error("Invalid draw in state response.");
+      seen.add(id);
+      return [day, r.draw_time, numbers, null, null, id];
+    });
+  }
+
   function historyGame(el, D, g) {
     var idx = D.draws && D.draws.games[g];
     var G = D.games[g];
@@ -149,23 +181,80 @@
       return;
     }
     var periods = idx.files.map(function (f) { return f.period; }).reverse();
+    var cutoff = g === "quick_draw" && periods.length ? periods[periods.length - 1] + "-01" : null;
+    var hasOlder = cutoff && cutoff > QD_FIRST;
     el.innerHTML = '<p class="fineprint">' + esc(idx.coverage) + (idx.largest_gap_days > 7 ? " Longest gap between draws: " + idx.largest_gap_days + " days (shown as-is, never filled in)." : "") + "</p>" +
-      '<div class="chart-controls"><label>Period<select class="h-period"><option value="__all">All' + (idx.recent_only ? " recent" : "") + " (" + idx.files.length + " files)</option>" +
+      (idx.dataset_id ? '<p class="fineprint">Source: <a href="https://data.ny.gov/d/' + esc(idx.dataset_id) + '">NY Open Data</a>. Bundled records: ' + idx.rows.toLocaleString("en-US") + ".</p>" : "") +
+      '<div class="chart-controls"><label>Period<select class="h-period">' +
+      (g === "quick_draw" ? "" : '<option value="__all">All (' + idx.files.length + " files)</option>") +
+      (hasOlder ? '<option value="__source">Older date (NY Open Data)</option>' : "") +
       periods.map(function (p, i) { return '<option value="' + p + '"' + (i === 0 ? " selected" : "") + ">" + p + "</option>"; }).join("") + "</select></label>" +
       '<label>Date starts with<input class="h-date" placeholder="2024-05" size="10"></label>' +
       '<label>Contains number<input class="h-num" inputmode="numeric" size="6"></label>' +
-      '<button type="button" class="close h-csv">Download CSV</button></div><div class="h-table" aria-live="polite"></div>';
+      '<button type="button" class="close h-csv">Download CSV</button></div>' +
+      (hasOlder ? '<div class="h-source" hidden><p class="fineprint">Pick a date from 2013-01-01 to before ' + cutoff +
+        '. Loading sends only the date query to NY Open Data. Source availability can vary.</p><label>Older draw date <input class="h-source-date" type="date" min="' + QD_FIRST + '"></label> ' +
+        '<button type="button" class="close h-source-load">Load older draws</button></div>' : "") +
+      '<div class="h-table" aria-live="polite"></div>';
     var st = { rows: [], sortDir: -1, page: 0 };
     var q = function (c) { return el.querySelector(c); };
+    var table = q(".h-table"), request = 0, busy = false, currentDay = null;
+    function current(token) { return token === request && table === q(".h-table"); }
     function load() {
+      var token = ++request;
       var p = q(".h-period").value;
+      if (hasOlder) q(".h-source").hidden = p !== "__source";
+      st.rows = []; currentDay = null; busy = true;
+      q(".h-csv").disabled = true;
+      if (p === "__source") {
+        q(".h-table").innerHTML = '<p class="muted">Select an older draw date and choose Load older draws.</p>';
+        return;
+      }
       var files = idx.files.filter(function (f) { return p === "__all" || f.period === p; });
       q(".h-table").innerHTML = '<p class="muted">Loading…</p>';
       Promise.all(files.map(function (f) { return loadFile(f.file); })).then(function (parts) {
-        st.rows = [].concat.apply([], parts.map(function (x) { return x.rows; }));
-        st.page = 0;
-        render();
-      }).catch(function (e) { q(".h-table").innerHTML = '<p class="notice">Could not load ' + esc(e.message) + "</p>"; });
+        if (!current(token)) return;
+        finish([].concat.apply([], parts.map(function (x) { return x.rows; })));
+      }).catch(function (e) {
+        if (current(token)) q(".h-table").innerHTML = '<p class="notice">Could not load ' + esc(e.message) + "</p>";
+      });
+    }
+    function finish(rows) {
+      busy = false;
+      st.rows = rows;
+      st.page = 0;
+      q(".h-csv").disabled = !rows.length;
+      render();
+    }
+    if (hasOlder) {
+      q(".h-source-date").addEventListener("input", load);
+      q(".h-source-load").addEventListener("click", function () {
+        var day = q(".h-source-date").value, url = quickDrawQuery(day, cutoff);
+        var token = ++request;
+        st.rows = []; currentDay = null; busy = true;
+        q(".h-csv").disabled = true;
+        if (!url) {
+          q(".h-table").textContent = "Choose a valid date from " + QD_FIRST + " to before " + cutoff + ".";
+          return;
+        }
+        q(".h-table").textContent = "Loading from NY Open Data…";
+        fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(12000) }).then(function (res) {
+          if (!res.ok) throw new Error("NY Open Data is unavailable.");
+          return res.json();
+        }).then(function (data) {
+          if (!current(token)) return;
+          var rows = quickDrawRows(data, day);
+          currentDay = day;
+          if (!rows.length) {
+            q(".h-table").textContent = "NY Open Data returned no records for " + day + ". That does not mean no drawings took place.";
+            return;
+          }
+          q(".h-date").value = "";
+          finish(rows);
+        }).catch(function () {
+          if (current(token)) q(".h-table").textContent = "Could not verify records from NY Open Data right now. Try again later.";
+        });
+      });
     }
     function filtered() {
       var d = q(".h-date").value.trim(), n = q(".h-num").value.trim();
@@ -185,6 +274,7 @@
     var hasSpecial = function () { return st.rows.some(function (r) { return r[3] != null; }); };
     var hasMult = function () { return st.rows.some(function (r) { return r[4] != null; }); };
     function render() {
+      if (busy) return;
       var rows = filtered(), pages = Math.max(1, Math.ceil(rows.length / PAGE));
       st.page = Math.min(st.page, pages - 1);
       var slice = rows.slice(st.page * PAGE, st.page * PAGE + PAGE);
@@ -220,7 +310,7 @@
       }));
       var a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/csv" }));
-      a.download = g + "-" + q(".h-period").value.replace("__all", "all") + ".csv";
+      a.download = g + "-" + (currentDay || q(".h-period").value.replace("__all", "all")) + ".csv";
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -255,19 +345,129 @@
     return w;
   }
 
+  function validDay(day) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+    var parsed = new Date(day + "T00:00:00Z");
+    return Number.isFinite(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === day;
+  }
+
+  function eraOn(G, day) {
+    if (!validDay(day)) return null;
+    var candidates = G.eras.filter(function (e) {
+      return !!e.first_draw && e.first_draw <= day && (!e.last_draw || day <= e.last_draw);
+    });
+    return candidates.length === 1 ? candidates[0] : null;
+  }
+
+  function daySource(idx, g, day) {
+    if (!idx || !idx.available || !validDay(day)) return null;
+    if (g === "quick_draw" && idx.first_draw) {
+      var older = quickDrawQuery(day, idx.first_draw.slice(0, 7) + "-01");
+      if (older) return { url: older };
+    }
+    if (day < idx.first_draw || day > idx.last_draw) return null;
+    var period = day.slice(0, g === "quick_draw" ? 7 : 4);
+    var file = idx.files.find(function (f) { return f.period === period; });
+    return file ? { file: file.file } : null;
+  }
+
+  function dayPick(e, g, main, special, play) {
+    var trimmed = main.trim();
+    if (e.kind === "digits") {
+      if (!new RegExp("^\\d{" + e.white_drawn + "}$").test(trimmed)) throw new Error("Enter exactly " + e.white_drawn + " digits (0–9). Keep leading zeros.");
+      if (play === "box" && new Set(trimmed).size < 2) throw new Error("A box play needs at least two different digits.");
+      return { digits: trimmed, box: play === "box" };
+    }
+    var nums = /^\d+(?:[\s,]+\d+)*$/.test(trimmed) ? parseNums(trimmed) : [];
+    var range = e.kind === "keno" && g !== "pick10" ? [1, 10] : g === "pick10" ? [10, 10] : [e.white_drawn, e.white_drawn];
+    if (nums.length < range[0] || nums.length > range[1] || new Set(nums).size !== nums.length ||
+        nums.some(function (n) { return !Number.isSafeInteger(n) || n < 1 || n > e.white_pool; })) {
+      throw new Error("Enter " + (range[0] === range[1] ? range[0] : range.join(" to ")) + " distinct numbers from 1–" + e.white_pool + ", separated by commas or spaces.");
+    }
+    var sp = null;
+    if (e.special_pool && !e.bonus) {
+      sp = Number(special.trim());
+      if (!/^\d+$/.test(special.trim()) || sp < 1 || sp > e.special_pool) throw new Error((SPECIAL_NAME[g] || "Special ball") + " must be a whole number from 1–" + e.special_pool + ".");
+    }
+    return { nums: nums, special: sp };
+  }
+
+  function dayMatch(r, day, e, pick) {
+    if (!Array.isArray(r) || r[0] !== day) return null;
+    var draw = r[2];
+    if (e.kind === "digits") {
+      if (typeof draw !== "string" || !new RegExp("^\\d{" + e.white_drawn + "}$").test(draw)) return null;
+      var exact = pick.box ? draw.split("").sort().join("") === pick.digits.split("").sort().join("") : draw === pick.digits;
+      return { all: exact, label: exact ? (pick.box ? "Box match" : "Straight match") : "No " + (pick.box ? "box" : "straight") + " match" };
+    }
+    if (!Array.isArray(draw) || draw.length !== e.white_drawn || new Set(draw).size !== draw.length ||
+        draw.some(function (n) { return !Number.isInteger(n) || n < 1 || n > e.white_pool; })) return null;
+    if (pick.special !== null && (!Number.isInteger(r[3]) || r[3] < 1 || r[3] > e.special_pool)) return null;
+    var count = pick.nums.filter(function (n) { return draw.indexOf(n) >= 0; }).length;
+    var specialHit = pick.special !== null && r[3] === pick.special;
+    var label = count + " of " + pick.nums.length + " selected numbers";
+    if (pick.special !== null) label += specialHit ? " + special ball" : " (no special ball)";
+    if (e.bonus && Number.isInteger(r[3]) && pick.nums.indexOf(r[3]) >= 0) label += " + bonus";
+    return { all: count === pick.nums.length && (pick.special === null || specialHit), label: label };
+  }
+
+  function historicalCheck(out, D, g, day, main, special, play) {
+    var G = D.games[g], e = eraOn(G, day), idx = D.draws && D.draws.games[g];
+    if (!e) { out.textContent = "No modeled rule set applies on that date. Check the date and game. No result was inferred."; return; }
+    var source = daySource(idx, g, day);
+    if (!source) { out.textContent = "No archive file covers this date. That does not prove that there was no draw."; return; }
+    var pick;
+    try { pick = dayPick(e, g, main, special, play); }
+    catch (err) { out.textContent = err.message; return; }
+    var results = document.createElement("div");
+    out.replaceChildren(results);
+    var note = "<h3>Archive comparison: " + esc(day) + "</h3><p>" + esc(e.label) +
+      '. Uses the archive rule set for this date. Matches do not verify tickets, establish claim eligibility or quote payouts. Verify results with the official lottery.</p>';
+    results.innerHTML = note + "<p>Loading the selected date…</p>";
+    var request = source.url ? fetch(source.url, { credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) {
+      if (!r.ok) throw new Error("Source unavailable.");
+      return r.json();
+    }).then(function (records) { return quickDrawRows(records, day); }) : loadFile(source.file).then(function (part) {
+      if (!Array.isArray(part.rows)) throw new Error("Invalid archive file.");
+      return part.rows.filter(function (r) { return Array.isArray(r) && r[0] === day; });
+    });
+    request.then(function (rows) {
+      var unmatchedData = 0, all = 0, trs = [];
+      rows.forEach(function (r) {
+        var m = dayMatch(r, day, e, pick);
+        if (!m) { unmatchedData++; return; }
+        if (m.all) all++;
+        var type = [r[1], r[5] == null ? null : "#" + r[5]].filter(Boolean).join(" · ") || "Draw";
+        var display = Array.isArray(r[2]) ? r[2].join(", ") : r[2];
+        if (Number.isInteger(r[3])) display += " + " + r[3];
+        trs.push([esc(type), esc(display), esc(m.label)]);
+      });
+      var sourceLink = idx.dataset_id ? "https://data.ny.gov/d/" + idx.dataset_id : null;
+      results.innerHTML = note +
+        (sourceLink ? '<p class="fineprint"><a href="' + esc(sourceLink) + '">Source: NY Open Data</a>.</p>' : "") +
+        (trs.length ? "<p>Full matches: <strong>" + all + "</strong> of " + trs.length + " comparable records. Partial matches appear below.</p>" +
+          (trs.length > 5 ? "<details><summary>Show this date's draw comparisons</summary>" : "") +
+          tbl(["Draw", "Archived result", "Match"], trs) + (trs.length > 5 ? "</details>" : "") :
+          "<p>No comparable records were returned for this date. That does not prove that there was no draw.</p>") +
+        (unmatchedData ? '<p class="notice">' + unmatchedData + " record(s) could not be compared under this rule set.</p>" : "");
+    }).catch(function () {
+      results.innerHTML = note + '<p class="notice">The archive could not be loaded. Try again later; no result was inferred.</p>';
+    });
+  }
+
   function checkerTab(el, D) {
     var gs = games(D);
-    el.innerHTML = '<p class="muted">Enter a pick for any game. The checker validates it against the game\'s rules, gives its exact odds, and counts how often it came up in past draws. ' +
+    el.innerHTML = '<p class="muted">Choose a draw date to compare with archived results. Older Quick Draw lookups send only the selected date to NY Open Data. Leave the date blank for odds and history summaries.</p><p class="muted">Enter a pick for any game. The checker validates it against the game\'s rules, gives its exact odds, and counts how often it came up in past draws. ' +
       "It also flags patterns many other people play. It does <strong>not</strong> rate picks as better or worse: every valid combination has exactly the same odds.</p>" +
-      '<form class="calc" id="ck-form" onsubmit="return false"><label>Game<select id="ck-game">' + gs.map(function (g) {
+      '<form class="calc" id="ck-form"><label>Game<select id="ck-game">' + gs.map(function (g) {
         return '<option value="' + g + '">' + esc(D.games[g].label) + "</option>";
-      }).join("") + '</select></label><label id="ck-main-l">Your numbers<input id="ck-main" autocomplete="off"></label>' +
+      }).join("") + '</select></label><label>Draw date (optional)<input id="ck-date" type="date"></label><label id="ck-main-l">Your numbers<input id="ck-main" autocomplete="off"></label>' +
       '<label id="ck-sp-l">Special ball<input id="ck-sp" inputmode="numeric" autocomplete="off"></label>' +
       '<label id="ck-play-l">Play type<select id="ck-play"><option value="straight">Straight (exact order)</option><option value="box">Box (any order)</option></select></label>' +
       '<div><button type="submit" class="close" id="ck-go">Check</button></div></form><div id="ck-out" aria-live="polite"></div>';
     var q = function (c) { return el.querySelector(c); };
     function setup() {
-      var g = q("#ck-game").value, e = era(D, g);
+      var g = q("#ck-game").value, day = q("#ck-date").value, e = (day && eraOn(D.games[g], day)) || era(D, g);
       q("#ck-sp-l").hidden = !(e.kind === "lotto" && e.special_pool && !e.bonus);
       q("#ck-play-l").hidden = e.kind !== "digits";
       var hint = e.kind === "digits" ? e.white_drawn + " digits, e.g. " + "0123456789".slice(0, e.white_drawn)
@@ -279,7 +479,16 @@
       q("#ck-out").innerHTML = "";
     }
     q("#ck-game").addEventListener("change", setup);
-    q("#ck-go").addEventListener("click", function () { check(q("#ck-out"), D, q("#ck-game").value, q("#ck-main").value, q("#ck-sp").value, q("#ck-play").value); });
+    q("#ck-date").addEventListener("change", setup);
+    q("#ck-form").addEventListener("input", function () { q("#ck-out").replaceChildren(); });
+    q("#ck-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var args = [q("#ck-out"), D, q("#ck-game").value];
+      var input = [q("#ck-main").value, q("#ck-sp").value, q("#ck-play").value];
+      var day = q("#ck-date").value;
+      if (day) historicalCheck.apply(null, args.concat(day, input));
+      else check.apply(null, args.concat(input));
+    });
     setup();
   }
 
@@ -352,11 +561,12 @@
     var per = F ? "<p>Times each of your numbers was drawn in the current rules era (" + F.n_draws.toLocaleString("en-US") + " draws, expected " + F.expected.toFixed(1) + " each): " +
       nums.map(function (n) { return n + ": " + F.counts[n - 1]; }).join(", ") + ". These counts say nothing about the next draw.</p>" : "";
     var id = "ck-hist-" + Date.now();
-    Promise.all(idx.files.map(function (f) { return loadFile(f.file); })).then(function (parts) {
-      var hits = 0, total = 0, last = null, set = {};
-      nums.forEach(function (n) { set[n] = 1; });
+    var files = g === "quick_draw" ? idx.files.slice(-1) : idx.files;
+    Promise.all(files.map(function (f) { return loadFile(f.file); })).then(function (parts) {
+      var hits = 0, total = 0, last = null;
       parts.forEach(function (p) {
         p.rows.forEach(function (r) {
+          if (r[0] < e.first_draw || (e.last_draw && r[0] > e.last_draw)) return;
           total++;
           var all = nums.every(function (n) { return r[2].indexOf(n) >= 0; });
           var exact = e.kind === "keno" ? all : all && r[2].length === nums.length && (sp == null || r[3] === sp);
@@ -366,7 +576,10 @@
       var el = document.getElementById(id);
       if (el) el.innerHTML = (e.kind === "keno" ? "All your numbers were among the 20 drawn in " : "This exact combination was drawn in ") +
         "<strong>" + hits + "</strong> of " + total.toLocaleString("en-US") + " draws on file" + (last ? " (most recently " + last + ")" : "") + "." +
-        (idx.recent_only ? " Quick Draw: recent years only." : "");
+        (g === "quick_draw" ? " Quick Draw: newest bundled month only. Choose a date to check another draw." : " (Current or final rule era.)");
+    }).catch(function () {
+      var el = document.getElementById(id);
+      if (el) el.textContent = "Draw history could not be loaded. Try again later.";
     });
     return "<h3>History</h3>" + per + '<p id="' + id + '">Searching past draws…</p>';
   }
@@ -380,6 +593,9 @@
       parts.forEach(function (p) { p.rows.forEach(function (r) { total++; if (r[2] === str) straight++; if (r[2].split("").sort().join("") === key) box++; }); });
       var el = document.getElementById(id);
       if (el) el.innerHTML = str + " came up exactly <strong>" + straight + "</strong> times, and in any order <strong>" + box + "</strong> times, in " + total.toLocaleString("en-US") + " draws.";
+    }).catch(function () {
+      var el = document.getElementById(id);
+      if (el) el.textContent = "Draw history could not be loaded. Try again later.";
     });
     return "<h3>History</h3><p id=\"" + id + "\">Searching past draws…</p>";
   }
@@ -397,7 +613,7 @@
     var L = N.last12, src = '<a href="' + esc(N.source.url) + '">NY Open Data, ' + esc(N.source.title) + "</a>";
     var html = "<h3>New York's actual sales</h3>" +
       '<p class="muted">Every lottery retailer in the state reports its sales by game every day; these are those reports added up (' + src + "). " +
-      "They are real figures, not estimates, and they are <strong>New York's sales only</strong>: Powerball and Mega Millions are also sold in other states. " +
+      "These are <strong>reported New York sales dollars by business date</strong>, not national volumes or per-draw totals. " +
       "\"Plays\" are counted only where one play has one price.</p>" +
       '<p class="calc-big">' + bigUsd(L.total) + ' <small class="muted" style="font-size:1rem;font-weight:500">of draw-game tickets in New York, ' + mLabel(L.from) + " – " + mLabel(L.to) + "</small></p>";
     var rows = L.rows.map(function (r) {
@@ -409,7 +625,7 @@
       "and the Instant Win games sold with Numbers, Win 4 and Take 5. Plays for Numbers, Win 4 and Quick Draw are not shown because " + esc(N.games.ny_numbers.why_no_plays) +
       ". NY Lotto is $1 for two plays. Mega Millions plays are priced by the draw they were bought for ($2 until the 2025-04-04 draw, $5 from 2025-04-08).</p>";
     var F = N.facts, facts = [];
-    if (F.powerball_top_month) facts.push("Powerball sales follow the jackpot, not the calendar: New York's biggest month was " + mLabel(F.powerball_top_month) + " at " + bigUsd(F.powerball_top_sales) +
+    if (F.powerball_top_month) facts.push("The highest Powerball sales month in this New York dataset was " + mLabel(F.powerball_top_month) + " at " + bigUsd(F.powerball_top_sales) +
       ", against " + bigUsd(F.powerball_median_month) + " in a typical (median) month.");
     var M = F.mega_millions_price_change;
     if (M) facts.push("When Mega Millions went from $2 to $5 a play in April 2025, New York plays fell from " + bigNum(M.plays_before) + " to " + bigNum(M.plays_after) + " a month (" +
@@ -441,36 +657,31 @@
   function salesTab(el, D) {
     var S = D.sales, N = S.ny;
     var top = N && N.available ? nySales(N, D) : "";
-    var shares = tbl(["Game", "Share of sales funding the jackpot", "Scope"], Object.keys(S.shares).map(function (g) {
-      var s = S.shares[g];
-      return [esc(D.games[g].label), s.share == null ? "not found: method (a) off" : pct(s.share, 0) + (s.verified ? "" : UNV), S.scope[g] === "national" ? "national (all states)" : "New York only"];
-    }));
-    var intro = "<h3>Estimated tickets per draw</h3>" +
-      '<p class="muted">Two independent estimates of tickets sold per draw: <strong>(a)</strong> how much the cash jackpot grew, divided by the share of sales that funds it; ' +
-      "<strong>(b)</strong> how many people won each prize tier, divided by that tier's odds. " +
-      "<strong>Powerball and Mega Millions estimates are national</strong> (all participating states), not New York's sales.</p>";
-    if (!S.available) {
-      el.innerHTML = top + intro + '<div class="notice"><strong>No estimator inputs yet.</strong> The estimates need jackpot amounts and winner counts per draw from the official sites, ' +
-        "which were unreachable when this was built. The input files are <code>data/sales/*.csv</code>; see <code>data/sales/README.md</code>." +
-        (top ? " New York's actual sales above don't depend on them." : "") + "</div>" + shares;
-      if (top) drawNySales(el, N);
-      return;
-    }
-    var series = {};
-    S.estimates.forEach(function (r) {
-      var key = D.games[r.game].label + " · " + (r.method === "winner_counts" ? "winners" : "jackpot growth") + " · " + r.scope;
-      (series[key] = series[key] || []).push({ x: new Date(r.draw_date), y: r.tickets });
-    });
-    el.innerHTML = top + intro + '<div class="chart" id="sales-chart"></div>' +
-      (S.comparisons.length ? "<h3>Against official sales</h3>" + tbl(["Game", "Method", "Period", "Official tickets", "Estimated", "Error"], S.comparisons.map(function (c) {
-        return [esc(D.games[c.game].label), esc(c.method), c.period_start + " – " + c.period_end, Math.round(c.official_tickets).toLocaleString("en-US"),
-                Math.round(c.estimated_tickets).toLocaleString("en-US"), (c.error_pct >= 0 ? "+" : "") + c.error_pct.toFixed(1) + "%"];
-      }), [false, false, false, true, true, true]) : '<p class="fineprint">No official sales figures loaded, so the error can\'t be reported yet.</p>') + shares;
+    var intro = "<h3>Estimated plays per draw</h3>" +
+      '<p class="muted">These are <strong>modeled entries into a draw, not tickets counted at checkout</strong>. ' +
+      "The winner-count method divides the total winning plays in the included tiers by the sum of those tiers’ probabilities. " +
+      "Powerball’s sample uses all participating jurisdictions and includes Power Play winners as entries in the base draw, not as extra plays. " +
+      "A physical ticket can contain several plays. Popular number combinations can distort estimates in either direction.</p>";
+    var examples = S.available ? tbl(["Game", "Draw date", "Scope", "Modeled plays", "Input"], S.estimates.map(function (r) {
+      var src = typeof r.source_url === "string" && /^https:\/\/www\.powerball\.com\/draw-result\?/.test(r.source_url)
+        ? '<a href="' + esc(r.source_url) + '">Official prize counts</a>' : "—";
+      return [esc(D.games[r.game].label), esc(r.draw_date), r.scope === "national" ? "All participating jurisdictions" : "New York",
+        bigNum(r.tickets), src];
+    }), [false, false, false, true, false]) : '<p class="notice">No modeled draw estimates are available.</p>';
+    var comparison = S.comparisons.length ? "<h4>Same-scope validation</h4>" +
+      tbl(["Game", "Scope", "Period", "Reported base plays", "Modeled plays", "Error"], S.comparisons.map(function (c) {
+        return [esc(D.games[c.game].label), esc(c.scope), esc(c.period_start + " – " + c.period_end),
+          bigNum(c.official_tickets), bigNum(c.estimated_tickets), (c.error_pct >= 0 ? "+" : "") + c.error_pct.toFixed(1) + "%"];
+      }), [false, false, false, true, true, true]) :
+      '<p class="fineprint">No matching reported national per-draw sales are available here, so the model’s real-world error is unknown. ' +
+      "Do not compare these selected national draws with the New York business-month totals above.</p>";
+    el.innerHTML = top + intro + examples + comparison +
+      '<details><summary>Why no cash-jackpot-growth estimate for Powerball or Mega Millions?</summary>' +
+      '<p>Cash jackpot growth also depends on sales projections, rounding and the share allocated to the jackpot. ' +
+      'A reliable input for that share was not verified for these estimates. Nothing here predicts future sales.</p></details>';
     if (top) drawNySales(el, N);
-    Charts.lines(el.querySelector("#sales-chart"), Object.keys(series).slice(0, 3).map(function (k) { return { name: k, points: series[k] }; }),
-      { ariaLabel: "Estimated tickets sold per draw", yFormat: window.d3 && d3.format(".2s") });
   }
 
   root.NYGames = { gamesTab: gamesTab, evTable: evTable, historyTab: historyTab, checkerTab: checkerTab, salesTab: salesTab,
-                   util: { esc: esc, dollars: dollars, money: money, oneIn: oneIn, tbl: tbl, era: era, matchText: matchText, loadFile: loadFile, UNV: UNV } };
+                   util: { eraOn: eraOn, daySource: daySource, dayPick: dayPick, dayMatch: dayMatch, quickDrawQuery: quickDrawQuery, quickDrawRows: quickDrawRows, esc: esc, dollars: dollars, money: money, oneIn: oneIn, tbl: tbl, era: era, matchText: matchText, loadFile: loadFile, UNV: UNV } };
 })(this);

@@ -10,6 +10,27 @@
 
   // Games the generator covers: pick-k-numbers games with a current rules era.
   var GAMES = ["powerball", "mega_millions", "ny_lotto", "take5", "millionaire_for_life"];
+  var SIMPLE_GAMES = ["ny_numbers", "win4", "pick10", "quick_draw"];
+
+  function choose(n, k) {
+    var r = 1;
+    for (var j = 1; j <= k; j++) r = r * (n - j + 1) / j;
+    return Math.round(r);
+  }
+
+  // Ordered digits repeat and preserve zeros. Keno matches an unordered selection
+  // against a larger draw, so the chance of matching all spots is C(20,k)/C(80,k).
+  function simplePick(game, era, spots, rand) {
+    if (SIMPLE_GAMES.indexOf(game) < 0 || !era) throw new Error("Unsupported game.");
+    if (game === "ny_numbers" || game === "win4") {
+      var digits = "";
+      for (var i = 0; i < era.white_drawn; i++) digits += Math.floor(rand() * era.white_pool);
+      return { digits: digits, oneIn: Math.pow(era.white_pool, era.white_drawn) };
+    }
+    var k = game === "pick10" ? 10 : spots;
+    if (!Number.isInteger(k) || k < 1 || k > 10) throw new Error("Select 1 to 10 spots.");
+    return { numbers: sample(era.white_pool, k, rand), oneIn: choose(era.white_pool, k) / choose(era.white_drawn, k) };
+  }
 
   /* Seeded PRNG for tests and reproducible runs (mulberry32). Returns floats in [0, 1). */
   function seeded(seed) {
@@ -112,7 +133,7 @@
    * every draw and isn't in the data, so it is flagged rather than given a made-up amount. */
   function prizeValue(t, price) {
     if (t.prize === "JACKPOT") return { value: 0, approx: false, jackpot: true };
-    if (t.prize === "FREE_PLAY") return { value: price, approx: false, jackpot: false };
+    if (t.prize === "FREE_PLAY") return { value: 0, approx: false, jackpot: false, freePlay: true };
     if (t.prize === "PARIMUTUEL") {
       if (t.typical_prize != null) return { value: t.typical_prize, approx: true, jackpot: false };
       var m = /~\$([\d,]+)/.exec(t.label || "");
@@ -135,7 +156,7 @@
   function replay(ticket, draws, spec, tiers, opts) {
     var price = opts.price, mult = opts.multiplier || 1, budget = opts.budget == null ? null : Number(opts.budget);
     var balance = budget == null ? 0 : budget, spent = 0, won = 0, plays = 0, jackpots = 0, approx = false;
-    var wins = {}, best = null, brokeOn = null, series = [];
+    var wins = {}, best = null, brokeOn = null, jackpotOn = null, freePlays = 0, series = [];
     for (var i = 0; i < draws.length; i++) {
       var d = draws[i];
       if (budget != null && balance + 1e-9 < price) { brokeOn = d.date; break; }
@@ -144,7 +165,8 @@
       if (t) {
         var v = prizeValue(t, price), key = t.white + (t.special == null ? "" : "+" + t.special);
         wins[key] = (wins[key] || 0) + 1;
-        if (v.jackpot) jackpots++;
+        if (v.jackpot) { jackpots++; jackpotOn = d.date; }
+        if (v.freePlay) freePlays++;
         if (mult !== 1 && !v.jackpot && typeof t.prize === "number") {
           if (d.multiplier) v.value *= d.multiplier;
           else { v.value *= mult; v.approx = true; }
@@ -154,9 +176,10 @@
         if (!best || v.value > best.value) best = { value: v.value, date: d.date, tier: key, jackpot: v.jackpot };
       }
       series.push({ date: d.date, balance: balance, spent: spent, won: won });
+      if (jackpotOn) break; // no invented amount to fund later plays
     }
     return { plays: plays, spent: spent, won: won, net: won - spent, perDollar: spent ? won / spent : null,
-             wins: wins, jackpots: jackpots, best: best, approx: approx, brokeOn: brokeOn,
+             wins: wins, jackpots: jackpots, jackpotOn: jackpotOn, freePlays: freePlays, best: best, approx: approx, brokeOn: brokeOn,
              balance: balance, series: series };
   }
 
@@ -200,7 +223,7 @@
       .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.time === "midday" ? -1 : b.time === "midday" ? 1 : 0); });
   }
 
-  var api = { GAMES: GAMES, seeded: seeded, sample: sample, popularPatterns: popularPatterns, ballCounts: ballCounts,
+  var api = { GAMES: GAMES, SIMPLE_GAMES: SIMPLE_GAMES, simplePick: simplePick, seeded: seeded, sample: sample, popularPatterns: popularPatterns, ballCounts: ballCounts,
               extremes: extremes, suggest: suggest, match: match, tierFor: tierFor, prizeValue: prizeValue, meanMultiplier: meanMultiplier,
               replay: replay, pastVsTrue: pastVsTrue, walkForward: walkForward, fromRows: fromRows };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

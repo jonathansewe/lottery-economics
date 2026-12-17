@@ -4,31 +4,47 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lottery Economics</title>
-  <meta name="description" content="What US lottery games really pay back per dollar, who buys the tickets, and whether lottery money really adds to school funding. Exact odds and New York's own data. Educational only.">
+  <meta name="description" content="What US lottery games really pay back per dollar, where tickets are sold, and how lottery money reaches schools. Exact odds and New York's own data. Educational only.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <div class="wrap">
-      <p class="eyebrow">Lottery Economics</p>
-      <h1>What a $1 lottery ticket really returns, worked out from exact odds and real draw data.</h1>
-      <p class="lede">Every number has the same odds. "Hot numbers" are noise. Below is the math, then the evidence.</p>
+    <div class="wrap masthead">
+      <a class="wordmark" href="#main">Lottery Economics</a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#odds">Odds</a><a href="#games">NY games</a><a href="#money">Schools &amp; maps</a><a href="#won">Winnings</a>
+      </nav>
     </div>
   </header>
 
   <main id="main">
-    <section class="wrap" aria-labelledby="headline-title">
-      <h2 id="headline-title" class="visually-hidden">Return per dollar</h2>
-      <div class="hero-grid" id="hero" aria-live="polite">
-        <p class="muted">Loading…</p>
+    <section class="wrap feature" aria-labelledby="headline-title" id="odds">
+      <div class="feature-intro">
+        <p class="eyebrow">New York · Public data</p>
+        <h1 id="headline-title">Where does your lottery dollar go?</h1>
+        <p class="lede">See what a ticket returns on average, then follow the money from the store to the school district.</p>
+        <div class="feature-actions"><a class="primary-link" href="#calculator">See the odds</a><a class="plain-link" href="#money">Follow the money</a></div>
       </div>
-      <p class="fineprint" id="hero-note"></p>
+      <div class="feature-dollar">
+        <h2>How New York splits $1</h2>
+        <p class="fineprint feature-caption">Statewide ticket sales, not the payout on an individual ticket.</p>
+        <div id="split-bar" aria-live="polite"><p class="muted">Loading the breakdown…</p></div>
+        <details class="source-details" id="split-source"><summary>Source and coverage</summary><p class="fineprint" id="split-note"></p></details>
+      </div>
+    </section>
+    <section class="wrap section-rule" aria-labelledby="example-title">
+      <h2 id="example-title">What players get back</h2>
+      <p class="muted">Three examples from the odds model. Averages are not predictions.</p>
+      <div class="hero-grid" id="hero" aria-live="polite"><p class="muted">Loading…</p></div>
+      <details class="source-details"><summary>See the assumptions</summary><p class="fineprint" id="hero-note"></p></details>
     </section>
 
-    <section class="wrap" aria-labelledby="map-title">
-      <h2 id="map-title">Explore by state</h2>
+    <section class="wrap section-rule" aria-labelledby="map-title" id="games">
+      <h2 id="map-title">Explore New York games</h2>
       <p class="muted">New York has the full deep dive: all ten games, draw history, a number checker, a number generator with a virtual wallet, and ticket sales. Every other state shows which of the two national games it sells, plus a link to its lottery's website.</p>
+      <p><a href="#state=NY" class="primary-link" data-open="NY">Open New York games</a></p>
+      <details class="map-disclosure"><summary>Explore the U.S. map</summary>
       <div class="legend" aria-hidden="true">
         <span><i class="swatch sw-deep"></i>Deep dive</span>
         <span><i class="swatch sw-sells"></i>Sells Powerball / Mega Millions</span>
@@ -39,25 +55,57 @@
         <summary>All jurisdictions as a list (includes Puerto Rico and the U.S. Virgin Islands)</summary>
         <ul id="state-buttons"></ul>
       </details>
+      </details>
     </section>
 
     <section class="wrap" id="panel" aria-live="polite" tabindex="-1">
-      <div class="panel-placeholder muted">Select a state on the map, or <button class="linkish" data-open="NY">open the New York deep dive</button>.</div>
+      <div class="panel-placeholder muted">Select a state on the map, or <a href="#state=NY" class="linkish" data-open="NY">open the New York deep dive</a>.</div>
     </section>
 
     <section class="wrap money" aria-labelledby="money-title" id="money">
-      <h2 id="money-title">Where the money goes</h2>
-      <p class="muted">New York sells about $7.8 billion of lottery tickets a year. Who buys them, and do the schools the lottery is meant to fund actually come out ahead? Every number below is computed from the state's own data.</p>
-      <div class="hero-grid" id="money-cards" aria-live="polite"><p class="muted">Loading…</p></div>
+      <h2 id="money-title">How lottery money reaches schools</h2>
+      <p class="muted">The state reports what it collects and what it pays out in separate accounts. Neither tells us how much New York would have spent on schools without the lottery.</p>
+      <div class="payout-compare" aria-label="New York fiscal year 2025 actuals">
+        <div>
+          <h3>Gaming receipts</h3>
+          <p>$2.523 billion from traditional lottery and $1.080 billion from video lottery terminals.</p>
+        </div>
+        <div>
+          <h3>School aid spending</h3>
+          <p>$2.807 billion in Lottery Aid and $1.096 billion in VLT Lottery Aid, out of $35.290 billion in State Operating Funds school aid.</p>
+        </div>
+      </div>
+      <p class="fineprint">New York State fiscal year 2025 (April 2024–March 2025), actuals in the FY 2026 financial plan: <a href="https://www.budget.ny.gov/pubs/archive/fy26/en/fy26fp-en.pdf#page=172">gaming receipts</a> and <a href="https://www.budget.ny.gov/pubs/archive/fy26/en/fy26fp-en.pdf#page=106">school aid spending</a>. Transfers from fantasy sports and cannabis accounts are included in the Lottery Aid spending line; spending is also limited by budget appropriations. The difference is not a measure of missing money.</p>
 
-      <h3>Where each $1 goes</h3>
-      <div id="split-bar"></div>
-      <p class="fineprint" id="split-note"></p>
-      <h4>Cents per $1 that go to schools, by game</h4>
-      <div id="edu-by-game" class="mbars"></div>
+      <details class="map-disclosure" id="school-aid-history">
+        <summary>Check the school-year history</summary>
+        <p id="audit-lead" class="muted"></p>
+        <p>School-year allocations start in July, not April. Lottery aid is one source of formula aid. A rise in other aid when lottery aid falls does not tell us what schools would have received without the lottery.</p>
+        <div id="audit-chart" class="chart"></div>
+        <div class="table-scroll" id="fell-table" tabindex="0" role="region" aria-label="Changes in school aid by year"></div>
+        <p id="audit-fit"></p>
+        <div id="share-hist" class="chart"></div>
+        <p id="share-note"></p>
+        <p class="fineprint">Data: <a href="https://data.ny.gov/d/9ypc-vjiq">state lottery aid allocations</a> and <a href="https://data.ny.gov/d/9pb8-dg53">state formula aid by school year</a>. Only years present in both sources are compared.</p>
+      </details>
+      <details class="map-disclosure" id="school-aid-districts">
+        <summary>Compare school district allocations</summary>
+        <p class="muted">This compares recorded school-year allocations with a model of education revenue from later retailer sales (sales × published game-group shares). It does not trace dollars from a store to its school district.</p>
+        <p id="flow-coverage" class="fineprint"></p>
+        <div class="table-scroll" id="flow-table" tabindex="0" role="region" aria-label="School district aid comparison"></div>
+        <div id="flow-chart" class="chart"></div>
+        <p id="flow-nyc"></p>
+        <p class="fineprint">The comparison excludes districts without matched, usable figures, districts with fewer than 1,000 adults or no retailer sales, and overlapping secondary-only districts. NYC is treated as one state aid district, not 32 separate allocations. Video lottery revenue is separate from the store-sales model.</p>
+      </details>
 
-      <h3>Who buys the tickets</h3>
-      <p class="muted">Every census tract in the state, grouped into fifths from least to most poverty. Bars show lottery sales as a share of the neighbourhood's total household income.</p>
+      <details class="map-disclosure">
+        <summary>See education shares by game group</summary>
+        <p class="fineprint">Published shares used in the retailer-sales model; not a record of how much any individual ticket or store sent to a district.</p>
+        <div id="edu-by-game" class="mbars"></div>
+      </details>
+
+      <h3>Where tickets are sold</h3>
+      <p class="muted">Eligible census tracts are grouped into roughly equal adult-population fifths by poverty rate. Bars divide retailer sales by estimated aggregate household income in those tracts. This is not the share of income residents spent on tickets.</p>
       <div class="seg-toggle" role="group" aria-label="Area">
         <button type="button" data-who="state" aria-pressed="true">New York State</button>
         <button type="button" data-who="nyc" aria-pressed="false">New York City</button>
@@ -66,41 +114,41 @@
       <p id="who-note"></p>
       <details class="as-table"><summary>Show the numbers</summary><div class="table-scroll" id="who-table"></div></details>
 
-      <h3>New York City, tract by tract</h3>
-      <p class="muted">Colour shows the measure you pick. Dots are lottery retailers (bigger = more sales) and, if you switch them on, liquor and wine stores. Outlines are the 32 community school districts. Select a tract for its numbers.</p>
-      <div class="chart-controls">
-        <label>Colour by <select id="map-metric"></select></label>
-        <label class="check"><input type="checkbox" id="map-retailers"> Lottery retailers</label>
-        <label class="check"><input type="checkbox" id="map-liquor"> Liquor and wine stores</label>
-        <label class="check"><input type="checkbox" id="map-districts"> School districts</label>
-      </div>
-      <div class="map-layout">
-        <div><div id="nyc-map" class="nyc-map"></div><div id="nyc-legend" class="legend"></div></div>
-        <aside id="tract-info" class="tract-info" aria-live="polite"><p class="fineprint">Select a tract on the map to see its numbers.</p></aside>
-      </div>
+      <details class="map-disclosure" id="nyc-map-disclosure">
+        <summary>Explore the NYC neighborhood map</summary>
+        <p class="muted">Compare census tracts by store sales, poverty, household income, owner-estimated home values or off-premises alcohol licenses. Optional outlines show community school districts, not school assignment zones or allocations of state aid.</p>
+        <fieldset class="map-settings" id="nyc-map-settings" disabled>
+          <legend>Map layers</legend>
+          <div class="chart-controls">
+            <label>Color by <select id="map-metric"></select></label>
+            <label class="check"><input type="checkbox" id="map-retailers"> Lottery retailers</label>
+            <label class="check"><input type="checkbox" id="map-liquor"> Liquor and wine stores</label>
+            <label class="check"><input type="checkbox" id="map-districts"> Community school districts</label>
+          </div>
+        </fieldset>
+        <p id="nyc-map-status" class="fineprint" role="status"></p>
+        <button type="button" id="nyc-map-retry" hidden>Retry loading map</button>
+        <div class="map-layout">
+          <div><div id="nyc-map" class="nyc-map"></div><div id="nyc-legend" class="legend"></div></div>
+          <aside class="tract-info">
+            <fieldset class="map-settings" id="nyc-tract-settings" disabled>
+              <legend>Find a census tract</legend>
+              <label>Borough<select id="nyc-borough"><option value="">Choose a borough</option></select></label>
+              <label>Tract<select id="nyc-tract" disabled><option value="">Choose a tract</option></select></label>
+            </fieldset>
+            <div id="tract-info" aria-live="polite"><p class="fineprint">Select a tract on the map or in the list.</p></div>
+          </aside>
+        </div>
+        <p class="fineprint" id="nyc-map-vintage"></p>
+        <p class="fineprint">Sources: <a href="https://data.ny.gov/d/xyvi-fbb9">retailer sales</a>, <a href="https://data.ny.gov/d/9s3h-dpkz">active liquor authority licenses</a>, <a href="https://data.census.gov/table?q=B25077">Census home-value estimates</a>, and <a href="https://data.cityofnewyork.us/d/8ugf-3d8u">NYC school district boundaries</a>. Sales are where tickets were sold, not where buyers live. The home values describe owner-occupied units, not sale prices. Alcohol license counts cover selected off-premises retail classes (including grocery and drug store beer licenses), not bars or restaurants.</p>
+      </details>
 
-      <h3>Does lottery money add to school aid?</h3>
-      <p id="audit-lead"></p>
-      <div id="audit-chart" class="chart"></div>
-      <p>The Lottery's own annual report says its money "is distributed to local school districts by the same statutory formula used to distribute other state aid to education." So the question is not whether lottery money reaches schools (it does), but whether schools get more in total because of it. If lottery money were extra, total aid would dip when lottery aid dips. It doesn't:</p>
-      <div class="table-scroll" id="fell-table"></div>
-      <p id="audit-fit"></p>
-      <div id="share-hist" class="chart"></div>
-      <p id="share-note"></p>
-      <p class="notice"><strong>What this means.</strong> The legislature decides how much school aid each district gets. Lottery profits then pay for part of that amount, and the general fund pays the rest. In effect, a lottery dollar replaces a tax dollar rather than adding one. In 1998 the State Comptroller reached the same conclusion. The year-to-year data above can't prove it on their own, but nothing in them points the other way.</p>
-
-      <h3>Where the money comes back</h3>
-      <p class="muted">For each school district: the education money its own ticket sales raised (each game's sales × that game's share for schools), against the lottery aid it received. Poorer districts get more back, because the aid formula favours them.</p>
-      <div class="table-scroll" id="flow-table"></div>
-      <div id="flow-chart" class="chart"></div>
-      <p id="flow-nyc"></p>
-      <p class="fineprint">Most districts get back more than their own ticket sales raised, because $1.1 billion a year from video lottery terminals is shared out by the same formula. Districts below the $1 line tend to sell more tickets per resident and to be less poor: resort and shopping towns where visitors buy, and better-off districts the formula gives less. Districts with fewer than 1,000 adults or no lottery retailers are left out. Secondary-only districts (for example Sewanhaka) overlap elementary districts and are left out of this chart.</p>
       <p class="fineprint" id="money-sources"></p>
     </section>
 
     <section class="wrap" aria-labelledby="calc-title" id="calculator">
       <h2 id="calc-title">EV calculator</h2>
-      <p class="muted">Type in an advertised jackpot to see what each $1 is expected to return. Assumes a New York City resident who takes the cash option.</p>
+      <p class="muted">Type in an advertised jackpot to see what each $1 is expected to return. The default is an illustrative NYC resident taking the cash option. The prefilled cash ratio and number of other tickets are assumptions, not live figures.</p>
       <form class="calc" id="calc-form" onsubmit="return false">
         <label>Game
           <select id="calc-game">
@@ -118,9 +166,9 @@
           <input id="calc-tickets" type="number" min="0" step="1000000" inputmode="numeric" value="100000000">
         </label>
         <fieldset>
-          <legend>Tax view</legend>
-          <label class="check"><input type="radio" name="tax-mode" value="owed" checked> Tax owed on every prize (default)</label>
-          <label class="check"><input type="radio" name="tax-mode" value="withholding"> Withholding only (prizes over $5,000; not your final bill)</label>
+          <legend>Tax scenario</legend>
+          <label class="check"><input type="radio" name="tax-mode" value="owed" checked> Illustrative top rates (default)</label>
+          <label class="check"><input type="radio" name="tax-mode" value="withholding"> Estimated withholding at claim</label>
         </fieldset>
         <fieldset>
           <legend>Which taxes apply</legend>
@@ -130,24 +178,55 @@
         </fieldset>
       </form>
       <div id="calc-out" class="calc-out" aria-live="polite"></div>
+      <details class="fineprint">
+        <summary>How the tax estimates work</summary>
+        <p>The top-rate scenario applies a single rate to each entire prize, including small prizes. It does not model tax brackets, deductions or your actual tax bill.</p>
+        <p>Withholding is an advance payment, not the final tax. The <a href="https://www.irs.gov/instructions/iw2g">IRS</a> generally uses winnings minus the wager for the federal lottery withholding threshold. <a href="https://www.tax.ny.gov/pdf/publications/income/pub140w.pdf">New York's lottery guidance</a> also ties withholding to proceeds and local residency. This model simplifies the threshold to the gross prize for fixed payouts, treats the jackpot as above the threshold, and does not estimate backup withholding or special cases.</p>
+      </details>
     </section>
 
-    <section class="wrap won" aria-labelledby="won-title" id="won">
-      <h2 id="won-title">You won. Now what?</h2>
-      <p class="muted">A role-play with real prize levels and real taxes. Make eight choices and watch what happens to the money over 30 years. Change any answer at any time.</p>
-      <div class="won-layout">
-        <div id="won-steps" class="won-steps"></div>
-        <div class="won-out"><div id="won-result" aria-live="polite"></div><p class="fineprint" id="won-assume"></p></div>
+    <section class="wrap won section-rule" aria-labelledby="won-title" id="won">
+      <h2 id="won-title">A jackpot is not a take-home amount</h2>
+      <p class="muted">One New York Powerball jackpot advertised $256 million. The cash option was $123.5 million. Neither figure was after tax.</p>
+      <div class="payout-compare">
+        <div>
+          <h3>Cash: $123.5 million</h3>
+          <p>One payment. Federal withholding alone would be about $29.64 million under the example assumptions below.</p>
+        </div>
+        <div>
+          <h3>Annuity: $256 million total</h3>
+          <p>About $3.85 million in the first payment, then 29 annual payments, each 5% larger than the last. Federal withholding would be about $925,000 on the first payment alone.</p>
+        </div>
       </div>
+      <p><strong>Withholding is a prepayment, not your final tax.</strong> These rounded examples apply 2026 federal rules to published prize amounts, not to a real winner’s tax return. They exclude state and local withholding.</p>
+      <details class="source-details" id="won-residency">
+        <summary>How residence changes taxes on the same NY ticket</summary>
+        <p>For this large prize, New York State treats the winnings as New York income even if the winner lives elsewhere. Buying the ticket in New York City does not by itself make someone a city resident.</p>
+        <ul class="plain">
+          <li><strong>NYC resident:</strong> federal, New York State and New York City income taxes apply.</li>
+          <li><strong>NY State resident outside NYC:</strong> federal and New York State income taxes apply, not NYC resident tax. Yonkers can have separate rules.</li>
+          <li><strong>Resident of another U.S. state:</strong> federal and New York State income taxes apply to this NY prize, not NYC resident tax. Home-state tax and any credits depend on that state.</li>
+        </ul>
+        <p class="fineprint">For nonresidents, the NY lottery-source rule applies when total prize proceeds exceed $5,000 after the winning ticket cost, not when a single installment exceeds that amount. These examples assume full-year residence, a U.S. taxpayer subject to regular 24% federal withholding, and one winning share. They do not cover moves, tickets sold outside NY, or special tax status.</p>
+        <p class="fineprint">Sources: <a href="https://www.powerball.com/256-million-powerball-jackpot-won-in-new-york-ninth-powerball-jackpot-won-this-year">published prize</a>, <a href="https://www.powerball.com/faqs/">Powerball payment structure</a>, <a href="https://www.irs.gov/instructions/iw2g">IRS withholding</a>, <a href="https://www.tax.ny.gov/forms/html-instructions/2026/it/it203i-2026.htm">NY nonresident rules</a>, and <a href="https://www.tax.ny.gov/pdf/publications/income/pub140w.pdf">state and local lottery guidance</a>.</p>
+      </details>
+      <details class="map-disclosure won-exercise" id="won-exercise">
+        <summary>Try the 30-year spending role-play</summary>
+        <p class="muted">Make eight choices and see what happens over 30 years. This is a separate model with fictional prizes and a flat NYC top-rate assumption, not a withholding calculator.</p>
+        <div class="won-layout">
+          <div id="won-steps" class="won-steps"></div>
+          <div class="won-out"><div id="won-result" aria-live="polite"></div><p class="fineprint" id="won-assume"></p></div>
+        </div>
+      </details>
     </section>
 
     <section class="wrap" aria-labelledby="about-title">
       <h2 id="about-title">How to read this</h2>
       <ul class="plain">
         <li><strong>Expected value (EV) per $1</strong> is the average amount you get back for every dollar you spend, averaged over every possible draw. Anything under $1.00 loses money on average.</li>
-        <li>The <strong>advertised jackpot</strong> is paid out over 30 years as an annuity. The lump sum ("cash value") is less than half of it. Taxes then take more than half of that.</li>
+        <li>For Powerball, the <strong>advertised jackpot</strong> is the sum of 30 payments over 29 years. The lump sum ("cash value") is lower and varies by draw. Actual taxes depend on the prize and the winner’s circumstances.</li>
         <li>A <strong>bigger jackpot sells more tickets</strong>, which raises the chance you have to split it. The calculator models this with a Poisson distribution.</li>
-        <li>The <strong>number generator</strong> will suggest picks, but no pick has better odds than any other. Every combination has exactly the same chance. Avoiding popular patterns only means fewer people would split a shared prize with you.</li>
+        <li>The <strong>number generator</strong> will suggest picks, but no pick has better odds than any other. Every combination has exactly the same chance. A less popular combination might be shared with fewer winners if it wins; that depends on what others actually play.</li>
       </ul>
       <p class="fineprint" id="sources"></p>
     </section>
