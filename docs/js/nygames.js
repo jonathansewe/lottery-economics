@@ -661,7 +661,8 @@
       '<p class="muted">These are <strong>modeled entries into a draw, not tickets counted at checkout</strong>. ' +
       "The winner-count method divides the total winning plays in the included tiers by the sum of those tiers’ probabilities. " +
       "Powerball’s sample uses all participating jurisdictions and includes Power Play winners as entries in the base draw, not as extra plays. " +
-      "A physical ticket can contain several plays. Popular number combinations can distort estimates in either direction.</p>";
+      "A physical ticket can contain several plays. Popular number combinations can distort estimates in either direction. " +
+      "A model interval measures counting variation under its assumptions, not verified real-world error.</p>";
     var examples = S.available ? tbl(["Game", "Draw date", "Scope", "Modeled plays", "Input"], S.estimates.map(function (r) {
       var src = typeof r.source_url === "string" && /^https:\/\/www\.powerball\.com\/draw-result\?/.test(r.source_url)
         ? '<a href="' + esc(r.source_url) + '">Official prize counts</a>' : "—";
