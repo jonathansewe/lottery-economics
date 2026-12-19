@@ -120,6 +120,14 @@
     select.disabled = !options.length;
   }
 
+  function metricValues(raw) {
+    var values = raw.filter(function (v) { return typeof v === "number" && Number.isFinite(v); });
+    var zeros = values.filter(function (v) { return v === 0; }).length;
+    var separated = zeros > values.length * 0.05;
+    return { domain: separated ? values.filter(function (v) { return v > 0; }) : values,
+             zeros: zeros, separated: separated };
+  }
+
   function drawMap() {
     var el = $("nyc-map");
     if (!mapData || !el.clientWidth) return;
@@ -130,13 +138,14 @@
     var proj = d3.geoMercator().fitSize([w, h], mapData.tracts);
     var path = d3.geoPath(proj);
     var m = METRICS[mapState.metric];
-    var vals = mapData.tracts.features.map(function (f) { return m.get(f.properties); }).filter(function (v) { return v != null && isFinite(v); });
-    // Many tracts have no lottery retailer at all: give exact zeros their own class so the
-    // five colour classes split the tracts that do have a value.
-    var zeros = vals.filter(function (v) { return v === 0; }).length, ZERO = "#eef2f7";
-    var pos = zeros > vals.length * 0.05 ? vals.filter(function (v) { return v > 0; }) : vals;
-    var quant = d3.scaleQuantile().domain(pos).range(["#dbe9fb", "#b7d3f6", "#7fb0ec", "#3e85d8", "#1c5cab"]);
-    var color = function (v) { return (pos !== vals && v === 0) ? ZERO : quant(v); };
+    // Separate zero-valued tracts when they would compress the map's color scale.
+    var bins = metricValues(mapData.tracts.features.map(function (f) { return m.get(f.properties); }));
+    var ZERO = "#eef2f7", pos = bins.domain;
+    var quant = pos.length ? d3.scaleQuantile().domain(pos).range(["#dbe9fb", "#b7d3f6", "#7fb0ec", "#3e85d8", "#1c5cab"]) : null;
+    var color = function (v) {
+      if (bins.separated && v === 0) return ZERO;
+      return quant ? quant(v) : "var(--map-none)";
+    };
     var svg = d3.select(el).append("svg").attr("width", w).attr("height", h).attr("class", "nycmap")
       .attr("role", "img").attr("aria-label", "Map of New York City census tracts coloured by " + m.label + ". Choose a census tract from the list for a keyboard-accessible equivalent.");
     svg.append("g").selectAll("path").data(mapData.tracts.features).enter().append("path")
@@ -175,13 +184,13 @@
     if (mapState.liquor) dots(mapData.points.liquor_stores, cs.getPropertyValue("--series-3").trim() || "#1baf7a", function () { return k * 1.8; });
     }
     // legend
-    var q = quant.quantiles(), lo = d3.min(pos), hi = d3.max(pos);
+    var q = quant ? quant.quantiles() : [], lo = d3.min(pos), hi = d3.max(pos);
     var edges = [lo].concat(q).concat([hi]);
     $("nyc-legend").innerHTML = '<span class="leg-title">' + esc(m.label) + "</span>" +
-      (pos !== vals ? '<span><i class="swatch" style="background:' + ZERO + '"></i>' + esc(m.fmt(0)) + " (" + zeros + " tracts)</span>" : "") +
-      quant.range().map(function (c, i) {
+      (bins.separated ? '<span><i class="swatch" style="background:' + ZERO + '"></i>' + esc(m.fmt(0)) + " (" + bins.zeros + " tracts)</span>" : "") +
+      (quant ? quant.range().map(function (c, i) {
         return '<span><i class="swatch" style="background:' + c + '"></i>' + esc(m.fmt(edges[i])) + "–" + esc(m.fmt(edges[i + 1])) + "</span>";
-      }).join("") + '<span><i class="swatch" style="background:var(--map-none)"></i>no estimate</span>' +
+      }).join("") : "") + '<span><i class="swatch" style="background:var(--map-none)"></i>no estimate</span>' +
       (mapState.retailers ? '<span><i class="dot" style="background:var(--series-2)"></i>lottery retailer (size = sales)</span>' : "") +
       (mapState.liquor ? '<span><i class="dot" style="background:var(--series-3)"></i>liquor or wine store</span>' : "") +
       (mapState.districts ? '<span>Dashed lines: community school districts</span>' : "");
@@ -245,7 +254,7 @@
           mapData.points.retailers.length.toLocaleString("en-US") + " mapped lottery retailers, " +
           (alcohol == null ? "alcohol count layer unavailable, " : alcohol.toLocaleString("en-US") + " off-premises license records, ") +
           "and " + districts.size + " community school districts.";
-        $("nyc-map-vintage").textContent = "Retail sales: " + S.meta.sales_window[0] + " to (not including) " +
+        $("nyc-map-vintage").textContent = "Tract boundaries: Census TIGER/Line 2023. Retail sales: " + S.meta.sales_window[0] + " to (not including) " +
           S.meta.sales_window[1] + ". License snapshot: " + S.meta.downloaded + ". Census estimates: " + S.acs_vintage + ".";
         drawVisible();
       }).catch(function () {
