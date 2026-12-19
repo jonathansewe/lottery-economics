@@ -57,3 +57,13 @@ def test_upstream_no_records_and_unavailable_are_different(monkeypatch):
 
     monkeypatch.setattr(audit, "urlopen", error)
     assert audit.official_extent("hsys-3def", field)["status"] == "unavailable"
+
+
+@pytest.mark.parametrize("payload", [
+    b'[null]', b'["bad row"]', b'[{"source_rows": null}]',
+    b'[{"source_rows": "1", "earliest": "not a date", "latest": "2026-12-19"}]',
+    b'[{"source_rows": "1", "earliest": "2026-12-19", "latest": "2026-12-18"}]',
+])
+def test_malformed_upstream_returns_unavailable(monkeypatch, payload):
+    monkeypatch.setattr(audit, "urlopen", lambda *args, **kwargs: BytesIO(payload))
+    assert audit.official_extent("hsys-3def")["status"] == "unavailable"

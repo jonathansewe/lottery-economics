@@ -74,10 +74,24 @@ def official_extent(dataset: str, where: str | None = None) -> dict:
     url = f"https://data.ny.gov/resource/{dataset}.json?{urlencode(query)}"
     try:
         with urlopen(url, timeout=12) as result:
-            row, = json.load(result)
-        return {"status": "reported", "earliest": row.get("earliest"),
-                "latest": row.get("latest"), "source_rows": int(row["source_rows"])}
-    except (URLError, OSError, ValueError, KeyError) as exc:
+            payload = json.load(result)
+        if not isinstance(payload, list) or len(payload) != 1 or not isinstance(payload[0], dict):
+            raise ValueError("Unexpected official summary shape")
+        row = payload[0]
+        count = row.get("source_rows")
+        if not re.fullmatch(r"\d+", str(count)):
+            raise ValueError("Invalid official row count")
+        count = int(count)
+        first, last = row.get("earliest"), row.get("latest")
+        if count > 0:
+            if not all(isinstance(d, str) and len(d) >= 10 for d in (first, last)):
+                raise ValueError("Official summary has no valid date range")
+            if date.fromisoformat(first[:10]) > date.fromisoformat(last[:10]):
+                raise ValueError("Official summary date range is reversed")
+        elif first is not None or last is not None:
+            raise ValueError("Official summary has dates but zero rows")
+        return {"status": "reported", "earliest": first, "latest": last, "source_rows": count}
+    except (URLError, OSError, ValueError) as exc:
         return {"status": "unavailable", "error": str(exc)}
 
 
