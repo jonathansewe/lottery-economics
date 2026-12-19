@@ -50,3 +50,44 @@ def test_historical_matches_and_strict_pick_validation():
     assert straight == {"all": False, "label": "No straight match"}
     assert box == {"all": True, "label": "Box match"}
     assert invalid == [True] * 5
+
+
+def test_actual_draws_either_side_of_sourced_multistate_changes():
+    got = run("""const G = require("./docs/data/games.json"), I = require("./docs/data/draws/index.json").games;
+        const dates = {
+            powerball: ["2012-01-14","2012-01-18","2015-10-03","2015-10-07"],
+            mega_millions: ["2005-06-21","2005-06-24","2013-10-18","2013-10-22",
+                            "2017-10-27","2017-10-31","2025-04-04","2025-04-08"],
+            cash4life: ["2026-02-21"], millionaire_for_life: ["2026-02-22"]
+        };
+        const outcomes = Object.entries(dates).flatMap(([g, ds])=>ds.map(d=>{
+            const source = A.daySource(I[g],g,d);
+            const rows = require("./docs/data/draws/" + source.file).rows.filter(row=>row[0]===d);
+            const e = A.eraOn(G[g],d), r = rows[0];
+            const pick = A.dayPick(e,g,r[2].join(" "), String(r[3]), "straight");
+            return [e.white_pool,e.special_pool,e.price,rows.length,A.dayMatch(r,d,e,pick).all];
+        }));
+        console.log(JSON.stringify(outcomes));""")
+    expected = [
+        (59, 39, 1), (59, 35, 2), (59, 35, 2), (69, 26, 2),
+        (52, 52, 1), (56, 46, 1), (56, 46, 1), (75, 15, 1),
+        (75, 15, 1), (70, 25, 2), (70, 25, 2), (70, 24, 5),
+        (60, 4, 2), (58, 5, 5),
+    ]
+    assert got == [[*rules, 1, True] for rules in expected]
+
+
+def test_verified_launch_metadata_matches_exporter():
+    import json
+    from pathlib import Path
+
+    from lottery import export, rules
+
+    index_path = Path(__file__).resolve().parents[1] / "docs" / "data" / "draws" / "index.json"
+    index = json.loads(index_path.read_bytes())["games"]
+    for game in ("mega_millions", "quick_draw", "cash4life"):
+        launch, verified, _ = rules.GAME_LAUNCH[game]
+        assert index[game]["launch_verified"] is verified is True
+        assert index[game]["launch"] == str(launch)
+    assert index["mega_millions"]["coverage"] == export.coverage_note("mega_millions", "2002-05-17")
+    assert "1996" not in index["mega_millions"]["coverage"]
