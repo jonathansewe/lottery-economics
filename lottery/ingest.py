@@ -87,6 +87,7 @@ def fetch_soda(dataset_id: str, session: requests.Session | None = None,
         params = {"$limit": PAGE, "$offset": offset, "$order": ":id"}
         if where:
             params["$where"] = where
+        print(f"draws: request {dataset_id} offset {offset}", flush=True)
         for attempt in range(retries + 1):
             try:
                 r = session.get(SODA_BASE.format(id=dataset_id), params=params,
@@ -99,9 +100,11 @@ def fetch_soda(dataset_id: str, session: requests.Session | None = None,
                         f"Could not download {dataset_id} from data.ny.gov: {exc}\n"
                         "If you are behind a restrictive network, export the dataset as CSV "
                         "from its data.ny.gov page and use --from-dir.") from exc
+                print(f"draws: retry {dataset_id} offset {offset}: {type(exc).__name__}", flush=True)
                 time.sleep(2 ** (attempt + 1))
         page = r.json()
         rows.extend(page)
+        print(f"draws: {dataset_id} received {len(page)} rows; total {len(rows)}", flush=True)
         if len(page) < PAGE:
             return rows
         offset += PAGE
@@ -494,6 +497,7 @@ def run(games=None, from_dir: Path | None = None, out_dir: Path = DATA_DIR,
                 where = f"draw_date >= '{qd_since}-01-01'" if game == "quick_draw" and qd_since else None
                 cache[ds["id"]] = load_rows(fetch_soda(ds["id"], where=where))
             raw, origin = cache[ds["id"]], SODA_BASE.format(id=ds["id"])
+        print(f"draws: validate and write {game} ({len(raw)} source rows)", flush=True)
         info = ingest_game(game, raw, out_dir)
         info["source"] = origin
         info["fetched_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
