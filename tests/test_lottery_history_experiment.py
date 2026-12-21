@@ -21,5 +21,13 @@ def test_pinned_archive_and_pair_method():
       a.equal(new Set(h.pick).size,6);
       a.equal(new Set(m.random(()=>0)).size,6);
       a.equal(m.score(h.pick,s[2]).reduce((x,y)=>x+y,0),99);
+      const r=m.fixedRandom(), paired=m.compare(r,h.pick,s[2]);
+      a.deepEqual(r,[6,9,19,30,31,33]);
+      a.deepEqual(h.pick,[15,23,31,52,53,57]);
+      a.equal(paired.randomTotal,67);
+      a.equal(paired.historyTotal,71);
+      a.equal(paired.mean.toFixed(2),"0.04");
+      a.equal(paired.lower.toFixed(2),"-0.15");
+      a.equal(paired.upper.toFixed(2),"0.23");
       a.equal(m.score(m.random(()=>0),s[2]).reduce((x,y)=>x+y,0),99);
     """], cwd=Path(__file__).resolve().parents[1], check=True)
