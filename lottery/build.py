@@ -229,11 +229,13 @@ def build_money(ingest: bool) -> int:
     """v3: optionally download the money data, then build docs/data/money/ and its README block."""
     if ingest:
         try:
-            print(retail.ingest())
+            print("build: fetching retail and school-aid inputs", flush=True)
+            print(retail.ingest(), flush=True)
         except retail.RetailError as exc:
             print(f"money ingest failed: {exc}", file=sys.stderr)
             return 1
     if (money.IN / "retailers.csv").exists():
+        print("build: computing school aid and geography", flush=True)
         money.write_findings(ROOT / "README.md", money.build())
         print(f"wrote {money.OUT}")
     return 0
@@ -247,6 +249,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.ingest or args.from_dir:
         try:
+            print("build: refreshing draw archives", flush=True)
             ingest.run(from_dir=args.from_dir, qd_since=args.qd_since)
         except ingest.IngestError as exc:
             print(f"ingest failed: {exc}", file=sys.stderr)
@@ -256,7 +259,9 @@ def main(argv=None):
         # reads for sales.json (the Ticket sales tab).
         if build_money(ingest=args.ingest) != 0:
             return 1
+        print("build: generating odds and public draw assets", flush=True)
         build()
+        print("build: checking public asset sizes", flush=True)
         export.check_output_sizes(OUT.parent)
     except export.OutputTooLarge as exc:
         print(f"build failed: {exc}", file=sys.stderr)
