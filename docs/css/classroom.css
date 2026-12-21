@@ -1,0 +1,11 @@
+.classroom { max-width: 48rem; padding-block: 2rem 4rem; }
+.classroom section { border-top: 1px solid currentColor; margin-block-start: 1.75rem; padding-block-start: 1.25rem; }
+.classroom li + li { margin-block-start: .4rem; }
+.classroom .answer-key { margin-block: 1rem; }
+.classroom .answer-key summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.classroom .worksheet-return { margin-block-start: 2rem; }
+@media print {
+  .site-header, .site-footer, .skip, .answer-key, .worksheet-return { display: none !important; }
+  .classroom { padding: 0; }
+  .classroom section { break-inside: avoid; }
+}
