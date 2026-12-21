@@ -32,15 +32,70 @@ function select(index,focus){tabs.forEach((t,i)=>{t.tabIndex=i===index?0:-1;t.se
 tabs.forEach((t,i)=>{t.onclick=()=>select(i);t.onkeydown=e=>{const n={ArrowRight:(i+1)%5,ArrowLeft:(i+4)%5,Home:0,End:4}[e.key];if(n!==undefined){e.preventDefault();select(n,true);}};});
 let task;
 function data(){if(!task)task=read("data/draws/index.json").then(i=>Promise.all(i.games.ny_lotto.files.filter(f=>/^ny_lotto\/20\d\d\.json$/.test(f.file)&&f.period<="2026").map(f=>read("data/draws/"+f.file)))).then(parts=>split(parts.flatMap(x=>x.rows))).catch(e=>{task=null;throw e;});return task;}
-$("generate").onclick=async()=>{
- const button=$("generate");button.disabled=true;$("sample").textContent="Loading the shared archive…";$("results").textContent="";
- try{const [train,dev,held]=await data();const r=random(), h=history(train), mode=$("method").value;
- $("sample").textContent=(mode==="random"?r:h.pick).join(", ")+". History starts from "+h.seed.join(" and ")+" ("+h.count+" appearances together), then adds numbers with the strongest combined pair counts. Training: "+train[0][0]+" to "+train.at(-1)[0]+".";
- $("results").textContent="Same 99 held-out dates ("+held[0][0]+" to "+held.at(-1)[0]+"). Number of draws with 0, 1, 2, 3, 4, 5 or 6 main-number matches: Random "+score(r,held).join(", ")+"; History "+score(h.pick,held).join(", ")+". Development dates reserved: "+dev.length+"; not used here. No bonus-ball or payout calculations.";
- const demo=held.slice(0,20);
- $("demo").textContent="Same first 20 held-out draws for both: twenty fictional $1 rounds cost $20 each, leaving $0. No prizes are credited. This is a budget example, separate from the 99-draw match counts. Random: "+score(r,demo).join(", ")+"; History: "+score(h.pick,demo).join(", ")+" (counts for 0–6 matches).";
- }catch(e){$("sample").textContent=e.message;}finally{button.disabled=false;}
+let session = null;
+let budget = 20;
+const budgetField = $("budget");
+const normalizeBudget = (n) => Number.isInteger(n) && n >= 1 && n <= 99 ? n : 20;
+try { budget = normalizeBudget(Number(localStorage.getItem("lottery-demo-budget"))); } catch (_) {}
+budgetField.value = budget;
+
+function renderDemo() {
+  const done = session ? session.done : 0;
+  const disabled = !session || done >= budget;
+  $("step").disabled = $("replay").disabled = disabled;
+  if (!session) {
+    $("demo").textContent = "Generate both samples to start the demo.";
+    return;
+  }
+  const rows = session.held.slice(0, done);
+  const recent = rows.length ? " Last shared draw: " + rows.at(-1)[0] + "." : "";
+  $("demo").textContent = "Completed " + done + " of " + budget + " shared draws." + recent +
+    " Each method spent $" + done + " and kept $" + (budget - done) + ". No prize credits." +
+    " Match counts for 0–6 main numbers: Random " + score(session.random, rows).join(", ") +
+    "; History " + score(session.history, rows).join(", ") + ".";
+}
+
+$("step").onclick = () => { if (session && session.done < budget) session.done++; renderDemo(); };
+$("replay").onclick = () => { if (session) session.done = budget; renderDemo(); };
+$("reset").onclick = () => { if (session) session.done = 0; renderDemo(); };
+budgetField.onchange = () => {
+  budget = normalizeBudget(Number(budgetField.value));
+  budgetField.value = budget;
+  try { localStorage.setItem("lottery-demo-budget", String(budget)); } catch (_) {}
+  $("reset").onclick();
 };
-const method=$("method");
-try{const saved=localStorage.getItem("lottery-example-method");if(saved==="random"||saved==="history")method.value=saved;method.onchange=()=>{if($("remember").checked)localStorage.setItem("lottery-example-method",method.value);};$("remember").checked=Boolean(saved);$("remember").onchange=()=>{$("remember").checked?localStorage.setItem("lottery-example-method",method.value):localStorage.removeItem("lottery-example-method");};}catch(_){$("remember").disabled=true;}
+
+$("generate").onclick = async () => {
+  const button = $("generate");
+  button.disabled = true;
+  $("sample").textContent = "Loading the shared archive…";
+  $("random-pick").textContent = $("history-pick").textContent = "No sample yet.";
+  $("results").textContent = "";
+  session = null;
+  renderDemo();
+  try {
+    const [train, dev, held] = await data();
+    let seed = 20261212;
+    const seeded = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const r = random(seeded), h = history(train);
+    $("random-pick").textContent = r.join(", ");
+    $("history-pick").textContent = h.pick.join(", ");
+    $("training").textContent = "Training: " + train[0][0] + " to " + train.at(-1)[0] +
+      ". Starting pair: " + h.seed.join(" and ") + " (" + h.count + " draws together).";
+    $("results").textContent = "Same " + held.length + " held-out dates (" + held[0][0] + " to " + held.at(-1)[0] +
+      "). Number of draws with 0, 1, 2, 3, 4, 5 or 6 main-number matches: Random " + score(r, held).join(", ") +
+      "; History " + score(h.pick, held).join(", ") + ". Development dates reserved: " + dev.length +
+      "; not used here. No bonus-ball or payout calculations.";
+    session = { random: r, history: h.pick, held, done: 0 };
+    renderDemo();
+    $("sample").textContent = "Both educational samples are ready. Play (Demo) and Results use the same archived dates.";
+  } catch (e) {
+    $("sample").textContent = e.message;
+  } finally {
+    button.disabled = false;
+  }
+};
 })(this);
