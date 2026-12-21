@@ -24,7 +24,24 @@ function history(rows) {
   return {pick:pick.sort((a,b)=>a-b),seed,count:w[seed[0]][seed[1]]};
 }
 function score(pick, rows){const counts=Array(7).fill(0);for(const r of rows)counts[r[2].filter(n=>pick.includes(n)).length]++;return counts;}
-if(typeof module==="object"){module.exports={split,random,history,score};return;}
+function fixedRandom() {
+  let seed = 20261212;
+  return random(() => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  });
+}
+function matches(pick, row) { return row[2].filter(n => pick.includes(n)).length; }
+function compare(randomPick, historicPick, rows) {
+  const pairs = rows.map(row => [matches(randomPick, row), matches(historicPick, row)]);
+  const randomTotal = pairs.reduce((sum, p) => sum + p[0], 0);
+  const historyTotal = pairs.reduce((sum, p) => sum + p[1], 0);
+  const mean = (historyTotal - randomTotal) / pairs.length;
+  const spread = Math.sqrt(pairs.reduce((sum, p) => sum + (p[1] - p[0] - mean) ** 2, 0) / (pairs.length - 1));
+  const width = 1.96 * spread / Math.sqrt(pairs.length);
+  return {randomTotal, historyTotal, mean, lower: mean - width, upper: mean + width};
+}
+if(typeof module==="object"){module.exports={split,random,history,score,fixedRandom,compare};return;}
 const $=id=>document.getElementById(id);
 const read=async u=>{const r=await fetch(u);if(!r.ok)throw Error("Archive unavailable");return r.json();};
 const tabs=Array.from(document.querySelectorAll("[role=tab]"));
@@ -48,7 +65,7 @@ function renderDemo() {
     return;
   }
   const rows = session.held.slice(0, done);
-  const recent = rows.length ? " Last shared draw: " + rows.at(-1)[0] + "." : "";
+  const recent = rows.length ? " Last shared draw: " + explainDraw(rows.at(-1)) : "";
   $("demo").textContent = "Completed " + done + " of " + budget + " shared draws." + recent +
     " Each method spent $" + done + " and kept $" + (budget - done) + ". No prize credits." +
     " Match counts for 0–6 main numbers: Random " + score(session.random, rows).join(", ") +
@@ -65,9 +82,16 @@ budgetField.onchange = () => {
   $("reset").onclick();
 };
 
-$("generate").onclick = async () => {
-  const button = $("generate");
-  button.disabled = true;
+function matchLabel(n) { return n + (n === 1 ? " match" : " matches"); }
+function explainDraw(row) {
+  return row[0] + ". Official main numbers: " + row[2].join(", ") + ". Random pick: " + session.random.join(", ") + " (" + matchLabel(matches(session.random,row)) + "). History pick: " + session.history.join(", ") + " (" + matchLabel(matches(session.history,row)) + ").";
+}
+$("inspect-date").onchange = () => { if (session) $("official-row").textContent = explainDraw(session.held[Number($("inspect-date").value)]); };
+async function loadComparison() {
+  const buttons = [$("generate"), $("start")];
+  buttons.forEach(button => { button.disabled = true; });
+  $("inspect-date").disabled = true;
+  $("official-row").textContent = "";
   $("sample").textContent = "Loading the shared archive…";
   $("random-pick").textContent = $("history-pick").textContent = "No sample yet.";
   $("results").textContent = "";
@@ -75,12 +99,7 @@ $("generate").onclick = async () => {
   renderDemo();
   try {
     const [train, dev, held] = await data();
-    let seed = 20261212;
-    const seeded = () => {
-      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
-    const r = random(seeded), h = history(train);
+    const r = fixedRandom(), h = history(train);
     $("random-pick").textContent = r.join(", ");
     $("history-pick").textContent = h.pick.join(", ");
     $("training").textContent = "Training: " + train[0][0] + " to " + train.at(-1)[0] +
@@ -90,12 +109,22 @@ $("generate").onclick = async () => {
       "; History " + score(h.pick, held).join(", ") + ". Development dates reserved: " + dev.length +
       "; not used here. No bonus-ball or payout calculations.";
     session = { random: r, history: h.pick, held, done: 0 };
+    const paired = compare(r, h.pick, held);
+    $("results").textContent += " Total main-number matches: Random " + paired.randomTotal + "; History " +
+      paired.historyTotal + ". History minus Random: " + (paired.mean >= 0 ? "+" : "") + paired.mean.toFixed(2) +
+      " matches per draw. Approximate paired 95% interval: " + paired.lower.toFixed(2) + " to " +
+      (paired.upper >= 0 ? "+" : "") + paired.upper.toFixed(2) +
+      " matches per draw. This range includes zero. It measures uncertainty for one fixed comparison, not evidence of better odds.";
+    $("inspect-date").replaceChildren(...held.map((row,i) => new Option(row[0],i)));
+    $("inspect-date").disabled = false;
+    $("official-row").textContent = explainDraw(held[0]);
     renderDemo();
     $("sample").textContent = "Both educational samples are ready. Play (Demo) and Results use the same archived dates.";
   } catch (e) {
-    $("sample").textContent = e.message;
+    $("sample").textContent = $("demo").textContent = e.message;
   } finally {
-    button.disabled = false;
+    buttons.forEach(button => { button.disabled = false; });
   }
-};
+}
+$("generate").onclick = $("start").onclick = loadComparison;
 })(this);
