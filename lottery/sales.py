@@ -17,7 +17,9 @@
     with standard error sqrt(sum W_i) / sum(p_i) (Poisson variance = mean).
     Big low tiers (tens of thousands of winners) make this precise.
     Caveat: players don't pick uniformly at random, so a draw of "popular"
-    numbers has more winners than average; it averages out over many draws.
+    numbers may have more winners than average. The interval describes counting
+    noise under the model only; it does not cover model error or unexplained
+    differences in geographic scope, cutoff, or add-on treatment.
 
 Scope: Powerball and Mega Millions winner counts and jackpots are national, so
 those estimates are national ticket sales, not New York's. NY Lotto and Take 5

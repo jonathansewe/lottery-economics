@@ -44,6 +44,7 @@
       <h2 id="map-title">Explore New York games</h2>
       <p class="muted">New York has the full deep dive: all ten games, draw history, a number checker, a number generator with a virtual wallet, and ticket sales. Every other state shows which of the two national games it sells, plus a link to its lottery's website.</p>
       <p><a href="#state=NY" class="primary-link" data-open="NY">Open New York games</a></p>
+      <p><a class="plain-link" href="lottery-experiment.html">Try the NY Lotto classroom demo</a> <span class="fineprint">Fictional rounds and an archive comparison. No money or better odds.</span></p>
       <details class="map-disclosure"><summary>Explore the U.S. map</summary>
       <div class="legend" aria-hidden="true">
         <span><i class="swatch sw-deep"></i>Deep dive</span>
@@ -80,13 +81,13 @@
       <details class="map-disclosure" id="school-aid-history">
         <summary>Check the school-year history</summary>
         <p id="audit-lead" class="muted"></p>
-        <p>School-year allocations start in July, not April. Lottery aid is one source of formula aid. A rise in other aid when lottery aid falls does not tell us what schools would have received without the lottery.</p>
+        <p>The chart compares July-to-June school-year allocations. The fiscal figures above cover April to March and report actual cash flows, not these allocations. Lottery aid is one source of formula aid. A rise in other aid when lottery aid falls does not tell us what schools would have received without the lottery.</p>
         <div id="audit-chart" class="chart"></div>
         <div class="table-scroll" id="fell-table" tabindex="0" role="region" aria-label="Changes in school aid by year"></div>
         <p id="audit-fit"></p>
         <div id="share-hist" class="chart"></div>
         <p id="share-note"></p>
-        <p class="fineprint">Data: <a href="https://data.ny.gov/d/9ypc-vjiq">state lottery aid allocations</a> and <a href="https://data.ny.gov/d/9pb8-dg53">state formula aid by school year</a>. Only years present in both sources are compared.</p>
+        <p class="fineprint">Data: <a href="https://data.ny.gov/d/9ypc-vjiq">state lottery aid allocations</a> and <a href="https://data.ny.gov/d/9pb8-dg53">state formula aid by school year</a>. Only years present in both sources are compared; 2010–11 has lottery allocations but no matching formula-aid record in this snapshot.</p>
       </details>
       <details class="map-disclosure" id="school-aid-districts">
         <summary>Compare school district allocations</summary>
@@ -228,6 +229,7 @@
         <li>A <strong>bigger jackpot sells more tickets</strong>, which raises the chance you have to split it. The calculator models this with a Poisson distribution.</li>
         <li>The <strong>number generator</strong> will suggest picks, but no pick has better odds than any other. Every combination has exactly the same chance. A less popular combination might be shared with fewer winners if it wins; that depends on what others actually play.</li>
       </ul>
+      <p><a href="classroom.html">Classroom worksheet: odds, budgets and jackpots</a></p>
       <p class="fineprint" id="sources"></p>
     </section>
   </main>

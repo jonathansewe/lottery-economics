@@ -30,3 +30,21 @@ which must be true to certify that sales exclude add-ons. No comparison is
 computed across tariff/rule changes, unequal scope, or missing draw coverage.
 New York Open Data's retailer series remains an independent, business-date
 sales series rather than an official national draw benchmark.
+
+## What qualifies as a benchmark
+
+Use draw-level base-play sales for the same game, draw dates, selling jurisdictions
+and prize populations as the modeled counts. Do not fill national benchmark rows
+from a forecast, a retailer sales month, a state-only report, gross sales including
+add-ons, or a historical worksheet without a verified sales-column definition.
+For a state-only methodology check, keep it separate from the published national
+examples: the official [Texas daily draw report format](https://www.texaslottery.com/export/sites/lottery/Documents/Draw_Sales/20261026_pb.txt)
+lists regular sales separately from Power Play sales; sum regular winning plays
+and unscaled Power Play winners once per tier. Do not count payout multipliers
+as additional winning plays. A few comparisons from one state are not a national
+accuracy test and a model-only interval is not an error guarantee.
+
+The [grand-prize estimate worksheet](https://www.texaslottery.com/export/sites/lottery/Documents/jackpotestimates/pb20261104.pdf)
+is a lead, not the national benchmark: it includes past and projected draws and
+does not establish the exact cutoff, jurisdiction set and add-on treatment in its
+sales field. Keep national comparison rows empty while those details are unresolved.
