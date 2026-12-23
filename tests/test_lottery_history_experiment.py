@@ -13,7 +13,15 @@ def test_pinned_archive_and_pair_method():
       const m=require("./docs/js/lottery-experiment.js");
       const root="docs/data/draws/ny_lotto/";
       const rows=fs.readdirSync(root).flatMap(f=>JSON.parse(fs.readFileSync(root+f)).rows);
-      const s=m.split(rows);
+      const snapshot=JSON.parse(fs.readFileSync("./docs/data/benchmarks/ny-lotto-72406b4-v1.json"));
+      const s=m.frozenRows(snapshot);
+      const correction=rows.map(r=>r===rows[0]?[r[0],r[1],[7,8,9,10,11,12]]:r);
+      a.notDeepEqual(m.split(correction)[0][0][2],s[0][0][2]);
+      a.deepEqual(m.frozenRows(snapshot),s);
+      a.deepEqual(m.split(rows.concat([["2099-01-01"]]))[2].map(r=>r[2]),s[2].map(r=>r[2]));
+      a.match(m.intervalExplanation(.01,.4),/above zero/);
+      a.match(m.intervalExplanation(-.4,-.01),/below zero/);
+      a.match(m.intervalExplanation(-.4,.2),/includes zero/);
       a.deepEqual(s.map(x=>x.length),[2431,105,99]);
       a.deepEqual(s.map(x=>x.at(-1)[0]),["2024-12-28","2025-12-31","2026-12-12"]);
       a.deepEqual(m.split(rows.concat([["2099-01-01"]])).map(x=>x.length),[2431,105,99]);
