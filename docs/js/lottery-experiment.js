@@ -41,14 +41,28 @@ function compare(randomPick, historicPick, rows) {
   const width = 1.96 * spread / Math.sqrt(pairs.length);
   return {randomTotal, historyTotal, mean, lower: mean - width, upper: mean + width};
 }
-if(typeof module==="object"){module.exports={split,random,history,score,fixedRandom,compare};return;}
+function intervalExplanation(lower, upper) {
+  if (lower > 0) return "Both bounds are above zero for this fixed comparison.";
+  if (upper < 0) return "Both bounds are below zero for this fixed comparison.";
+  return "This range includes zero.";
+}
+function frozenRows(snapshot) {
+  if (snapshot.revision !== "ny-lotto-72406b4-v1" ||
+      snapshot.source_commit !== "72406b4a96dc7bacb959f76cc5cf8541f49e188c" ||
+      !Array.isArray(snapshot.rows)) throw Error("Fixed benchmark revision unavailable");
+  return split(snapshot.rows.map(([day, numbers]) => [day, null, numbers]));
+}
+if(typeof module==="object"){module.exports={split,random,history,score,fixedRandom,compare,intervalExplanation,frozenRows};return;}
 const $=id=>document.getElementById(id);
 const read=async u=>{const r=await fetch(u);if(!r.ok)throw Error("Archive unavailable");return r.json();};
 const tabs=Array.from(document.querySelectorAll("[role=tab]"));
 function select(index,focus){tabs.forEach((t,i)=>{t.tabIndex=i===index?0:-1;t.setAttribute("aria-selected",String(i===index));$(t.getAttribute("aria-controls")).hidden=i!==index;});if(focus)tabs[index].focus();}
 tabs.forEach((t,i)=>{t.onclick=()=>select(i);t.onkeydown=e=>{const n={ArrowRight:(i+1)%5,ArrowLeft:(i+4)%5,Home:0,End:4}[e.key];if(n!==undefined){e.preventDefault();select(n,true);}};});
 let task;
-function data(){if(!task)task=read("data/draws/index.json").then(i=>Promise.all(i.games.ny_lotto.files.filter(f=>/^ny_lotto\/20\d\d\.json$/.test(f.file)&&f.period<="2026").map(f=>read("data/draws/"+f.file)))).then(parts=>split(parts.flatMap(x=>x.rows))).catch(e=>{task=null;throw e;});return task;}
+function data() {
+  if (!task) task = read("data/benchmarks/ny-lotto-72406b4-v1.json").then(frozenRows).catch(e => { task = null; throw e; });
+  return task;
+}
 let session = null;
 let budget = 20;
 const budgetField = $("budget");
@@ -114,7 +128,8 @@ async function loadComparison() {
       paired.historyTotal + ". History minus Random: " + (paired.mean >= 0 ? "+" : "") + paired.mean.toFixed(2) +
       " matches per draw. Approximate paired 95% interval: " + paired.lower.toFixed(2) + " to " +
       (paired.upper >= 0 ? "+" : "") + paired.upper.toFixed(2) +
-      " matches per draw. This range includes zero. It measures uncertainty for one fixed comparison, not evidence of better odds.";
+      " matches per draw. " + intervalExplanation(paired.lower, paired.upper) +
+      " This interval describes one fixed benchmark (revision 72406b4-v1), not a prediction or evidence of better odds.";
     $("inspect-date").replaceChildren(...held.map((row,i) => new Option(row[0],i)));
     $("inspect-date").disabled = false;
     $("official-row").textContent = explainDraw(held[0]);
