@@ -51,3 +51,22 @@ def test_demo_and_homepage_routes_connect():
     assert 'data-open="NY"' in home
     assert "Not a prediction. No better odds." in demo
     assert "No prize credits or real purchases." in demo
+
+def test_experiment_styles_and_unscored_generator():
+    root = Path(__file__).resolve().parents[1] / "docs"
+    html = (root / "lottery-experiment.html").read_text()
+    css = (root / "css" / "lottery-experiment.css").read_text()
+    assert 'href="css/lottery-experiment.css"' in html
+    assert '<button id="fresh"' in html
+    assert "never replayed or added to the benchmark score" in html
+    assert "min-height:44px" in css and ":focus-visible" in css
+    assert '@media(max-width:620px)' in css
+    if shutil.which("node"):
+        subprocess.run(["node", "-e", """
+          const a=require("node:assert/strict"), m=require("./docs/js/lottery-experiment.js");
+          const rows=[["2020-01-01",null,[40,41,42,43,44,45]]];
+          const sample=m.freshHistory(rows,()=>0);
+          a.deepEqual(sample,[1,2,3,4,40,41]);
+          a.equal(new Set(m.freshHistory(rows,()=>.99999)).size,6);
+          a.deepEqual(m.fixedRandom(),[6,9,19,30,31,33]);
+        """], cwd=root.parent,check=True)
