@@ -1,0 +1,32 @@
+/* Scoped editorial classroom presentation. The project theme remains intact. */
+body.experiment { --paper:#f8f5ee; --ink:#292a26; --line:#ddd4c5; --card:#fffdf8; --brand:#244e69; --soft:#eee9dc; background:var(--paper); color:var(--ink); }
+.experiment-shell { max-width:860px; padding:24px 20px 52px; }
+.experiment-heading { padding-bottom:24px; border-bottom:1px solid var(--line); }
+.experiment .brand { display:inline-flex; min-height:44px; align-items:center; color:var(--brand); font-weight:750; text-decoration:none; }
+.experiment .eyebrow { text-transform:uppercase; letter-spacing:.11em; color:#646256; font-size:.75rem; font-weight:750; }
+.experiment h1 { font-family:Georgia,serif; font-weight:500; font-size:clamp(2rem,6vw,3.7rem); max-width:none; }
+.experiment h2,.experiment h3 { line-height:1.3; margin:.35rem 0 .7rem; }
+.experiment .lead { max-width:58ch; font-size:1.08rem; line-height:1.6; }
+.experiment-warning { margin-top:18px; border-left:4px solid var(--brand); background:var(--soft); padding:12px 15px; }
+.experiment-warning strong,.experiment-warning a { display:block; }
+.experiment a { color:var(--brand); }
+.experiment-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin:24px 0 18px; border-bottom:1px solid var(--line); }
+.experiment button,.experiment select,.experiment input { font:inherit; min-height:44px; border:1px solid var(--line); border-radius:7px; color:var(--ink); background:var(--card); padding:8px 12px; max-width:100%; }
+.experiment button { cursor:pointer; }
+.experiment button:disabled { opacity:.55; cursor:default; }
+.experiment-tabs button { border:none; background:transparent; border-radius:6px 6px 0 0; font-weight:650; border-bottom:3px solid transparent; padding-inline:5px; }
+.experiment-tabs button[aria-selected=true] { border-bottom-color:var(--brand); color:var(--brand); background:var(--card); }
+.experiment .primary { background:var(--brand); border-color:var(--brand); color:#fff; font-weight:650; }
+.experiment :is(button,select,input,a):focus-visible { outline:3px solid var(--brand); outline-offset:3px; }
+.experiment-panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:clamp(16px,4vw,30px); overflow-wrap:anywhere; }
+.experiment [hidden] { display:none !important; }
+.experiment-actions { display:flex; align-items:end; gap:8px; flex-wrap:wrap; margin:1rem 0; }
+.experiment .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:18px 0; }
+.experiment .pair article { border:1px solid var(--line); padding:18px; border-radius:10px; min-width:0; background:var(--paper); }
+.experiment .sample-numbers { font:bold clamp(1rem,2.9vw,1.4rem)/1.7 ui-monospace,SFMono-Regular,Consolas,monospace; font-variant-numeric:tabular-nums; color:var(--brand); letter-spacing:.02em; }
+.experiment .result-box { background:var(--soft); border-radius:8px; padding:14px; line-height:1.7; }
+.experiment .fresh-section { border-top:1px solid var(--line); padding-top:20px; margin-top:28px; }
+.experiment .method-warning { color:var(--brand); }
+.experiment .date-field { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.experiment-footer { border-top:1px solid var(--line); margin-top:24px; padding-top:16px; font-size:.85rem; color:#646256; }
+@media(max-width:620px){ .experiment-tabs{grid-template-columns:repeat(2,minmax(0,1fr));} .experiment .pair{grid-template-columns:minmax(0,1fr);} .experiment-shell{padding-inline:12px;} }
