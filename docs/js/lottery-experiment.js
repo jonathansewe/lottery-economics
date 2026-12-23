@@ -41,6 +41,22 @@ function compare(randomPick, historicPick, rows) {
   const width = 1.96 * spread / Math.sqrt(pairs.length);
   return {randomTotal, historyTotal, mean, lower: mean - width, upper: mean + width};
 }
+function freshHistory(rows, rng = Math.random) {
+  if (!rows.length) throw Error("Training unavailable");
+  const observed = rows[Math.floor(rng() * rows.length)][2].slice();
+  for (let i = 0; i < 2; i++) {
+    const k = i + Math.floor(rng() * (observed.length - i));
+    [observed[i], observed[k]] = [observed[k], observed[i]];
+  }
+  const pick = observed.slice(0,2);
+  const pool = Array.from({length:59}, (_,i) => i+1).filter(n => !pick.includes(n));
+  for (let i = 0; i < 4; i++) {
+    const k = i + Math.floor(rng() * (pool.length-i));
+    [pool[i],pool[k]] = [pool[k],pool[i]];
+    pick.push(pool[i]);
+  }
+  return pick.sort((a,b) => a-b);
+}
 function intervalExplanation(lower, upper) {
   if (lower > 0) return "Both bounds are above zero for this fixed comparison.";
   if (upper < 0) return "Both bounds are below zero for this fixed comparison.";
@@ -52,7 +68,7 @@ function frozenRows(snapshot) {
       !Array.isArray(snapshot.rows)) throw Error("Fixed benchmark revision unavailable");
   return split(snapshot.rows.map(([day, numbers]) => [day, null, numbers]));
 }
-if(typeof module==="object"){module.exports={split,random,history,score,fixedRandom,compare,intervalExplanation,frozenRows};return;}
+if(typeof module==="object"){module.exports={split,random,history,score,fixedRandom,compare,intervalExplanation,frozenRows,freshHistory};return;}
 const $=id=>document.getElementById(id);
 const read=async u=>{const r=await fetch(u);if(!r.ok)throw Error("Archive unavailable");return r.json();};
 const tabs=Array.from(document.querySelectorAll("[role=tab]"));
@@ -142,4 +158,18 @@ async function loadComparison() {
   }
 }
 $("generate").onclick = $("start").onclick = loadComparison;
+$("fresh").onclick = async () => {
+  const button = $("fresh");
+  button.disabled = true;
+  try {
+    const [train] = await data();
+    $("fresh-random").textContent = random().join(", ");
+    $("fresh-history").textContent = freshHistory(train).join(", ");
+    $("fresh-status").textContent = "Unscored examples only. Not a prediction. No better odds.";
+  } catch (e) {
+    $("fresh-status").textContent = e.message;
+  } finally {
+    button.disabled = false;
+  }
+};
 })(this);
