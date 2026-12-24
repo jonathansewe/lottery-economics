@@ -73,3 +73,18 @@ The NYC map opens on demand, starts without point or district clutter, and suppo
 Desktop Chromium verified the map layers, counts, Queens tract 34 selection, home-value coloring, and all four NY history/checker/generator/sales tabs. A 320px iframe caught an oversized filter selector; after the fix both the map section and page fit without horizontal overflow, the district toggle works with Space, and a tract is readable through the list. Direct NY deep links verified. Counts are reconciled against the bundled map outputs; no physical phone verification. Direct custom HTTPS returned HTTP 503, HTTP returned 200, and GitHub Pages redirected to the HTTP custom URL. No DNS or hosting changes, no main merge or deployment. See RELEASE_CHECKLIST.md for production gates.
 
 Full stacked local suite: 201 tests passed, one skipped; JavaScript syntax and whitespace checks passed. Check the exact draft head in GitHub Actions before handing off the candidate.
+
+## Next-cycle Batch 3 — Archive coverage (2026-12-19)
+
+`ARCHIVE_COVERAGE.md` records the official and bundled range for every archived
+game, including retired Cash4Life. The read-only `scripts/audit_archive.py`
+reconciles every indexed draw file and optionally checks official source
+extents; it never rebuilds a snapshot. Added tests for index mismatch and the
+distinction between an empty official response and an outage. All three new
+audit checks passed locally; 106 existing focused checks passed, one skipped.
+Public HTTP index was byte-identical to the released commit; its latest files
+matched all ten recorded end dates. Historical Quick Draw source sample returned
+299 rows for 2013-01-01. No archive rows changed.
+
+Still due: next ingest-to-Pages verification, signed-in Pages HTTPS diagnosis,
+real-phone browser acceptance, and evidence-backed historical backfill.
